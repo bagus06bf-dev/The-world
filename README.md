@@ -2,7 +2,8 @@
 
 Ruang kerja interaktif untuk mengelola, merapikan, dan menulis novel **The World** berlandaskan kanon aktif **Final Master Story Bible v1.18**.
 
-- **Situs Live Cloud (Cloudflare Workers + KV):** https://the-world-studio.bagus06-bf.workers.dev
+- **Domain Utama Cloud (Cloudflare Workers + KV):** https://theworld.my.id
+- **Cermin Cloud (`workers.dev`):** https://the-world-studio.bagus06-bf.workers.dev
 - **Situs Live (GitHub Pages):** https://bagus06bf-dev.github.io/The-world/
 - **Repositori:** https://github.com/bagus06bf-dev/The-world
 
@@ -16,11 +17,11 @@ Ruang kerja interaktif untuk mengelola, merapikan, dan menulis novel **The World
 
 ## Mode Cloud Sinkron (Cloudflare Workers + KV + Kunci Penulis)
 
-Di Cloudflare Workers (`https://the-world-studio.bagus06-bf.workers.dev`), Story Bible, metadata ruang kerja, dan seluruh draf bab `N001`–`N550` tersinkron penuh di cloud menggunakan **Workers KV**:
+Di Cloudflare Workers (**https://theworld.my.id**, serta tautan cadangan `https://the-world-studio.bagus06-bf.workers.dev`), Story Bible, metadata ruang kerja, dan seluruh draf bab `N001`–`N550` tersinkron penuh di cloud menggunakan **Workers KV**:
 
 - **Baca Publik:** Siapa pun dapat membaca Story Bible, memeriksa 550 kartu bab, dan meninjau draf secara publik.
 - **Tulis Terproteksi Kunci / PIN Penulis:** Setiap perubahan ke cloud (`PUT /api/bible`, `/api/workspace`, `/api/chapters/:id`) dilindungi **Kunci / PIN Penulis** yang di-hash dengan PBKDF2-SHA256 (`100.000` iterasi) + salt acak 16-byte di KV (`auth:pin`).
-- **Klaim Awal:** Klik tombol **🔑 Atur Kunci Penulis** pada bilah atas saat kunjungan pertama untuk menetapkan PIN pribadi Anda (pengaturan hanya berlaku satu kali).
+- **Klaim Awal & Buka Kunci:** Pada kunjungan pertama sebelum PIN diatur, gunakan tombol **🔑 Atur Kunci Penulis** pada bilah atas (hanya dilakukan sekali). Setelah aktif, gunakan **🔒 Buka Kunci Tulis** pada bilah atas kapan saja Anda ingin menyunting dan menyinkronkan perubahan dari peramban mana pun.
 
 ## Menjalankan Secara Lokal (Mode Simpan ke Disk)
 

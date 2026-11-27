@@ -3,6 +3,16 @@
   "main": "worker/worker.js",
   "compatibility_date": "2025-01-01",
   "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "theworld.my.id",
+      "custom_domain": true
+    },
+    {
+      "pattern": "*.theworld.my.id/*",
+      "zone_name": "theworld.my.id"
+    }
+  ],
   "kv_namespaces": [
     {
       "binding": "TW_KV",
