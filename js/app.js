@@ -25,6 +25,8 @@
     cmdSelected: 0,
     cmdScope: 'all',
     loreNodeId: null,
+    pendingAuthRetry: null,
+    authPromptedThisSession: false,
 
     async init() {
       await TWStorage.detectMode();
@@ -40,7 +42,7 @@
       TWWriterView.init(this);
 
       this.bindGlobalUi();
-      this.setSavePill(TWStorage.isDiskMode() ? 'disk' : 'local', TWStorage.isDiskMode() ? 'Tersimpan di Disk' : 'Penyimpanan Lokal');
+      this.refreshCloudAuthUi();
       this.refreshProgressBadges();
       this.switchView('dashboard');
     },
@@ -53,10 +55,225 @@
       var pill = document.getElementById('save-status-pill');
       var txt = document.getElementById('save-status-text');
       if (!pill || !txt) return;
-      pill.classList.remove('saving', 'local');
-      if (mode === 'saving') pill.classList.add('saving');
-      else if (mode === 'local') pill.classList.add('local');
+      pill.classList.remove('saving', 'local', 'locked');
+      if (mode === 'saving' || mode === 'local' || mode === 'locked') pill.classList.add(mode);
       txt.textContent = text;
+    },
+
+    refreshCloudAuthUi() {
+      var btn = document.getElementById('btn-cloud-auth');
+      if (TWStorage.isCloudMode()) {
+        var auth = TWStorage.getAuthState();
+        if (auth.unlocked) {
+          this.setSavePill('disk', 'Cloud Sinkron');
+        } else {
+          this.setSavePill('locked', auth.pinConfigured ? 'Cloud · Terkunci' : 'Cloud · Belum Dikunci');
+        }
+        if (btn) {
+          btn.classList.remove('hidden', 'btn-cloud-setup', 'btn-cloud-locked', 'btn-cloud-unlocked');
+          if (!auth.pinConfigured) {
+            btn.textContent = '🔑 Atur Kunci Penulis';
+            btn.classList.add('btn-cloud-setup');
+          } else if (!auth.unlocked) {
+            btn.textContent = '🔒 Buka Kunci Tulis';
+            btn.classList.add('btn-cloud-locked');
+          } else {
+            btn.textContent = '🔓 Kunci Aktif';
+            btn.classList.add('btn-cloud-unlocked');
+          }
+        }
+        return;
+      }
+      if (btn) btn.classList.add('hidden');
+      this.setSavePill(TWStorage.isDiskMode() ? 'disk' : 'local', TWStorage.isDiskMode() ? 'Tersimpan di Disk' : 'Penyimpanan Lokal');
+    },
+
+    handleCloudAuthError(err, retryFn, customMsg, quiet) {
+      this.refreshCloudAuthUi();
+      if (!err || err.code !== 'AUTH_REQUIRED') return false;
+      var auth = TWStorage.getAuthState();
+      var defaultMsg = auth.pinConfigured
+        ? 'Mode Baca aktif — masukkan Kunci Penulis untuk menyimpan ke Cloud.'
+        : 'Atur Kunci Penulis terlebih dahulu untuk menyimpan perubahan ke Cloud.';
+      this.toast(customMsg || defaultMsg);
+      if (retryFn) this.pendingAuthRetry = retryFn;
+      if (!quiet || !this.authPromptedThisSession) {
+        this.authPromptedThisSession = true;
+        this.openAuthModal(this.pendingAuthRetry);
+      }
+      return true;
+    },
+
+    closeAuthModal() {
+      var modal = document.getElementById('auth-modal');
+      if (modal) modal.classList.add('hidden');
+    },
+
+    openAuthModal(onUnlocked) {
+      if (typeof onUnlocked === 'function') this.pendingAuthRetry = onUnlocked;
+      var modal = document.getElementById('auth-modal');
+      var titleEl = document.getElementById('auth-title');
+      var badgeEl = document.getElementById('auth-badge');
+      var bodyEl = document.getElementById('auth-body');
+      if (!modal || !titleEl || !bodyEl) return;
+
+      var auth = TWStorage.getAuthState();
+      if (!auth.pinConfigured) {
+        if (badgeEl) badgeEl.textContent = 'PENGATURAN AWAL';
+        titleEl.textContent = 'Atur Kunci Penulis Cloud';
+        bodyEl.innerHTML =
+          '<p class="auth-note">Story Bible dapat dibaca publik, tetapi semua perubahan ke Cloudflare KV dikunci oleh <strong>Kunci / PIN Penulis</strong> pribadi Anda. Pengaturan ini hanya dilakukan sekali.</p>' +
+          '<form class="auth-form" id="auth-form-setup">' +
+            '<div class="auth-field">' +
+              '<label for="auth-pin-1">Kunci / PIN Baru (minimal 4 karakter)</label>' +
+              '<input id="auth-pin-1" class="input" type="password" minlength="4" autocomplete="new-password" required />' +
+            '</div>' +
+            '<div class="auth-field">' +
+              '<label for="auth-pin-2">Konfirmasi Kunci / PIN</label>' +
+              '<input id="auth-pin-2" class="input" type="password" minlength="4" autocomplete="new-password" required />' +
+            '</div>' +
+            '<div class="auth-error" id="auth-error"></div>' +
+            '<button class="btn btn-primary" type="submit" id="auth-submit-btn">Simpan Kunci &amp; Aktifkan Sesi</button>' +
+          '</form>';
+      } else if (!auth.unlocked) {
+        if (badgeEl) badgeEl.textContent = 'MODE BACA';
+        titleEl.textContent = 'Buka Kunci Penulis Cloud';
+        bodyEl.innerHTML =
+          '<p class="auth-note">Masukkan Kunci / PIN Penulis untuk mengaktifkan penyimpanan Story Bible, kartu kanon, dan draf bab ke Cloud.</p>' +
+          '<form class="auth-form" id="auth-form-verify">' +
+            '<div class="auth-field">' +
+              '<label for="auth-pin-verify">Kunci / PIN Penulis</label>' +
+              '<input id="auth-pin-verify" class="input" type="password" autocomplete="current-password" required />' +
+            '</div>' +
+            '<div class="auth-error" id="auth-error"></div>' +
+            '<button class="btn btn-primary" type="submit" id="auth-submit-btn">Buka Kunci Tulis</button>' +
+          '</form>';
+      } else {
+        if (badgeEl) badgeEl.textContent = 'SESI AKTIF';
+        titleEl.textContent = 'Kunci Penulis Aktif';
+        bodyEl.innerHTML =
+          '<p class="auth-note">Peramban ini telah terotentikasi. Setiap perubahan Story Bible dan draf naskah langsung tersinkron ke Cloudflare KV.</p>' +
+          '<button class="btn btn-rose" type="button" id="auth-lock-btn">Kunci Kembali Sesi Ini (Mode Baca)</button>' +
+          '<hr class="auth-divider" />' +
+          '<form class="auth-form" id="auth-form-change">' +
+            '<div class="auth-field">' +
+              '<label for="auth-pin-old">Kunci Lama</label>' +
+              '<input id="auth-pin-old" class="input" type="password" autocomplete="current-password" required />' +
+            '</div>' +
+            '<div class="auth-field">' +
+              '<label for="auth-pin-new">Kunci Baru (minimal 4 karakter)</label>' +
+              '<input id="auth-pin-new" class="input" type="password" minlength="4" autocomplete="new-password" required />' +
+            '</div>' +
+            '<div class="auth-field">' +
+              '<label for="auth-pin-confirm">Konfirmasi Kunci Baru</label>' +
+              '<input id="auth-pin-confirm" class="input" type="password" minlength="4" autocomplete="new-password" required />' +
+            '</div>' +
+            '<div class="auth-error" id="auth-error"></div>' +
+            '<button class="btn btn-emerald" type="submit" id="auth-submit-btn">Perbarui Kunci Penulis</button>' +
+          '</form>';
+      }
+
+      modal.classList.remove('hidden');
+      this.bindAuthModalHandlers();
+    },
+
+    bindAuthModalHandlers() {
+      var errEl = document.getElementById('auth-error');
+      var submitBtn = document.getElementById('auth-submit-btn');
+      var finishUnlock = async function (toastText) {
+        app.refreshCloudAuthUi();
+        app.closeAuthModal();
+        app.toast(toastText);
+        if (typeof app.pendingAuthRetry === 'function') {
+          var retry = app.pendingAuthRetry;
+          app.pendingAuthRetry = null;
+          await retry();
+        }
+      };
+
+      var setupForm = document.getElementById('auth-form-setup');
+      if (setupForm) {
+        var p1 = document.getElementById('auth-pin-1');
+        var p2 = document.getElementById('auth-pin-2');
+        setTimeout(function () { if (p1) p1.focus(); }, 30);
+        setupForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var v1 = (p1.value || '').trim();
+          var v2 = (p2.value || '').trim();
+          if (v1.length < 4) { errEl.textContent = 'Kunci / PIN minimal 4 karakter.'; return; }
+          if (v1 !== v2) { errEl.textContent = 'Konfirmasi Kunci / PIN tidak cocok.'; return; }
+          errEl.textContent = '';
+          submitBtn.disabled = true;
+          try {
+            await TWStorage.setupPin(v1);
+            await finishUnlock('Kunci Penulis dibuat & sesi tulis Cloud aktif.');
+          } catch (err) {
+            errEl.textContent = err.message || 'Gagal mengatur Kunci Penulis.';
+            submitBtn.disabled = false;
+          }
+        });
+        return;
+      }
+
+      var verifyForm = document.getElementById('auth-form-verify');
+      if (verifyForm) {
+        var pv = document.getElementById('auth-pin-verify');
+        setTimeout(function () { if (pv) pv.focus(); }, 30);
+        verifyForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var val = (pv.value || '').trim();
+          if (!val) { errEl.textContent = 'Masukkan Kunci / PIN Penulis.'; return; }
+          errEl.textContent = '';
+          submitBtn.disabled = true;
+          try {
+            await TWStorage.verifyPin(val);
+            await finishUnlock('Kunci diterima! Mode tulis Cloud aktif.');
+          } catch (err) {
+            errEl.textContent = err.message || 'Kunci / PIN salah.';
+            submitBtn.disabled = false;
+          }
+        });
+        return;
+      }
+
+      var lockBtn = document.getElementById('auth-lock-btn');
+      if (lockBtn) {
+        lockBtn.addEventListener('click', async function () {
+          lockBtn.disabled = true;
+          app.pendingAuthRetry = null;
+          await TWStorage.clearPin();
+          app.refreshCloudAuthUi();
+          app.closeAuthModal();
+          app.toast('Sesi dikunci kembali ke Mode Baca.');
+        });
+      }
+
+      var changeForm = document.getElementById('auth-form-change');
+      if (changeForm) {
+        var po = document.getElementById('auth-pin-old');
+        var pn = document.getElementById('auth-pin-new');
+        var pc = document.getElementById('auth-pin-confirm');
+        changeForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var vo = (po.value || '').trim();
+          var vn = (pn.value || '').trim();
+          var vc = (pc.value || '').trim();
+          if (!vo) { errEl.textContent = 'Masukkan Kunci Lama terlebih dahulu.'; return; }
+          if (vn.length < 4) { errEl.textContent = 'Kunci Baru minimal 4 karakter.'; return; }
+          if (vn !== vc) { errEl.textContent = 'Konfirmasi Kunci Baru tidak cocok.'; return; }
+          errEl.textContent = '';
+          submitBtn.disabled = true;
+          try {
+            await TWStorage.changePin(vo, vn);
+            app.refreshCloudAuthUi();
+            app.closeAuthModal();
+            app.toast('Kunci Penulis berhasil diperbarui.');
+          } catch (err) {
+            errEl.textContent = err.message || 'Gagal memperbarui Kunci Penulis.';
+            submitBtn.disabled = false;
+          }
+        });
+      }
     },
 
     toast(msg) {
@@ -70,28 +287,61 @@
     },
 
     async saveWorkspace() {
-      await TWStorage.saveWorkspace(this.workspace);
+      try {
+        await TWStorage.saveWorkspace(this.workspace);
+      } catch (err) {
+        if (this.handleCloudAuthError(err, function () { app.saveWorkspace(); }, null, true)) {
+          this.refreshProgressBadges();
+          return false;
+        }
+        this.toast(err.message || 'Gagal menyimpan ruang kerja.');
+        return false;
+      }
       this.refreshProgressBadges();
+      return true;
     },
 
     async persistBible(msg, serializeOpts) {
       this.setSavePill('saving', 'Menyimpan bible…');
       var md = TWParser.serialize(this.doc, serializeOpts || {});
-      await TWStorage.saveBible(md);
+      try {
+        await TWStorage.saveBible(md);
+      } catch (err) {
+        if (this.handleCloudAuthError(err, function () { app.persistBible(msg, serializeOpts); }, null, false)) {
+          this.refreshProgressBadges();
+          return false;
+        }
+        this.refreshCloudAuthUi();
+        this.toast(err.message || 'Gagal menyimpan Story Bible.');
+        return false;
+      }
       this.refreshProgressBadges();
-      this.setSavePill(TWStorage.isDiskMode() ? 'disk' : 'local', TWStorage.isDiskMode() ? 'Tersimpan di Disk' : 'Penyimpanan Lokal');
+      this.refreshCloudAuthUi();
       if (msg) this.toast(msg);
+      return true;
     },
 
     async replaceBibleMarkdown(md, msg) {
       this.setSavePill('saving', 'Memperbarui…');
       this.doc = TWParser.parse(md);
       TWBibleView.invalidateCache();
-      await TWStorage.saveBible(md);
+      try {
+        await TWStorage.saveBible(md);
+      } catch (err) {
+        if (this.handleCloudAuthError(err, function () { app.persistBible(msg); }, null, false)) {
+          this.refreshProgressBadges();
+          this.renderCurrentView();
+          return false;
+        }
+        this.refreshCloudAuthUi();
+        this.toast(err.message || 'Gagal memperbarui Story Bible.');
+        return false;
+      }
       this.refreshProgressBadges();
-      this.setSavePill(TWStorage.isDiskMode() ? 'disk' : 'local', TWStorage.isDiskMode() ? 'Tersimpan di Disk' : 'Penyimpanan Lokal');
+      this.refreshCloudAuthUi();
       if (msg) this.toast(msg);
       this.renderCurrentView();
+      return true;
     },
 
     refreshProgressBadges() {
@@ -476,6 +726,16 @@
       document.getElementById('lore-modal').addEventListener('click', function (e) {
         if (e.target.id === 'lore-modal') document.getElementById('lore-modal').classList.add('hidden');
       });
+
+      /* Cloud Writer Auth Modal */
+      var btnAuth = document.getElementById('btn-cloud-auth');
+      if (btnAuth) btnAuth.addEventListener('click', function () { app.openAuthModal(); });
+      var authClose = document.getElementById('auth-close');
+      if (authClose) authClose.addEventListener('click', function () { app.closeAuthModal(); });
+      var authModal = document.getElementById('auth-modal');
+      if (authModal) authModal.addEventListener('click', function (e) {
+        if (e.target.id === 'auth-modal') app.closeAuthModal();
+      });
       document.getElementById('lore-open-bible').addEventListener('click', function () {
         var nid = app.loreNodeId;
         document.getElementById('lore-modal').classList.add('hidden');
@@ -506,6 +766,7 @@
           app.closeCmdPalette();
           TWCardsView.closeDrawer();
           document.getElementById('lore-modal').classList.add('hidden');
+          app.closeAuthModal();
         }
       });
     }

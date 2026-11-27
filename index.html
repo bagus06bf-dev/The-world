@@ -45,6 +45,9 @@
         <span class="pulse-dot"></span>
         <span id="save-status-text">Memuat…</span>
       </div>
+      <button id="btn-cloud-auth" class="btn btn-ghost btn-sm hidden" type="button" title="Kelola Kunci Penulis Cloud">
+        🔑 Kunci Penulis
+      </button>
       <input type="file" id="file-import-md" accept=".md,.markdown,.txt" hidden />
       <button id="btn-import-md" class="btn btn-ghost btn-sm" type="button" title="Impor berkas Markdown Story Bible">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -168,6 +171,20 @@
         </div>
       </div>
       <div class="lore-body" id="lore-body"></div>
+    </div>
+  </div>
+
+  <!-- Cloud Writer PIN Modal -->
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-label="Kunci Penulis Cloud">
+    <div class="lore-dialog auth-dialog">
+      <div class="lore-header">
+        <div>
+          <span class="mono badge-chip" id="auth-badge">CLOUD KV</span>
+          <h3 id="auth-title">Kunci Penulis Cloud</h3>
+        </div>
+        <button class="icon-btn" id="auth-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="lore-body" id="auth-body"></div>
     </div>
   </div>
 

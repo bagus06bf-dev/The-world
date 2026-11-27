@@ -457,19 +457,39 @@
         if (stSel) stSel.value = 'draf';
       }
       state.chapter.status = meta.status;
-      var res = await TWStorage.saveChapter(id, state.chapter);
+      var res = null;
+      try {
+        res = await TWStorage.saveChapter(id, state.chapter);
+      } catch (err) {
+        if (state.app.handleCloudAuthError(err, function () { scheduleSave(); }, null, true)) {
+          if (!state.app.workspace.chapterMeta) state.app.workspace.chapterMeta = {};
+          state.app.workspace.chapterMeta[id] = {
+            status: meta.status,
+            gates: meta.gates || {},
+            wordCount: TWParser.countWords(state.chapter.content),
+            updatedAt: new Date().toISOString()
+          };
+          state.app.refreshProgressBadges();
+          if (ind) ind.textContent = 'Terkunci (Mode Baca)';
+          return;
+        }
+        if (ind) ind.textContent = 'Gagal menyimpan';
+        state.app.refreshCloudAuthUi();
+        state.app.toast(err.message || 'Gagal menyimpan bab ' + id);
+        return;
+      }
       if (!state.app.workspace.chapterMeta) state.app.workspace.chapterMeta = {};
       state.app.workspace.chapterMeta[id] = {
         status: meta.status,
         gates: meta.gates || {},
         wordCount: TWParser.countWords(state.chapter.content),
-        updatedAt: res.savedAt || new Date().toISOString()
+        updatedAt: (res && res.savedAt) || new Date().toISOString()
       };
       if (!TWStorage.isDiskMode()) await state.app.saveWorkspace();
       state.app.refreshProgressBadges();
       state.dirty = false;
       if (ind) ind.textContent = 'Tersimpan';
-      state.app.setSavePill(TWStorage.isDiskMode() ? 'disk' : 'local', TWStorage.isDiskMode() ? 'Tersimpan di Disk' : 'Tersimpan Lokal');
+      state.app.refreshCloudAuthUi();
     }, 550);
   }
 
@@ -546,8 +566,19 @@
       if (!state.chapter.snapshots) state.chapter.snapshots = [];
       state.chapter.snapshots.unshift({ label: lbl, words: words, content: state.chapter.content || '' });
       state.chapter.snapshots = state.chapter.snapshots.slice(0, 10);
-      await TWStorage.saveChapter(state.activeId, state.chapter);
-      state.app.toast('Snapshot ' + state.activeId + ' disimpan (' + words + ' kata).');
+      try {
+        await TWStorage.saveChapter(state.activeId, state.chapter);
+        state.app.refreshCloudAuthUi();
+        state.app.toast('Snapshot ' + state.activeId + ' disimpan (' + words + ' kata).');
+      } catch (err) {
+        if (!state.app.handleCloudAuthError(err, async function () {
+          await TWStorage.saveChapter(state.activeId, state.chapter);
+          state.app.refreshCloudAuthUi();
+          state.app.toast('Snapshot ' + state.activeId + ' disimpan (' + words + ' kata).');
+        }, null, false)) {
+          state.app.toast(err.message || 'Gagal menyimpan snapshot.');
+        }
+      }
       renderWriterView();
     });
 

@@ -7,6 +7,7 @@
   var LS_BIBLE = 'tw_studio_bible_v1';
   var LS_WS = 'tw_studio_workspace_v1';
   var LS_CH_PREFIX = 'tw_studio_chapter_';
+  var LS_WRITER_KEY = 'tw_studio_writer_key';
   var IDB_NAME = 'tw_studio_idb';
   var IDB_STORE = 'kv';
 
@@ -23,7 +24,48 @@
     }
   };
 
-  var diskMode = false;
+  var serverMode = null;
+  var authState = {
+    isCloud: false,
+    authRequired: false,
+    pinConfigured: false,
+    unlocked: false
+  };
+
+  function getWriterKey() {
+    try { return localStorage.getItem(LS_WRITER_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function setWriterKey(key) {
+    try {
+      if (key) localStorage.setItem(LS_WRITER_KEY, key);
+      else localStorage.removeItem(LS_WRITER_KEY);
+    } catch (e) { /* abaikan */ }
+  }
+
+  function authHeaders(extra) {
+    var h = Object.assign({}, extra || {});
+    var key = getWriterKey();
+    if (key) h['X-Writer-Key'] = key;
+    return h;
+  }
+
+  function makeAuthError(msg) {
+    var err = new Error(msg || 'Masukkan Kunci Penulis untuk menyimpan ke Cloud.');
+    err.code = 'AUTH_REQUIRED';
+    return err;
+  }
+
+  function applyStatusPayload(json) {
+    var mode = (json && json.mode === 'cloud') ? 'cloud' : 'disk';
+    serverMode = mode;
+    authState = {
+      isCloud: mode === 'cloud',
+      authRequired: !!(json && json.authRequired),
+      pinConfigured: !!(json && json.pinConfigured),
+      unlocked: !!(json && json.unlocked)
+    };
+  }
 
   function openIdb() {
     return new Promise(function (resolve, reject) {
@@ -71,24 +113,107 @@
     });
   }
 
-  async function detectMode() {
+  async function refreshAuthState() {
     try {
-      var res = await fetch('api/status', { cache: 'no-store' });
+      var res = await fetch('api/status', {
+        cache: 'no-store',
+        headers: authHeaders()
+      });
       var ctype = res.headers.get('content-type') || '';
       if (res.ok && ctype.indexOf('application/json') !== -1) {
         var json = await res.json();
-        diskMode = !!(json && json.ok);
-        return diskMode;
+        if (json && json.ok) {
+          applyStatusPayload(json);
+          return Object.assign({}, authState);
+        }
       }
     } catch (e) { /* fallback ke penyimpanan browser */ }
-    diskMode = false;
-    return false;
+    serverMode = null;
+    authState = { isCloud: false, authRequired: false, pinConfigured: false, unlocked: false };
+    return Object.assign({}, authState);
   }
 
-  function isDiskMode() { return diskMode; }
+  async function detectMode() {
+    await refreshAuthState();
+    return isDiskMode();
+  }
+
+  function isDiskMode() { return serverMode === 'disk' || serverMode === 'cloud'; }
+  function isCloudMode() { return serverMode === 'cloud'; }
+  function isRemoteMode() { return isDiskMode(); }
+  function getAuthState() { return Object.assign({}, authState); }
+
+  async function remotePut(url, body, contentType, failMsg) {
+    var res = await fetch(url, {
+      method: 'PUT',
+      headers: authHeaders({ 'Content-Type': contentType }),
+      body: body
+    });
+    if (res.status === 401) {
+      var data = null;
+      try { data = await res.json(); } catch (e) { /* abaikan */ }
+      authState.unlocked = false;
+      if (data && typeof data.pinConfigured === 'boolean') {
+        authState.pinConfigured = data.pinConfigured;
+      }
+      throw makeAuthError(data && data.error ? data.error : null);
+    }
+    if (!res.ok) {
+      var errData = null;
+      try { errData = await res.json(); } catch (e) { /* abaikan */ }
+      throw new Error((errData && errData.error) || failMsg);
+    }
+    return await res.json();
+  }
+
+  async function postAuthJson(url, payload, useAuthHeader) {
+    var headers = { 'Content-Type': 'application/json; charset=utf-8' };
+    if (useAuthHeader) headers = authHeaders(headers);
+    var res = await fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(payload || {})
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* abaikan */ }
+    if (!res.ok || !data || !data.ok) {
+      throw new Error((data && data.error) || 'Permintaan autentikasi gagal.');
+    }
+    return data;
+  }
+
+  async function setupPin(pin) {
+    var data = await postAuthJson('api/auth/setup', { pin: String(pin || '') }, false);
+    setWriterKey(String(pin || ''));
+    await refreshAuthState();
+    return data;
+  }
+
+  async function verifyPin(pin) {
+    var data = await postAuthJson('api/auth/verify', { pin: String(pin || '') }, false);
+    setWriterKey(String(pin || ''));
+    await refreshAuthState();
+    return data;
+  }
+
+  async function changePin(oldPin, newPin) {
+    var data = await postAuthJson('api/auth/change', {
+      oldPin: String(oldPin || ''),
+      newPin: String(newPin || '')
+    }, true);
+    setWriterKey(String(newPin || ''));
+    await refreshAuthState();
+    return data;
+  }
+
+  async function clearPin() {
+    setWriterKey('');
+    authState.unlocked = false;
+    return await refreshAuthState();
+  }
 
   async function loadBible() {
-    if (diskMode) {
+    if (isDiskMode()) {
       var res = await fetch('api/bible', { cache: 'no-store' });
       if (res.ok) return await res.text();
     }
@@ -106,14 +231,8 @@
   }
 
   async function saveBible(md) {
-    if (diskMode) {
-      var res = await fetch('api/bible', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
-        body: md
-      });
-      if (!res.ok) throw new Error('Gagal menyimpan Story Bible ke disk');
-      return await res.json();
+    if (isDiskMode()) {
+      return await remotePut('api/bible', md, 'text/markdown; charset=utf-8', 'Gagal menyimpan Story Bible ke server');
     }
     try {
       await idbSet(LS_BIBLE, md);
@@ -129,7 +248,7 @@
   }
 
   async function loadWorkspace() {
-    if (diskMode) {
+    if (isDiskMode()) {
       var res = await fetch('api/workspace', { cache: 'no-store' });
       if (res.ok) return await res.json();
     }
@@ -146,21 +265,15 @@
   }
 
   async function saveWorkspace(ws) {
-    if (diskMode) {
-      var res = await fetch('api/workspace', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify(ws)
-      });
-      if (!res.ok) throw new Error('Gagal menyimpan ruang kerja ke disk');
-      return await res.json();
+    if (isDiskMode()) {
+      return await remotePut('api/workspace', JSON.stringify(ws), 'application/json; charset=utf-8', 'Gagal menyimpan ruang kerja ke server');
     }
     try { localStorage.setItem(LS_WS, JSON.stringify(ws)); } catch (e) { /* abaikan */ }
     return { ok: true, mode: 'local', savedAt: new Date().toISOString() };
   }
 
   async function loadChapter(id) {
-    if (diskMode) {
+    if (isDiskMode()) {
       var res = await fetch('api/chapters/' + encodeURIComponent(id), { cache: 'no-store' });
       if (res.ok) return await res.json();
     }
@@ -181,14 +294,8 @@
   }
 
   async function saveChapter(id, data) {
-    if (diskMode) {
-      var res = await fetch('api/chapters/' + encodeURIComponent(id), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error('Gagal menyimpan bab ' + id);
-      return await res.json();
+    if (isDiskMode()) {
+      return await remotePut('api/chapters/' + encodeURIComponent(id), JSON.stringify(data), 'application/json; charset=utf-8', 'Gagal menyimpan bab ' + id);
     }
     var payload = Object.assign({}, data, { id: id, updatedAt: new Date().toISOString() });
     try { localStorage.setItem(LS_CH_PREFIX + id, JSON.stringify(payload)); } catch (e) { /* abaikan */ }
@@ -220,7 +327,15 @@
 
   root.TWStorage = {
     detectMode: detectMode,
+    refreshAuthState: refreshAuthState,
     isDiskMode: isDiskMode,
+    isCloudMode: isCloudMode,
+    isRemoteMode: isRemoteMode,
+    getAuthState: getAuthState,
+    setupPin: setupPin,
+    verifyPin: verifyPin,
+    changePin: changePin,
+    clearPin: clearPin,
     loadBible: loadBible,
     saveBible: saveBible,
     resetLocalBibleCache: resetLocalBibleCache,
