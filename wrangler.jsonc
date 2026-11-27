@@ -1,0 +1,12 @@
+{
+  "name": "the-world-studio",
+  "main": "worker/worker.js",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": true,
+  "kv_namespaces": [
+    {
+      "binding": "TW_KV",
+      "id": "919b8407f0ca454c9aeede3d3527a4c6"
+    }
+  ]
+}

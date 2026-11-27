@@ -1,19 +1,13 @@
-import indexHtml from './index.html.txt';
-import stylesCss from './styles.css.txt';
-import parserJs from './parser.js.txt';
-import storageJs from './storage.js.txt';
-import bibleViewJs from './bible-view.js.txt';
-import cardsViewJs from './cards-view.js.txt';
-import writerViewJs from './writer-view.js.txt';
-import appJs from './app.js.txt';
-
 const BIBLE_KEY = 'bible:main';
 const BIBLE_META_KEY = 'meta:bible';
 const WORKSPACE_KEY = 'workspace:main';
 const PIN_KEY = 'auth:pin';
 const CHAPTER_PREFIX = 'chapter:';
-const GITHUB_RAW_BIBLE = 'https://raw.githubusercontent.com/bagus06bf-dev/The-world/main/data/bible.md';
+const ASSET_VERSION = '4c0164e';
+const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/bagus06bf-dev/The-world/4c0164eaff053361a5b0bf23eb9d11fe5a47b4c0';
+const GITHUB_RAW_BIBLE = GITHUB_RAW_BASE + '/data/bible.md';
 const PBKDF2_ITERATIONS = 100000;
+const MEMORY_ASSETS = new Map();
 
 const DEFAULT_WORKSPACE = {
   chapterMeta: {},
@@ -29,15 +23,15 @@ const DEFAULT_WORKSPACE = {
 };
 
 const STATIC_ASSETS = {
-  '/': { body: indexHtml, type: 'text/html; charset=utf-8', cache: 'no-store' },
-  '/index.html': { body: indexHtml, type: 'text/html; charset=utf-8', cache: 'no-store' },
-  '/css/styles.css': { body: stylesCss, type: 'text/css; charset=utf-8', cache: 'no-cache' },
-  '/js/parser.js': { body: parserJs, type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
-  '/js/storage.js': { body: storageJs, type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
-  '/js/bible-view.js': { body: bibleViewJs, type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
-  '/js/cards-view.js': { body: cardsViewJs, type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
-  '/js/writer-view.js': { body: writerViewJs, type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
-  '/js/app.js': { body: appJs, type: 'application/javascript; charset=utf-8', cache: 'no-cache' }
+  '/': { file: '/index.html', type: 'text/html; charset=utf-8', cache: 'no-store' },
+  '/index.html': { file: '/index.html', type: 'text/html; charset=utf-8', cache: 'no-store' },
+  '/css/styles.css': { file: '/css/styles.css', type: 'text/css; charset=utf-8', cache: 'no-cache' },
+  '/js/parser.js': { file: '/js/parser.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/storage.js': { file: '/js/storage.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/bible-view.js': { file: '/js/bible-view.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/cards-view.js': { file: '/js/cards-view.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/writer-view.js': { file: '/js/writer-view.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/app.js': { file: '/js/app.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }
 };
 
 function jsonResponse(data, status = 200) {
@@ -173,7 +167,7 @@ async function saveBibleToKv(env, md) {
   return { bytes, updatedAt };
 }
 
-async function loadOrSeedBible(env, ctx) {
+async function loadOrSeedBible(env) {
   const cached = await env.TW_KV.get(BIBLE_KEY, 'text');
   if (cached && cached.length >= 20) return cached;
 
@@ -182,10 +176,30 @@ async function loadOrSeedBible(env, ctx) {
   const md = await ghRes.text();
   if (!md || md.trim().length < 20) return null;
 
-  const writePromise = saveBibleToKv(env, md);
-  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(writePromise);
-  else await writePromise;
+  await saveBibleToKv(env, md);
   return md;
+}
+
+async function loadOrSeedStaticAsset(env, assetMeta) {
+  const memKey = ASSET_VERSION + ':' + assetMeta.file;
+  const inMem = MEMORY_ASSETS.get(memKey);
+  if (inMem) return inMem;
+
+  const kvKey = 'asset:' + memKey;
+  const inKv = await env.TW_KV.get(kvKey, 'text');
+  if (inKv && inKv.length > 0) {
+    MEMORY_ASSETS.set(memKey, inKv);
+    return inKv;
+  }
+
+  const ghRes = await fetch(GITHUB_RAW_BASE + assetMeta.file, { cf: { cacheTtl: 60 } });
+  if (!ghRes.ok) return null;
+  const body = await ghRes.text();
+  if (!body) return null;
+
+  MEMORY_ASSETS.set(memKey, body);
+  await env.TW_KV.put(kvKey, body);
+  return body;
 }
 
 async function parseJsonBody(request) {
@@ -197,7 +211,7 @@ async function parseJsonBody(request) {
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     try {
       const url = new URL(request.url);
       const pathname = decodeURIComponent(url.pathname);
@@ -281,7 +295,7 @@ export default {
       /* Story Bible API */
       if (pathname === '/api/bible' || pathname === '/data/bible.md') {
         if (method === 'GET') {
-          const md = await loadOrSeedBible(env, ctx);
+          const md = await loadOrSeedBible(env);
           if (!md) return jsonResponse({ ok: false, error: 'Story Bible belum ditemukan.' }, 404);
           return new Response(md, {
             status: 200,
@@ -376,7 +390,14 @@ export default {
       if (method === 'GET' || method === 'HEAD') {
         const asset = STATIC_ASSETS[pathname];
         if (asset) {
-          return new Response(method === 'HEAD' ? null : asset.body, {
+          const body = await loadOrSeedStaticAsset(env, asset);
+          if (!body) {
+            return new Response('Gagal memuat aset aplikasi.', {
+              status: 502,
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            });
+          }
+          return new Response(method === 'HEAD' ? null : body, {
             status: 200,
             headers: {
               'Content-Type': asset.type,
