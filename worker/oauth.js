@@ -603,18 +603,14 @@ function buildConsentHtml({ txId, csrfToken, user, clientName, redirectHost }) {
 }
 
 function buildPageCsp(allowedRedirectUri = null) {
-  let formAction = "form-action 'self'";
-  if (allowedRedirectUri) {
-    try {
-      const redirectOrigin = new URL(allowedRedirectUri).origin;
-      if (/^https?:\/\/[a-z0-9.\-:\[\]]+$/i.test(redirectOrigin) && redirectOrigin !== 'null') {
-        formAction = `form-action 'self' ${redirectOrigin}`;
-      }
-    } catch {
-      /* pertahankan form-action 'self' */
-    }
-  }
-  return `default-src 'none'; style-src 'unsafe-inline'; img-src https: data:; ${formAction}; frame-ancestors 'none'; base-uri 'self'`;
+  // Di Chromium (W3C CSP3 § 6.7.2.1 / w3c/webappsec-csp#8), `form-action` diberlakukan pada
+  // seluruh rantai redirect 3xx pasca-POST, termasuk hop internal Google berikutnya setelah
+  // `oauth-redirect.googleusercontent.com` (mis. `accounts.google.com` / `gds.google.com` / `gemini.google.com`).
+  // Halaman consent menonaktifkan seluruh skrip (`default-src 'none'`) dan target redirect
+  // sudah divalidasi ketat di sisi server (`isAllowedMcpRedirectUri`), sehingga `form-action`
+  // hanya dikunci ke `'none'` pada halaman error statis yang tidak memiliki form redirect.
+  const formDirective = allowedRedirectUri ? '' : " form-action 'none';";
+  return `default-src 'none'; style-src 'unsafe-inline'; img-src https: data:;${formDirective} frame-ancestors 'none'; base-uri 'self'`;
 }
 
 function htmlPageResponse(html, status = 200, cookies = [], { allowedRedirectUri = null, correlation = null } = {}) {

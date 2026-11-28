@@ -57,6 +57,10 @@ for (const restricted of [false, true]) {
           res.writeHead(200, { 'content-type': 'text/html' });
           return res.end('<a href="' + callback.href.replaceAll('&', '&amp;') + '">Continue test login</a>');
         }
+        if (host === 'gemini-ui.example.test' && here.pathname === '/complete') {
+          res.writeHead(200, { 'content-type': 'text/html' });
+          return res.end(here.searchParams.get('outcome') === 'ok' ? 'Connected fixture' : 'Denied fixture');
+        }
         if (host === new URL(redirect).hostname) {
           if (here.pathname === '/return') {
             if (!pendingStates.delete(here.searchParams.get('state')))
@@ -103,8 +107,11 @@ for (const restricted of [false, true]) {
               }
             } else if (here.searchParams.get('error') !== 'access_denied')
               throw new Error('Unexpected relay response');
-            res.writeHead(200, { 'content-type': 'text/html' });
-            return res.end(code ? 'Connected fixture' : 'Denied fixture');
+            // Simulasikan hop redirect kedua lintas-domain seperti oauth-redirect.googleusercontent.com -> gemini.google.com
+            res.writeHead(302, {
+              location: 'https://gemini-ui.example.test/complete?outcome=' + (code ? 'ok' : 'denied'),
+            });
+            return res.end();
           }
           if (here.pathname === '/fixture/frame') {
             res.writeHead(200, { 'content-type': 'text/html' });
