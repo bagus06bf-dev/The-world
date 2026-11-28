@@ -19,23 +19,21 @@ Ruang kerja interaktif untuk mengelola, merapikan, dan menulis novel **The World
 
 Di Cloudflare Workers (**https://theworld.my.id**, serta tautan cadangan `https://the-world-studio.bagus06-bf.workers.dev`), Story Bible, metadata ruang kerja, dan seluruh draf bab `N001`–`N550` tersinkron penuh di cloud menggunakan **Workers KV**:
 
-- **Baca Publik:** Siapa pun dapat membaca Story Bible, memeriksa 550 kartu bab, dan meninjau draf secara publik.
-- **Tulis Terproteksi Login Google / Gmail (Whitelist Penulis):** Setiap perubahan ke cloud (`PUT /api/bible`, `/api/workspace`, `/api/chapters/:id`) dilindungi autentikasi **Google OAuth 2.0 + PKCE** dengan sesi cookie `HttpOnly` di KV (`session:*`). Hanya alamat Gmail yang terdaftar di whitelist penulis (`GOOGLE_ALLOWED_EMAILS` atau daftar pemilik di KV `auth:google_owners`) yang mendapat hak tulis.
-- **Kunci / PIN Penulis (Cadangan):** Kunci/PIN yang di-hash dengan PBKDF2-SHA256 (`100.000` iterasi + salt acak 16-byte di KV `auth:pin`) tetap tersedia sebagai metode masuk cadangan.
+- **Studio Privat (Wajib Login):** Pengguna yang belum login hanya melihat **Gerbang Masuk Studio** dan tidak dapat mengakses konten Story Bible, 550 kartu bab, ruang kerja, maupun draf naskah (`GET/PUT /api/bible`, `/data/bible.md`, `/api/workspace`, `/api/chapters/:id`, dan `/api/auth/owners` semuanya dilindungi autentikasi `401 Unauthorized`).
+- **Autentikasi Google OAuth 2.0 + PKCE + OIDC (`GOOGLE_ALLOWED_EMAILS`):** Login diamankan menggunakan PKCE (`S256`), verifikasi klaim `id_token` + `nonce`, perbandingan email *case-insensitive*, proteksi CSRF (`Origin` / `Sec-Fetch-Site` + `X-Requested-With`), serta cookie sesi `__Host-tw_session` (`HttpOnly; Secure; SameSite=Lax`) yang di-hash SHA-256 di KV (`session:*`).
+- **Kunci / PIN Penulis (Cadangan):** Kunci/PIN dengan PBKDF2-SHA256 (`100.000` iterasi + salt acak 16-byte di KV `auth:pin`) dan pembatasan percobaan gagal tetap tersedia sebagai akses cadangan.
 
-### Cara Mengaktifkan Login Google / Gmail di Cloudflare Workers
+### Cara Mengaktifkan Login Google & Automatic Deployment di Cloudflare Workers
 
-1. Buka [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials).
-2. Buat **OAuth Consent Screen** (External, tambahkan scope `openid`, `email`, `profile`).
-3. Buat **OAuth Client ID** bertipe **Web application**, lalu tambahkan **Authorized redirect URIs**:
+1. Buka [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials), pastikan **OAuth Consent Screen** memiliki scope `openid`, `email`, `profile`, lalu pada **OAuth Client ID (Web application)** tambahkan **Authorized redirect URIs**:
    - `https://theworld.my.id/api/auth/google/callback`
    - `https://the-world-studio.bagus06-bf.workers.dev/api/auth/google/callback`
-   - *(Opsional untuk uji lokal)* `http://127.0.0.1:3456/api/auth/google/callback`
-4. Simpan kredensial sebagai **Secrets / Environment Variables** pada Cloudflare Worker `the-world-studio` (lewat Dashboard Cloudflare → Workers & Pages → `the-world-studio` → Settings → Variables and Secrets, atau lewat CLI `wrangler secret put`):
+   - *(Opsional uji lokal)* `http://127.0.0.1:3456/api/auth/google/callback`
+2. Pada **Cloudflare Dashboard → Workers & Pages → `the-world-studio` → Settings → Variables and Secrets**, tambahkan:
    - `GOOGLE_CLIENT_ID` — Client ID dari Google Cloud Console
-   - `GOOGLE_CLIENT_SECRET` — Client Secret dari Google Cloud Console
-   - `GOOGLE_ALLOWED_EMAILS` — *(Disarankan)* daftar alamat Gmail penulis dipisahkan koma, misalnya `emailanda@gmail.com`
-5. Setelah Worker di-deploy ulang, klik tombol **Masuk Google** di bilah atas website. Setelah masuk sebagai penulis, Anda juga dapat menambah/menghapus email penulis lain langsung dari modal **Akun & Akses Penulis**.
+   - `GOOGLE_CLIENT_SECRET` — Client Secret dari Google Cloud Console (tipe **Secret**)
+   - `GOOGLE_ALLOWED_EMAILS` — daftar alamat Gmail penulis dipisahkan koma (perbandingan *case-insensitive*)
+3. Aktifkan **Automatic Deployment** pada **Cloudflare Dashboard → Workers & Pages → `the-world-studio` → Settings → Build → Git Repository → Connect to Git**, pilih repositori `bagus06bf-dev/The-world`, branch produksi `main`, dan Deploy command `npx wrangler deploy` (`wrangler.jsonc` telah menyertakan `"keep_vars": true` sehingga Runtime Variables di Dashboard tidak tertimpa saat deploy).
 
 ## Menjalankan Secara Lokal (Mode Simpan ke Disk)
 

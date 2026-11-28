@@ -1492,6 +1492,62 @@ h1, h2, h3, h4 {
 .auth-details[open] summary::after { transform: rotate(180deg); }
 .auth-details[open] summary { margin-bottom: 10px; color: var(--text-primary); }
 
+/* Private Login Gate */
+body.auth-locked #btn-toggle-rail,
+body.auth-locked .topbar-center,
+body.auth-locked #btn-import-md,
+body.auth-locked #btn-export-md {
+  display: none !important;
+}
+
+.auth-gate {
+  position: relative;
+  z-index: 1;
+  min-height: calc(100vh - 56px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.auth-gate-card {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 26px;
+  border-radius: 16px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-accent);
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-gate-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.auth-gate-head h1 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.auth-gate-alert {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: var(--accent-rose);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
 .toast-container {
   position: fixed;
   bottom: 18px;

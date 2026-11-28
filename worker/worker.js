@@ -7,16 +7,42 @@ const OAUTH_STATE_PREFIX = 'oauth_state:';
 const SESSION_PREFIX = 'session:';
 const CHAPTER_PREFIX = 'chapter:';
 
-const SESSION_COOKIE = 'tw_session';
-const OAUTH_STATE_COOKIE = 'tw_oauth_state';
-const SESSION_TTL_SEC = 60 * 60 * 24 * 30; // 30 hari
-const OAUTH_STATE_TTL_SEC = 60 * 10; // 10 menit
+const SESSION_COOKIE_SECURE = '__Host-tw_session';
+const SESSION_COOKIE_DEV = 'tw_session';
+const OAUTH_STATE_COOKIE_SECURE = '__Host-tw_oauth_state';
+const OAUTH_STATE_COOKIE_DEV = 'tw_oauth_state';
 
-const ASSET_VERSION = 'v1.19-google-auth';
+const SESSION_TTL_SEC = 60 * 60 * 24 * 7; // 7 hari
+const OAUTH_STATE_TTL_SEC = 60 * 10; // 10 menit
+const ASSET_MEM_TTL_MS = 60 * 1000; // 60 detik
+const PIN_MAX_FAILURES = 5;
+const PIN_LOCKOUT_MS = 15 * 60 * 1000; // 15 menit
+
+const ASSET_VERSION = 'v1.20-private-oauth';
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/bagus06bf-dev/The-world/main';
 const GITHUB_RAW_BIBLE = GITHUB_RAW_BASE + '/data/bible.md';
 const PBKDF2_ITERATIONS = 100000;
+
 const MEMORY_ASSETS = new Map();
+const PIN_FAILURES = new Map();
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+};
+
+const HTML_CSP =
+  "default-src 'self'; " +
+  "script-src 'self'; " +
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+  "font-src 'self' https://fonts.gstatic.com data:; " +
+  "img-src 'self' https://*.googleusercontent.com data: blob:; " +
+  "connect-src 'self'; " +
+  "frame-ancestors 'none'; " +
+  "base-uri 'self'; " +
+  "form-action 'self'";
 
 const DEFAULT_WORKSPACE = {
   chapterMeta: {},
@@ -32,8 +58,8 @@ const DEFAULT_WORKSPACE = {
 };
 
 const STATIC_ASSETS = {
-  '/': { file: '/index.html', type: 'text/html; charset=utf-8', cache: 'no-store' },
-  '/index.html': { file: '/index.html', type: 'text/html; charset=utf-8', cache: 'no-store' },
+  '/': { file: '/index.html', type: 'text/html; charset=utf-8', cache: 'no-store', isHtml: true },
+  '/index.html': { file: '/index.html', type: 'text/html; charset=utf-8', cache: 'no-store', isHtml: true },
   '/css/styles.css': { file: '/css/styles.css', type: 'text/css; charset=utf-8', cache: 'no-cache' },
   '/js/parser.js': { file: '/js/parser.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/storage.js': { file: '/js/storage.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
@@ -43,29 +69,34 @@ const STATIC_ASSETS = {
   '/js/app.js': { file: '/js/app.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }
 };
 
-function jsonResponse(data, status = 200, extraHeaders = null) {
-  const headers = new Headers({
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store'
-  });
-  if (extraHeaders) {
-    for (const [k, v] of Object.entries(extraHeaders)) {
-      if (Array.isArray(v)) {
-        for (const item of v) headers.append(k, item);
-      } else {
-        headers.set(k, v);
-      }
+function withSecurityHeaders(initHeaders = {}, isHtml = false) {
+  const headers = new Headers(SECURITY_HEADERS);
+  if (isHtml) headers.set('Content-Security-Policy', HTML_CSP);
+  for (const [k, v] of Object.entries(initHeaders || {})) {
+    if (Array.isArray(v)) {
+      for (const item of v) headers.append(k, item);
+    } else if (v !== undefined && v !== null) {
+      headers.set(k, v);
     }
   }
+  return headers;
+}
+
+function jsonResponse(data, status = 200, extraHeaders = null) {
+  const headers = withSecurityHeaders({
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    ...(extraHeaders || {})
+  });
   return new Response(JSON.stringify(data), { status, headers });
 }
 
 function redirectResponse(location, cookies = []) {
-  const headers = new Headers({
+  const headers = withSecurityHeaders({
     Location: location,
-    'Cache-Control': 'no-store'
+    'Cache-Control': 'no-store',
+    'Set-Cookie': cookies
   });
-  for (const c of cookies) headers.append('Set-Cookie', c);
   return new Response(null, { status: 302, headers });
 }
 
@@ -95,12 +126,18 @@ function fromBase64(b64) {
   return out;
 }
 
+function decodeBase64UrlUtf8(b64url) {
+  let b64 = String(b64url || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4 !== 0) b64 += '=';
+  return new TextDecoder().decode(fromBase64(b64));
+}
+
 function randomToken(byteLen = 32) {
   return toBase64Url(crypto.getRandomValues(new Uint8Array(byteLen)));
 }
 
 async function sha256Base64Url(str) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str || '')));
   return toBase64Url(new Uint8Array(digest));
 }
 
@@ -109,6 +146,17 @@ function timingSafeEqual(a, b) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
+}
+
+async function timingSafeEqualStrings(a, b) {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(String(a || ''))),
+    crypto.subtle.digest('SHA-256', enc.encode(String(b || '')))
+  ]);
+  const ua = new Uint8Array(ha);
+  const ub = new Uint8Array(hb);
+  return a.length === b.length && timingSafeEqual(ua, ub);
 }
 
 function parseCookies(request) {
@@ -131,6 +179,14 @@ function parseCookies(request) {
   return map;
 }
 
+function getSessionCookieName(isSecure) {
+  return isSecure ? SESSION_COOKIE_SECURE : SESSION_COOKIE_DEV;
+}
+
+function getOauthStateCookieName(isSecure) {
+  return isSecure ? OAUTH_STATE_COOKIE_SECURE : OAUTH_STATE_COOKIE_DEV;
+}
+
 function buildCookie(name, value, { maxAge = SESSION_TTL_SEC, secure = true } = {}) {
   const parts = [
     `${name}=${encodeURIComponent(value)}`,
@@ -147,20 +203,37 @@ function clearCookie(name, secure = true) {
   return buildCookie(name, '', { maxAge: 0, secure });
 }
 
+function clearAllSessionCookies(isSecure) {
+  const out = [clearCookie(SESSION_COOKIE_DEV, isSecure)];
+  if (isSecure) out.push(clearCookie(SESSION_COOKIE_SECURE, true));
+  return out;
+}
+
+function clearAllOauthCookies(isSecure) {
+  const out = [clearCookie(OAUTH_STATE_COOKIE_DEV, isSecure)];
+  if (isSecure) out.push(clearCookie(OAUTH_STATE_COOKIE_SECURE, true));
+  return out;
+}
+
 function normalizeEmail(email) {
-  return String(email || '').trim().toLowerCase();
+  return String(email || '')
+    .trim()
+    .replace(/^["'<]+|[>"']+$/g, '')
+    .trim()
+    .toLowerCase();
 }
 
 function isValidEmail(email) {
   const e = normalizeEmail(email);
-  return e.length >= 5 && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  if (e.length < 5 || e.length > 254) return false;
+  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(e);
 }
 
 function parseEnvAllowedEmails(env) {
   const raw = String((env && env.GOOGLE_ALLOWED_EMAILS) || '').trim();
   if (!raw) return [];
   const set = new Set();
-  for (const part of raw.split(/[\s,;]+/)) {
+  for (const part of raw.split(/[\s,;\[\]"']+/)) {
     const e = normalizeEmail(part);
     if (isValidEmail(e)) set.add(e);
   }
@@ -203,6 +276,36 @@ function isGoogleConfigured(env) {
   );
 }
 
+function getClientIp(request) {
+  return String(request.headers.get('CF-Connecting-IP') || 'local').trim();
+}
+
+function isPinRateLimited(request) {
+  const ip = getClientIp(request);
+  const rec = PIN_FAILURES.get(ip);
+  if (!rec) return false;
+  if (rec.resetAt <= Date.now()) {
+    PIN_FAILURES.delete(ip);
+    return false;
+  }
+  return rec.count >= PIN_MAX_FAILURES;
+}
+
+function recordPinFailure(request) {
+  const ip = getClientIp(request);
+  const now = Date.now();
+  const rec = PIN_FAILURES.get(ip);
+  if (!rec || rec.resetAt <= now) {
+    PIN_FAILURES.set(ip, { count: 1, resetAt: now + PIN_LOCKOUT_MS });
+  } else {
+    rec.count += 1;
+  }
+}
+
+function clearPinFailures(request) {
+  PIN_FAILURES.delete(getClientIp(request));
+}
+
 async function derivePinHash(pin, saltBytes, iterations = PBKDF2_ITERATIONS) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
@@ -238,30 +341,33 @@ async function verifyPinRecord(pin, record) {
   }
 }
 
-async function getGoogleSession(request, env) {
+async function getGoogleSession(request, env, isSecure) {
   const cookies = parseCookies(request);
-  const token = cookies[SESSION_COOKIE];
-  if (!token || token.length < 16) return null;
+  const token = cookies[getSessionCookieName(isSecure)] || (!isSecure ? cookies[SESSION_COOKIE_SECURE] : '') || '';
+  if (!token || token.length < 24 || token.length > 128) return null;
   try {
-    const session = await env.TW_KV.get(SESSION_PREFIX + token, 'json');
+    const tokenHash = await sha256Base64Url(token);
+    const kvKey = SESSION_PREFIX + tokenHash;
+    const session = await env.TW_KV.get(kvKey, 'json');
     if (!session || !session.email) return null;
-    if (session.expiresAt && Date.parse(session.expiresAt) < Date.now()) {
-      await env.TW_KV.delete(SESSION_PREFIX + token);
+    const expMs = Date.parse(session.expiresAt || '');
+    if (!Number.isFinite(expMs) || expMs <= Date.now()) {
+      await env.TW_KV.delete(kvKey);
       return null;
     }
-    return { token, ...session };
+    return { kvKey, ...session };
   } catch {
     return null;
   }
 }
 
-async function getAuthStatus(request, env) {
+async function getAuthStatus(request, env, isSecure) {
   const googleConfigured = isGoogleConfigured(env);
   const envEmails = parseEnvAllowedEmails(env);
   const [pinRecord, kvEmails, session] = await Promise.all([
     env.TW_KV.get(PIN_KEY, 'json'),
     readKvAllowedEmails(env),
-    getGoogleSession(request, env)
+    getGoogleSession(request, env, isSecure)
   ]);
 
   const pinConfigured = Boolean(pinRecord);
@@ -272,21 +378,27 @@ async function getAuthStatus(request, env) {
   let unlockedByGoogle = false;
   if (session && session.email) {
     const email = normalizeEmail(session.email);
-    const canWrite = allAllowed.has(email);
-    unlockedByGoogle = canWrite;
-    user = {
-      email,
-      name: String(session.name || email.split('@')[0]),
-      picture: typeof session.picture === 'string' && session.picture.startsWith('https://') ? session.picture : '',
-      canWrite
-    };
+    if (allAllowed.has(email)) {
+      unlockedByGoogle = true;
+      user = {
+        email,
+        name: String(session.name || email.split('@')[0]),
+        picture: typeof session.picture === 'string' && session.picture.startsWith('https://') ? session.picture : '',
+        canWrite: true
+      };
+    } else if (session.kvKey) {
+      // Email dicabut dari daftar izin -> segera hapus sesi dari KV
+      await env.TW_KV.delete(session.kvKey);
+    }
   }
 
   let unlockedByPin = false;
-  if (pinRecord) {
+  if (pinRecord && !unlockedByGoogle && !isPinRateLimited(request)) {
     const writerKey = String(request.headers.get('X-Writer-Key') || '').trim();
     if (writerKey) {
       unlockedByPin = await verifyPinRecord(writerKey, pinRecord);
+      if (unlockedByPin) clearPinFailures(request);
+      else recordPinFailure(request);
     }
   }
 
@@ -301,7 +413,7 @@ async function getAuthStatus(request, env) {
     unlockedByGoogle,
     unlockedByPin,
     authMethod,
-    user,
+    user: unlocked ? user : null,
     envEmails,
     kvEmails,
     pinRecord,
@@ -309,40 +421,59 @@ async function getAuthStatus(request, env) {
   };
 }
 
-function checkSameOrigin(request, url) {
+function checkCsrfRequest(request, url) {
+  const fetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (fetchSite === 'cross-site') return false;
+
   const origin = request.headers.get('Origin');
-  if (origin && origin !== url.origin) {
-    return false;
+  if (origin) {
+    if (origin !== url.origin) return false;
+  } else {
+    const referer = request.headers.get('Referer');
+    if (referer) {
+      try {
+        if (new URL(referer).origin !== url.origin) return false;
+      } catch {
+        return false;
+      }
+    }
   }
+
+  const requestedWith = request.headers.get('X-Requested-With');
+  if (requestedWith !== 'TWStudio') return false;
+
   return true;
 }
 
-async function requireWriterAuth(request, env, url) {
-  if (!checkSameOrigin(request, url)) {
-    return jsonResponse({ ok: false, error: 'Permintaan lintas origin ditolak.' }, 403);
+async function requireAuth(request, env, url, isMutation = false) {
+  if (isMutation && !checkCsrfRequest(request, url)) {
+    return {
+      denied: jsonResponse({ ok: false, error: 'Permintaan lintas origin atau header keamanan tidak valid.' }, 403),
+      status: null
+    };
   }
-  const status = await getAuthStatus(request, env);
-  if (status.unlocked) return null;
+  const isSecure = url.protocol === 'https:';
+  const status = await getAuthStatus(request, env, isSecure);
+  if (status.unlocked) return { denied: null, status };
 
-  let errorMsg = 'Masuk dengan akun Google penulis atau gunakan Kunci Penulis untuk menyimpan ke Cloud.';
-  if (status.user && !status.user.canWrite) {
-    errorMsg = `Akun ${status.user.email} berada dalam Mode Baca. Masuk dengan akun Gmail penulis yang terdaftar atau gunakan Kunci Penulis.`;
-  } else if (!status.googleConfigured && !status.pinConfigured) {
-    errorMsg = 'Belum ada akun penulis atau Kunci Penulis yang diatur.';
-  }
+  const errorMsg = status.googleConfigured
+    ? 'Autentikasi diperlukan. Silakan Masuk dengan Google terlebih dahulu.'
+    : 'Autentikasi diperlukan untuk mengakses Studio.';
 
-  return jsonResponse(
-    {
-      ok: false,
-      code: 'AUTH_REQUIRED',
-      googleConfigured: status.googleConfigured,
-      googleOwnerConfigured: status.googleOwnerConfigured,
-      pinConfigured: status.pinConfigured,
-      user: status.user,
-      error: errorMsg
-    },
-    401
-  );
+  return {
+    denied: jsonResponse(
+      {
+        ok: false,
+        code: 'AUTH_REQUIRED',
+        googleConfigured: status.googleConfigured,
+        googleOwnerConfigured: status.googleOwnerConfigured,
+        pinConfigured: status.pinConfigured,
+        error: errorMsg
+      },
+      401
+    ),
+    status
+  };
 }
 
 function mergeWorkspace(parsed) {
@@ -388,25 +519,22 @@ async function loadOrSeedBible(env) {
   return md;
 }
 
-async function loadOrSeedStaticAsset(env, assetMeta) {
+async function loadStaticAsset(assetMeta) {
   const memKey = ASSET_VERSION + ':' + assetMeta.file;
-  const inMem = MEMORY_ASSETS.get(memKey);
-  if (inMem) return inMem;
-
-  const kvKey = 'asset:' + memKey;
-  const inKv = await env.TW_KV.get(kvKey, 'text');
-  if (inKv && inKv.length > 0) {
-    MEMORY_ASSETS.set(memKey, inKv);
-    return inKv;
+  const cached = MEMORY_ASSETS.get(memKey);
+  const now = Date.now();
+  if (cached && cached.expiresAt > now) {
+    return cached.body;
   }
 
   const ghRes = await fetch(GITHUB_RAW_BASE + assetMeta.file, { cf: { cacheTtl: 60 } });
-  if (!ghRes.ok) return null;
+  if (!ghRes.ok) {
+    return cached ? cached.body : null;
+  }
   const body = await ghRes.text();
-  if (!body) return null;
+  if (!body) return cached ? cached.body : null;
 
-  MEMORY_ASSETS.set(memKey, body);
-  await env.TW_KV.put(kvKey, body);
+  MEMORY_ASSETS.set(memKey, { body, expiresAt: now + ASSET_MEM_TTL_MS });
   return body;
 }
 
@@ -418,6 +546,55 @@ async function parseJsonBody(request) {
   }
 }
 
+function parseJwtClaimsUnsafe(jwt) {
+  if (typeof jwt !== 'string') return null;
+  const parts = jwt.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    return JSON.parse(decodeBase64UrlUtf8(parts[1]));
+  } catch {
+    return null;
+  }
+}
+
+async function verifyGoogleIdTokenClaims(idToken, expectedClientId, expectedNonce) {
+  const claims = parseJwtClaimsUnsafe(idToken);
+  if (!claims || typeof claims !== 'object') return null;
+
+  const iss = String(claims.iss || '');
+  if (iss !== 'https://accounts.google.com' && iss !== 'accounts.google.com') {
+    return null;
+  }
+
+  const aud = claims.aud;
+  if (Array.isArray(aud)) {
+    if (!aud.includes(expectedClientId)) return null;
+    if (claims.azp && claims.azp !== expectedClientId) return null;
+  } else if (aud !== expectedClientId) {
+    return null;
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (typeof claims.exp !== 'number' || claims.exp <= nowSec - 30) {
+    return null;
+  }
+
+  if (!claims.sub || typeof claims.sub !== 'string') {
+    return null;
+  }
+
+  if (claims.email_verified !== true) {
+    return null;
+  }
+
+  const nonceOk = await timingSafeEqualStrings(String(claims.nonce || ''), expectedNonce);
+  if (!nonceOk) {
+    return null;
+  }
+
+  return claims;
+}
+
 async function handleGoogleLogin(request, env, url) {
   const isSecure = url.protocol === 'https:';
   if (!isGoogleConfigured(env)) {
@@ -425,16 +602,23 @@ async function handleGoogleLogin(request, env, url) {
   }
 
   const state = randomToken(24);
+  const nonce = randomToken(24);
   const codeVerifier = randomToken(32);
-  const codeChallenge = await sha256Base64Url(codeVerifier);
+  const [codeChallenge, stateHash] = await Promise.all([
+    sha256Base64Url(codeVerifier),
+    sha256Base64Url(state)
+  ]);
   const redirectUri = url.origin + '/api/auth/google/callback';
+  const now = Date.now();
 
   await env.TW_KV.put(
-    OAUTH_STATE_PREFIX + state,
+    OAUTH_STATE_PREFIX + stateHash,
     JSON.stringify({
       codeVerifier,
+      nonce,
       redirectUri,
-      createdAt: new Date().toISOString()
+      createdAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + OAUTH_STATE_TTL_SEC * 1000).toISOString()
     }),
     { expirationTtl: OAUTH_STATE_TTL_SEC }
   );
@@ -445,52 +629,72 @@ async function handleGoogleLogin(request, env, url) {
   authUrl.searchParams.set('response_type', 'code');
   authUrl.searchParams.set('scope', 'openid email profile');
   authUrl.searchParams.set('state', state);
+  authUrl.searchParams.set('nonce', nonce);
   authUrl.searchParams.set('code_challenge', codeChallenge);
   authUrl.searchParams.set('code_challenge_method', 'S256');
   authUrl.searchParams.set('prompt', 'select_account');
 
   return redirectResponse(authUrl.toString(), [
-    buildCookie(OAUTH_STATE_COOKIE, state, { maxAge: OAUTH_STATE_TTL_SEC, secure: isSecure })
+    buildCookie(getOauthStateCookieName(isSecure), state, { maxAge: OAUTH_STATE_TTL_SEC, secure: isSecure })
   ]);
 }
 
 async function handleGoogleCallback(request, env, url) {
   const isSecure = url.protocol === 'https:';
-  const clearState = clearCookie(OAUTH_STATE_COOKIE, isSecure);
+  const clearStates = clearAllOauthCookies(isSecure);
 
   if (!isGoogleConfigured(env)) {
-    return redirectResponse('/?auth_error=google_not_configured', [clearState]);
+    return redirectResponse('/?auth_error=google_not_configured', clearStates);
   }
 
   const oauthErr = url.searchParams.get('error');
   if (oauthErr) {
     const code = oauthErr === 'access_denied' ? 'cancelled' : 'oauth_failed';
-    return redirectResponse('/?auth_error=' + encodeURIComponent(code), [clearState]);
+    return redirectResponse('/?auth_error=' + encodeURIComponent(code), clearStates);
   }
 
   const code = url.searchParams.get('code') || '';
   const state = url.searchParams.get('state') || '';
   const cookies = parseCookies(request);
-  const cookieState = cookies[OAUTH_STATE_COOKIE] || '';
+  const cookieState = cookies[getOauthStateCookieName(isSecure)] || '';
 
-  if (!code || !state || !cookieState || state !== cookieState) {
-    return redirectResponse('/?auth_error=invalid_state', [clearState]);
+  if (
+    !code ||
+    code.length > 2048 ||
+    state.length < 24 ||
+    state.length > 128 ||
+    !cookieState ||
+    !(await timingSafeEqualStrings(state, cookieState))
+  ) {
+    return redirectResponse('/?auth_error=invalid_state', clearStates);
   }
 
-  const stateKey = OAUTH_STATE_PREFIX + state;
+  const stateHash = await sha256Base64Url(state);
+  const stateKey = OAUTH_STATE_PREFIX + stateHash;
   const savedState = await env.TW_KV.get(stateKey, 'json');
   await env.TW_KV.delete(stateKey);
-  if (!savedState || !savedState.codeVerifier || !savedState.redirectUri) {
-    return redirectResponse('/?auth_error=invalid_state', [clearState]);
+
+  const expectedRedirectUri = url.origin + '/api/auth/google/callback';
+  const stateExpMs = savedState ? Date.parse(savedState.expiresAt || '') : 0;
+  if (
+    !savedState ||
+    !savedState.codeVerifier ||
+    !savedState.nonce ||
+    savedState.redirectUri !== expectedRedirectUri ||
+    !Number.isFinite(stateExpMs) ||
+    stateExpMs <= Date.now()
+  ) {
+    return redirectResponse('/?auth_error=invalid_state', clearStates);
   }
 
+  const clientId = env.GOOGLE_CLIENT_ID.trim();
   const tokenBody = new URLSearchParams({
-    client_id: env.GOOGLE_CLIENT_ID.trim(),
+    client_id: clientId,
     client_secret: env.GOOGLE_CLIENT_SECRET.trim(),
     code,
     code_verifier: savedState.codeVerifier,
     grant_type: 'authorization_code',
-    redirect_uri: savedState.redirectUri
+    redirect_uri: expectedRedirectUri
   });
 
   const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -500,43 +704,57 @@ async function handleGoogleCallback(request, env, url) {
   });
 
   if (!tokenRes.ok) {
-    return redirectResponse('/?auth_error=token_exchange_failed', [clearState]);
+    return redirectResponse('/?auth_error=token_exchange_failed', clearStates);
   }
   const tokenJson = await tokenRes.json();
   const accessToken = tokenJson && tokenJson.access_token;
-  if (!accessToken) {
-    return redirectResponse('/?auth_error=token_exchange_failed', [clearState]);
+  const idToken = tokenJson && tokenJson.id_token;
+  if (!accessToken || !idToken) {
+    return redirectResponse('/?auth_error=token_exchange_failed', clearStates);
+  }
+
+  const idClaims = await verifyGoogleIdTokenClaims(idToken, clientId, savedState.nonce);
+  if (!idClaims) {
+    return redirectResponse('/?auth_error=invalid_token', clearStates);
   }
 
   const userRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
     headers: { Authorization: 'Bearer ' + accessToken }
   });
   if (!userRes.ok) {
-    return redirectResponse('/?auth_error=userinfo_failed', [clearState]);
+    return redirectResponse('/?auth_error=userinfo_failed', clearStates);
   }
 
   const profile = await userRes.json();
-  const email = normalizeEmail(profile && profile.email);
-  const emailVerified = Boolean(profile && (profile.email_verified === true || profile.email_verified === 'true'));
+  if (!profile || String(profile.sub || '') !== String(idClaims.sub)) {
+    return redirectResponse('/?auth_error=invalid_token', clearStates);
+  }
+
+  const email = normalizeEmail(profile.email || idClaims.email);
+  const emailVerified = profile.email_verified === true && idClaims.email_verified === true;
   if (!isValidEmail(email) || !emailVerified) {
-    return redirectResponse('/?auth_error=unverified_email', [clearState]);
+    return redirectResponse('/?auth_error=unverified_email', clearStates);
   }
 
+  // Case-insensitive perbandingan email terhadap GOOGLE_ALLOWED_EMAILS dan daftar KV
   const envEmails = parseEnvAllowedEmails(env);
-  let kvEmails = await readKvAllowedEmails(env);
-  const pinRecord = await env.TW_KV.get(PIN_KEY, 'json');
+  const kvEmails = await readKvAllowedEmails(env);
+  const allowedSet = new Set([...envEmails, ...kvEmails]);
 
-  // Klaim pemilik awal otomatis hanya jika belum ada daftar email maupun Kunci/PIN
-  if (envEmails.length === 0 && kvEmails.length === 0 && !pinRecord) {
-    kvEmails = await writeKvAllowedEmails(env, [email]);
+  if (!allowedSet.has(email)) {
+    return redirectResponse('/?auth_error=unauthorized_email', [
+      ...clearStates,
+      ...clearAllSessionCookies(isSecure)
+    ]);
   }
 
-  const canWrite = envEmails.includes(email) || kvEmails.includes(email);
   const sessionToken = randomToken(32);
+  const sessionHash = await sha256Base64Url(sessionToken);
   const now = Date.now();
   const sessionRecord = {
+    v: 2,
     provider: 'google',
-    sub: String(profile.sub || ''),
+    sub: String(profile.sub),
     email,
     name: String(profile.name || email.split('@')[0]),
     picture: typeof profile.picture === 'string' && profile.picture.startsWith('https://') ? profile.picture : '',
@@ -544,17 +762,16 @@ async function handleGoogleCallback(request, env, url) {
     expiresAt: new Date(now + SESSION_TTL_SEC * 1000).toISOString()
   };
 
-  await env.TW_KV.put(SESSION_PREFIX + sessionToken, JSON.stringify(sessionRecord), {
+  await env.TW_KV.put(SESSION_PREFIX + sessionHash, JSON.stringify(sessionRecord), {
     expirationTtl: SESSION_TTL_SEC
   });
 
-  const sessionCookie = buildCookie(SESSION_COOKIE, sessionToken, {
+  const sessionCookie = buildCookie(getSessionCookieName(isSecure), sessionToken, {
     maxAge: SESSION_TTL_SEC,
     secure: isSecure
   });
 
-  const target = canWrite ? '/?auth_login=google' : '/?auth_login=readonly';
-  return redirectResponse(target, [clearState, sessionCookie]);
+  return redirectResponse('/?auth_login=google', [...clearStates, sessionCookie]);
 }
 
 export default {
@@ -565,18 +782,21 @@ export default {
       const method = request.method.toUpperCase();
       const isSecure = url.protocol === 'https:';
 
-      /* API Status */
+      /* API Status (Bootstrap publik minimal — tanpa membocorkan konten privat) */
       if (pathname === '/api/status' && method === 'GET') {
-        const auth = await getAuthStatus(request, env);
-        let meta = await env.TW_KV.get(BIBLE_META_KEY, 'json');
-        if (!meta) {
-          const existing = await env.TW_KV.get(BIBLE_KEY, 'text');
-          if (existing && existing.length >= 20) {
-            meta = {
-              hasBible: true,
-              bytes: byteLengthUtf8(existing),
-              updatedAt: null
-            };
+        const auth = await getAuthStatus(request, env, isSecure);
+        let meta = null;
+        if (auth.unlocked) {
+          meta = await env.TW_KV.get(BIBLE_META_KEY, 'json');
+          if (!meta) {
+            const existing = await env.TW_KV.get(BIBLE_KEY, 'text');
+            if (existing && existing.length >= 20) {
+              meta = {
+                hasBible: true,
+                bytes: byteLengthUtf8(existing),
+                updatedAt: null
+              };
+            }
           }
         }
         return jsonResponse({
@@ -588,9 +808,9 @@ export default {
           pinConfigured: auth.pinConfigured,
           unlocked: auth.unlocked,
           authMethod: auth.authMethod,
-          user: auth.user,
-          hasBible: Boolean(meta && meta.hasBible),
-          updatedAt: meta ? meta.updatedAt : null
+          user: auth.unlocked ? auth.user : null,
+          hasBible: auth.unlocked ? Boolean(meta && meta.hasBible) : false,
+          updatedAt: auth.unlocked && meta ? meta.updatedAt : null
         });
       }
 
@@ -604,35 +824,38 @@ export default {
       }
 
       if (pathname === '/api/auth/logout' && method === 'POST') {
-        if (!checkSameOrigin(request, url)) {
+        if (!checkCsrfRequest(request, url)) {
           return jsonResponse({ ok: false, error: 'Permintaan lintas origin ditolak.' }, 403);
         }
         const cookies = parseCookies(request);
-        const token = cookies[SESSION_COOKIE];
-        if (token) {
-          await env.TW_KV.delete(SESSION_PREFIX + token);
+        const tokens = [cookies[SESSION_COOKIE_SECURE], cookies[SESSION_COOKIE_DEV]].filter(Boolean);
+        for (const t of tokens) {
+          if (t.length >= 16 && t.length <= 128) {
+            const h = await sha256Base64Url(t);
+            await env.TW_KV.delete(SESSION_PREFIX + h);
+            await env.TW_KV.delete(SESSION_PREFIX + t);
+          }
         }
         return jsonResponse(
           { ok: true },
           200,
-          { 'Set-Cookie': clearCookie(SESSION_COOKIE, isSecure) }
+          { 'Set-Cookie': clearAllSessionCookies(isSecure) }
         );
       }
 
-      /* Whitelist Email Penulis Management */
+      /* Whitelist Email Penulis Management (Privat) */
       if (pathname === '/api/auth/owners') {
         if (method === 'GET') {
-          const denied = await requireWriterAuth(request, env, url);
+          const { denied, status } = await requireAuth(request, env, url, false);
           if (denied) return denied;
-          const auth = await getAuthStatus(request, env);
           return jsonResponse({
             ok: true,
-            envEmails: auth.envEmails,
-            kvEmails: auth.kvEmails
+            envEmails: status.envEmails,
+            kvEmails: status.kvEmails
           });
         }
         if (method === 'POST') {
-          const denied = await requireWriterAuth(request, env, url);
+          const { denied, status } = await requireAuth(request, env, url, true);
           if (denied) return denied;
           const body = await parseJsonBody(request);
           const action = body && typeof body.action === 'string' ? body.action.trim() : '';
@@ -641,8 +864,8 @@ export default {
             return jsonResponse({ ok: false, error: 'Format alamat email tidak valid.' }, 400);
           }
 
-          const envEmails = parseEnvAllowedEmails(env);
-          const kvEmails = await readKvAllowedEmails(env);
+          const envEmails = status.envEmails;
+          const kvEmails = status.kvEmails;
 
           if (action === 'add') {
             if (envEmails.includes(email) || kvEmails.includes(email)) {
@@ -656,12 +879,11 @@ export default {
             if (envEmails.includes(email) && !kvEmails.includes(email)) {
               return jsonResponse({
                 ok: false,
-                error: 'Email ini diatur lewat variabel lingkungan Cloudflare (GOOGLE_ALLOWED_EMAILS).'
+                error: 'Email ini dikunci lewat Runtime Variables Cloudflare (GOOGLE_ALLOWED_EMAILS).'
               }, 400);
             }
             const nextList = kvEmails.filter((e) => e !== email);
-            const auth = await getAuthStatus(request, env);
-            if (auth.unlockedByGoogle && !auth.unlockedByPin && envEmails.length === 0 && nextList.length === 0) {
+            if (status.unlockedByGoogle && !status.unlockedByPin && envEmails.length === 0 && nextList.length === 0) {
               return jsonResponse({
                 ok: false,
                 error: 'Tidak dapat menghapus satu-satunya email penulis yang sedang aktif.'
@@ -677,19 +899,19 @@ export default {
 
       /* PIN Auth Endpoints (Cadangan) */
       if (pathname === '/api/auth/setup' && method === 'POST') {
-        if (!checkSameOrigin(request, url)) {
+        if (!checkCsrfRequest(request, url)) {
           return jsonResponse({ ok: false, error: 'Permintaan lintas origin ditolak.' }, 403);
         }
         const existing = await env.TW_KV.get(PIN_KEY, 'json');
         if (existing) {
           return jsonResponse({ ok: false, error: 'Kunci Penulis sudah diatur sebelumnya.' }, 409);
         }
-        // Jika daftar pemilik Google sudah aktif, hanya penulis terotentikasi yang boleh menambah PIN cadangan
-        const auth = await getAuthStatus(request, env);
-        if (auth.googleOwnerConfigured && !auth.unlocked) {
+        const auth = await getAuthStatus(request, env, isSecure);
+        if ((auth.googleConfigured || auth.googleOwnerConfigured) && !auth.unlocked) {
           return jsonResponse({
             ok: false,
-            error: 'Masuk terlebih dahulu dengan akun Google penulis untuk menambahkan Kunci/PIN cadangan.'
+            code: 'AUTH_REQUIRED',
+            error: 'Masuk terlebih dahulu dengan akun Google penulis untuk mengatur Kunci/PIN cadangan.'
           }, 401);
         }
         const body = await parseJsonBody(request);
@@ -703,6 +925,12 @@ export default {
       }
 
       if (pathname === '/api/auth/verify' && method === 'POST') {
+        if (!checkCsrfRequest(request, url)) {
+          return jsonResponse({ ok: false, error: 'Permintaan lintas origin ditolak.' }, 403);
+        }
+        if (isPinRateLimited(request)) {
+          return jsonResponse({ ok: false, error: 'Terlalu banyak percobaan salah. Coba lagi dalam 15 menit.' }, 429);
+        }
         const pinRecord = await env.TW_KV.get(PIN_KEY, 'json');
         if (!pinRecord) {
           return jsonResponse({ ok: false, error: 'Kunci Penulis belum diatur.' }, 400);
@@ -711,50 +939,75 @@ export default {
         const pin = body && typeof body.pin === 'string' ? body.pin.trim() : '';
         const ok = await verifyPinRecord(pin, pinRecord);
         if (!ok) {
+          recordPinFailure(request);
           return jsonResponse({ ok: false, error: 'Kunci / PIN Penulis salah.' }, 401);
         }
+        clearPinFailures(request);
         return jsonResponse({ ok: true, unlocked: true });
       }
 
       if (pathname === '/api/auth/change' && method === 'POST') {
-        if (!checkSameOrigin(request, url)) {
-          return jsonResponse({ ok: false, error: 'Permintaan lintas origin ditolak.' }, 403);
+        const { denied, status } = await requireAuth(request, env, url, true);
+        if (denied) return denied;
+        if (isPinRateLimited(request)) {
+          return jsonResponse({ ok: false, error: 'Terlalu banyak percobaan salah. Coba lagi dalam 15 menit.' }, 429);
         }
-        const pinRecord = await env.TW_KV.get(PIN_KEY, 'json');
+        const pinRecord = status.pinRecord;
         if (!pinRecord) {
           return jsonResponse({ ok: false, error: 'Kunci Penulis belum diatur.' }, 400);
         }
         const body = await parseJsonBody(request);
         const oldPin = body && typeof body.oldPin === 'string' ? body.oldPin.trim() : '';
         const newPin = body && typeof body.newPin === 'string' ? body.newPin.trim() : '';
-        const auth = await getAuthStatus(request, env);
         const validOld = oldPin ? await verifyPinRecord(oldPin, pinRecord) : false;
-        if (!validOld && !auth.unlockedByGoogle) {
+        if (!validOld && !status.unlockedByGoogle) {
+          recordPinFailure(request);
           return jsonResponse({ ok: false, error: 'Kunci lama tidak cocok.' }, 401);
         }
         if (newPin.length < 4 || newPin.length > 128) {
           return jsonResponse({ ok: false, error: 'Kunci Baru harus terdiri dari 4–128 karakter.' }, 400);
         }
+        clearPinFailures(request);
         const nextRecord = await createPinRecord(newPin);
         await env.TW_KV.put(PIN_KEY, JSON.stringify(nextRecord));
         return jsonResponse({ ok: true, changed: true });
       }
 
-      /* Story Bible API */
-      if (pathname === '/api/bible' || pathname === '/data/bible.md') {
-        if (method === 'GET') {
+      /* Blokir seluruh akses langsung ke /data/* tanpa autentikasi */
+      if (pathname.startsWith('/data/')) {
+        const { denied } = await requireAuth(request, env, url, false);
+        if (denied) return denied;
+        if (pathname === '/data/bible.md' && method === 'GET') {
           const md = await loadOrSeedBible(env);
           if (!md) return jsonResponse({ ok: false, error: 'Story Bible belum ditemukan.' }, 404);
           return new Response(md, {
             status: 200,
-            headers: {
+            headers: withSecurityHeaders({
               'Content-Type': 'text/markdown; charset=utf-8',
               'Cache-Control': 'no-store'
-            }
+            })
           });
         }
-        if (method === 'PUT' && pathname === '/api/bible') {
-          const denied = await requireWriterAuth(request, env, url);
+        return jsonResponse({ ok: false, error: 'Berkas privat tidak ditemukan.' }, 404);
+      }
+
+      /* Story Bible API (Privat: Baca & Tulis wajib login) */
+      if (pathname === '/api/bible') {
+        if (method === 'GET') {
+          const { denied } = await requireAuth(request, env, url, false);
+          if (denied) return denied;
+          const md = await loadOrSeedBible(env);
+          if (!md) return jsonResponse({ ok: false, error: 'Story Bible belum ditemukan.' }, 404);
+          return new Response(md, {
+            status: 200,
+            headers: withSecurityHeaders({
+              'Content-Type': 'text/markdown; charset=utf-8',
+              'Cache-Control': 'no-store'
+            })
+          });
+        }
+        if (method === 'PUT') {
+          const { denied } = await requireAuth(request, env, url, true);
           if (denied) return denied;
           const md = await request.text();
           if (!md || md.trim().length < 20) {
@@ -765,14 +1018,16 @@ export default {
         }
       }
 
-      /* Workspace API */
+      /* Workspace API (Privat: Baca & Tulis wajib login) */
       if (pathname === '/api/workspace') {
         if (method === 'GET') {
+          const { denied } = await requireAuth(request, env, url, false);
+          if (denied) return denied;
           const ws = await readWorkspaceFromKv(env);
           return jsonResponse(ws);
         }
         if (method === 'PUT') {
-          const denied = await requireWriterAuth(request, env, url);
+          const { denied } = await requireAuth(request, env, url, true);
           if (denied) return denied;
           const body = await parseJsonBody(request);
           if (!body || typeof body !== 'object') {
@@ -784,12 +1039,14 @@ export default {
         }
       }
 
-      /* Chapters API */
+      /* Chapters API (Privat: Baca & Tulis wajib login) */
       const chMatch = /^\/api\/chapters\/(N\d{3})$/.exec(pathname);
       if (chMatch) {
         const id = chMatch[1];
         const key = CHAPTER_PREFIX + id;
         if (method === 'GET') {
+          const { denied } = await requireAuth(request, env, url, false);
+          if (denied) return denied;
           const raw = await env.TW_KV.get(key, 'json');
           if (raw && typeof raw === 'object') return jsonResponse(raw);
           return jsonResponse({
@@ -804,7 +1061,7 @@ export default {
           });
         }
         if (method === 'PUT') {
-          const denied = await requireWriterAuth(request, env, url);
+          const { denied } = await requireAuth(request, env, url, true);
           if (denied) return denied;
           const chapter = await parseJsonBody(request);
           if (!chapter || typeof chapter !== 'object') {
@@ -834,33 +1091,40 @@ export default {
         }
       }
 
-      /* Static Frontend Assets */
+      if (pathname.startsWith('/api/')) {
+        return jsonResponse({ ok: false, error: 'Endpoint API tidak ditemukan.' }, 404);
+      }
+
+      /* Static Frontend Shell Assets */
       if (method === 'GET' || method === 'HEAD') {
         const asset = STATIC_ASSETS[pathname];
         if (asset) {
-          const body = await loadOrSeedStaticAsset(env, asset);
+          const body = await loadStaticAsset(asset);
           if (!body) {
             return new Response('Gagal memuat aset aplikasi.', {
               status: 502,
-              headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+              headers: withSecurityHeaders({ 'Content-Type': 'text/plain; charset=utf-8' })
             });
           }
           return new Response(method === 'HEAD' ? null : body, {
             status: 200,
-            headers: {
-              'Content-Type': asset.type,
-              'Cache-Control': asset.cache
-            }
+            headers: withSecurityHeaders(
+              {
+                'Content-Type': asset.type,
+                'Cache-Control': asset.cache
+              },
+              Boolean(asset.isHtml)
+            )
           });
         }
       }
 
       return new Response('Berkas tidak ditemukan.', {
         status: 404,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        headers: withSecurityHeaders({ 'Content-Type': 'text/plain; charset=utf-8' })
       });
-    } catch (err) {
-      return jsonResponse({ ok: false, error: err && err.message ? err.message : 'Kesalahan internal server.' }, 500);
+    } catch {
+      return jsonResponse({ ok: false, error: 'Kesalahan internal server.' }, 500);
     }
   }
 };

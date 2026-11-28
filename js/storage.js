@@ -1,5 +1,5 @@
 /*
- * The World Studio — Lapisan penyimpanan seragam (Server Disk API / fallback localStorage).
+ * The World Studio — Lapisan penyimpanan seragam (Cloud KV / Server Disk API / fallback lokal).
  */
 (function (root) {
   'use strict';
@@ -36,6 +36,12 @@
     user: null
   };
 
+  function isCloudHostname() {
+    if (typeof location === 'undefined' || !location.hostname) return false;
+    var h = location.hostname.toLowerCase();
+    return h === 'theworld.my.id' || h.slice(-15) === '.theworld.my.id' || h.slice(-12) === '.workers.dev';
+  }
+
   function getWriterKey() {
     try { return localStorage.getItem(LS_WRITER_KEY) || ''; } catch (e) { return ''; }
   }
@@ -47,15 +53,16 @@
     } catch (e) { /* abaikan */ }
   }
 
-  function authHeaders(extra) {
+  function authHeaders(extra, isMutation) {
     var h = Object.assign({}, extra || {});
+    if (isMutation) h['X-Requested-With'] = 'TWStudio';
     var key = getWriterKey();
     if (key) h['X-Writer-Key'] = key;
     return h;
   }
 
   function makeAuthError(msg) {
-    var err = new Error(msg || 'Masuk dengan akun Google penulis atau masukkan Kunci Penulis untuk menyimpan ke Cloud.');
+    var err = new Error(msg || 'Autentikasi diperlukan. Silakan Masuk dengan Google terlebih dahulu.');
     err.code = 'AUTH_REQUIRED';
     return err;
   }
@@ -136,7 +143,23 @@
           return Object.assign({}, authState);
         }
       }
-    } catch (e) { /* fallback ke penyimpanan browser */ }
+    } catch (e) { /* cek apakah berada di domain cloud */ }
+
+    if (isCloudHostname()) {
+      serverMode = 'cloud';
+      authState = {
+        isCloud: true,
+        authRequired: true,
+        googleConfigured: true,
+        googleOwnerConfigured: true,
+        pinConfigured: false,
+        unlocked: false,
+        authMethod: null,
+        user: null
+      };
+      return Object.assign({}, authState);
+    }
+
     serverMode = null;
     authState = {
       isCloud: false,
@@ -144,7 +167,7 @@
       googleConfigured: false,
       googleOwnerConfigured: false,
       pinConfigured: false,
-      unlocked: false,
+      unlocked: true,
       authMethod: null,
       user: null
     };
@@ -162,31 +185,53 @@
   function getAuthState() { return Object.assign({}, authState); }
   function getGoogleLoginUrl() { return 'api/auth/google/login'; }
 
+  function handleUnauthorizedPayload(data) {
+    authState.unlocked = false;
+    authState.authMethod = null;
+    authState.user = null;
+    if (data && typeof data.pinConfigured === 'boolean') {
+      authState.pinConfigured = data.pinConfigured;
+    }
+    if (data && typeof data.googleConfigured === 'boolean') {
+      authState.googleConfigured = data.googleConfigured;
+    }
+    if (data && typeof data.googleOwnerConfigured === 'boolean') {
+      authState.googleOwnerConfigured = data.googleOwnerConfigured;
+    }
+    return makeAuthError(data && data.error ? data.error : null);
+  }
+
+  async function remoteGet(url, asText, failMsg) {
+    var res = await fetch(url, {
+      method: 'GET',
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: authHeaders()
+    });
+    if (res.status === 401) {
+      var data = null;
+      try { data = await res.json(); } catch (e) { /* abaikan */ }
+      throw handleUnauthorizedPayload(data);
+    }
+    if (!res.ok) {
+      var errData = null;
+      try { errData = await res.json(); } catch (e) { /* abaikan */ }
+      throw new Error((errData && errData.error) || failMsg);
+    }
+    return asText ? await res.text() : await res.json();
+  }
+
   async function remotePut(url, body, contentType, failMsg) {
     var res = await fetch(url, {
       method: 'PUT',
       credentials: 'same-origin',
-      headers: authHeaders({ 'Content-Type': contentType }),
+      headers: authHeaders({ 'Content-Type': contentType }, true),
       body: body
     });
     if (res.status === 401) {
       var data = null;
       try { data = await res.json(); } catch (e) { /* abaikan */ }
-      authState.unlocked = false;
-      authState.authMethod = null;
-      if (data && typeof data.pinConfigured === 'boolean') {
-        authState.pinConfigured = data.pinConfigured;
-      }
-      if (data && typeof data.googleConfigured === 'boolean') {
-        authState.googleConfigured = data.googleConfigured;
-      }
-      if (data && typeof data.googleOwnerConfigured === 'boolean') {
-        authState.googleOwnerConfigured = data.googleOwnerConfigured;
-      }
-      if (data && 'user' in data) {
-        authState.user = data.user || null;
-      }
-      throw makeAuthError(data && data.error ? data.error : null);
+      throw handleUnauthorizedPayload(data);
     }
     if (!res.ok) {
       var errData = null;
@@ -197,8 +242,9 @@
   }
 
   async function postAuthJson(url, payload, useAuthHeader) {
-    var headers = { 'Content-Type': 'application/json; charset=utf-8' };
-    if (useAuthHeader) headers = authHeaders(headers);
+    var headers = useAuthHeader
+      ? authHeaders({ 'Content-Type': 'application/json; charset=utf-8' }, true)
+      : { 'Content-Type': 'application/json; charset=utf-8', 'X-Requested-With': 'TWStudio' };
     var res = await fetch(url, {
       method: 'POST',
       credentials: 'same-origin',
@@ -214,22 +260,13 @@
   }
 
   async function logoutGoogle() {
+    setWriterKey('');
     await postAuthJson('api/auth/logout', {}, false);
     return await refreshAuthState();
   }
 
   async function getAuthOwners() {
-    var res = await fetch('api/auth/owners', {
-      cache: 'no-store',
-      credentials: 'same-origin',
-      headers: authHeaders()
-    });
-    var data = null;
-    try { data = await res.json(); } catch (e) { /* abaikan */ }
-    if (!res.ok || !data || !data.ok) {
-      throw new Error((data && data.error) || 'Gagal memuat daftar email penulis.');
-    }
-    return data;
+    return await remoteGet('api/auth/owners', false, 'Gagal memuat daftar email penulis.');
   }
 
   async function addAuthOwner(email) {
@@ -274,9 +311,8 @@
   }
 
   async function loadBible() {
-    if (isDiskMode()) {
-      var res = await fetch('api/bible', { cache: 'no-store' });
-      if (res.ok) return await res.text();
+    if (isDiskMode() || authState.authRequired) {
+      return await remoteGet('api/bible', true, 'Gagal memuat berkas Story Bible dari server.');
     }
     try {
       var idbCached = await idbGet(LS_BIBLE);
@@ -292,7 +328,7 @@
   }
 
   async function saveBible(md) {
-    if (isDiskMode()) {
+    if (isDiskMode() || authState.authRequired) {
       return await remotePut('api/bible', md, 'text/markdown; charset=utf-8', 'Gagal menyimpan Story Bible ke server');
     }
     try {
@@ -309,9 +345,8 @@
   }
 
   async function loadWorkspace() {
-    if (isDiskMode()) {
-      var res = await fetch('api/workspace', { cache: 'no-store' });
-      if (res.ok) return await res.json();
+    if (isDiskMode() || authState.authRequired) {
+      return await remoteGet('api/workspace', false, 'Gagal memuat ruang kerja dari server.');
     }
     try {
       var raw = localStorage.getItem(LS_WS);
@@ -326,7 +361,7 @@
   }
 
   async function saveWorkspace(ws) {
-    if (isDiskMode()) {
+    if (isDiskMode() || authState.authRequired) {
       return await remotePut('api/workspace', JSON.stringify(ws), 'application/json; charset=utf-8', 'Gagal menyimpan ruang kerja ke server');
     }
     try { localStorage.setItem(LS_WS, JSON.stringify(ws)); } catch (e) { /* abaikan */ }
@@ -334,9 +369,8 @@
   }
 
   async function loadChapter(id) {
-    if (isDiskMode()) {
-      var res = await fetch('api/chapters/' + encodeURIComponent(id), { cache: 'no-store' });
-      if (res.ok) return await res.json();
+    if (isDiskMode() || authState.authRequired) {
+      return await remoteGet('api/chapters/' + encodeURIComponent(id), false, 'Gagal memuat bab ' + id + '.');
     }
     try {
       var raw = localStorage.getItem(LS_CH_PREFIX + id);
@@ -355,7 +389,7 @@
   }
 
   async function saveChapter(id, data) {
-    if (isDiskMode()) {
+    if (isDiskMode() || authState.authRequired) {
       return await remotePut('api/chapters/' + encodeURIComponent(id), JSON.stringify(data), 'application/json; charset=utf-8', 'Gagal menyimpan bab ' + id);
     }
     var payload = Object.assign({}, data, { id: id, updatedAt: new Date().toISOString() });

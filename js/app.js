@@ -39,31 +39,32 @@
     authPromptedThisSession: false,
 
     async init() {
-      await TWStorage.detectMode();
-      var ws = await TWStorage.loadWorkspace();
-      this.workspace = ws;
-      this.applyTheme(ws.settings && ws.settings.theme ? ws.settings.theme : 'dark');
-
-      var md = await TWStorage.loadBible();
-      this.doc = TWParser.parse(md);
-
       TWBibleView.init(this);
       TWCardsView.init(this);
       TWWriterView.init(this);
-
       this.bindGlobalUi();
+
+      await TWStorage.detectMode();
+      var redirectInfo = this.consumeAuthRedirectParams();
       this.refreshCloudAuthUi();
-      this.refreshProgressBadges();
-      this.switchView('dashboard');
-      this.handleAuthRedirectNotice();
+
+      var auth = TWStorage.getAuthState();
+      if (auth.authRequired && !auth.unlocked) {
+        this.showAuthGate(redirectInfo.errorMessage);
+        if (redirectInfo.errorMessage) this.toast(redirectInfo.errorMessage);
+        return;
+      }
+
+      await this.unlockAndLoadStudio(redirectInfo.welcomeMessage);
     },
 
-    handleAuthRedirectNotice() {
+    consumeAuthRedirectParams() {
+      var info = { welcomeMessage: '', errorMessage: '' };
       try {
         var params = new URLSearchParams(window.location.search);
         var loginStatus = params.get('auth_login');
         var authErr = params.get('auth_error');
-        if (!loginStatus && !authErr) return;
+        if (!loginStatus && !authErr) return info;
 
         params.delete('auth_login');
         params.delete('auth_error');
@@ -73,24 +74,147 @@
 
         var auth = TWStorage.getAuthState();
         var email = auth.user && auth.user.email ? auth.user.email : '';
-        if (loginStatus === 'google') {
-          this.toast('Berhasil masuk dengan Google' + (email ? ' (' + email + ')' : '') + '. Mode tulis aktif.');
-        } else if (loginStatus === 'readonly') {
-          this.toast('Masuk sebagai ' + (email || 'akun Google') + ' (Mode Baca — email belum terdaftar sebagai penulis).');
-          this.openAuthModal();
+        if (loginStatus === 'google' && auth.unlocked) {
+          info.welcomeMessage = 'Berhasil masuk dengan Google' + (email ? ' (' + email + ')' : '') + '.';
         } else if (authErr) {
           var errMap = {
+            unauthorized_email: 'Akun Google tersebut tidak terdaftar dalam GOOGLE_ALLOWED_EMAILS. Gunakan akun Gmail penulis yang terdaftar.',
             cancelled: 'Login Google dibatalkan.',
             google_not_configured: 'Google OAuth belum dikonfigurasi di server.',
             unverified_email: 'Email Google Anda belum terverifikasi oleh Google.',
-            invalid_state: 'Sesi login Google kedaluwarsa. Silakan coba lagi.',
-            token_exchange_failed: 'Gagal menukar token Google OAuth. Periksa konfigurasi Client ID/Secret.',
-            userinfo_failed: 'Gagal mengambil profil akun Google.',
+            invalid_state: 'Sesi login Google kedaluwarsa atau tidak valid. Silakan coba lagi.',
+            invalid_token: 'Token identitas Google tidak valid. Silakan coba lagi.',
+            token_exchange_failed: 'Gagal menukar kode OAuth Google. Periksa konfigurasi Client ID, Secret & Redirect URI.',
+            userinfo_failed: 'Gagal memverifikasi profil akun Google.',
             oauth_failed: 'Login Google gagal. Silakan coba lagi.'
           };
-          this.toast(errMap[authErr] || 'Gagal memverifikasi login Google.');
+          info.errorMessage = errMap[authErr] || 'Gagal memverifikasi login Google.';
         }
       } catch (e) { /* abaikan */ }
+      return info;
+    },
+
+    showAuthGate(alertMessage) {
+      document.body.classList.add('auth-locked');
+      var shell = document.getElementById('app-shell');
+      if (shell) shell.classList.add('hidden');
+      var gate = document.getElementById('auth-gate');
+      if (gate) gate.classList.remove('hidden');
+
+      var alertEl = document.getElementById('auth-gate-alert');
+      if (alertEl) {
+        if (alertMessage) {
+          alertEl.textContent = alertMessage;
+          alertEl.classList.remove('hidden');
+        } else {
+          alertEl.textContent = '';
+          alertEl.classList.add('hidden');
+        }
+      }
+
+      var auth = TWStorage.getAuthState();
+      var googleSlot = document.getElementById('auth-gate-google-slot');
+      if (googleSlot) {
+        googleSlot.innerHTML = this.buildGoogleButtonHtml('Masuk dengan Google', auth.googleConfigured || !TWStorage.isCloudMode());
+        if (TWStorage.isCloudMode() && !auth.googleConfigured) {
+          googleSlot.innerHTML += '<div class="auth-callout" style="margin-top:10px;"><strong>Konfigurasi OAuth belum terbaca:</strong> Pastikan variabel <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, dan <code>GOOGLE_ALLOWED_EMAILS</code> aktif pada deployment Worker production.</div>';
+        }
+      }
+
+      var pinSlot = document.getElementById('auth-gate-pin-slot');
+      if (pinSlot) {
+        if (auth.pinConfigured) {
+          pinSlot.innerHTML =
+            '<div class="auth-or">atau Kunci / PIN cadangan</div>' +
+            '<details class="auth-details">' +
+              '<summary>🔑 Masuk dengan Kunci / PIN Penulis (Cadangan)</summary>' +
+              '<form class="auth-form" id="gate-form-verify">' +
+                '<div class="auth-field">' +
+                  '<label for="gate-pin-verify">Kunci / PIN Penulis</label>' +
+                  '<input id="gate-pin-verify" class="input" type="password" autocomplete="current-password" required />' +
+                '</div>' +
+                '<div class="auth-error" id="gate-pin-error"></div>' +
+                '<button class="btn btn-primary" type="submit" id="gate-pin-submit">Buka Studio</button>' +
+              '</form>' +
+            '</details>';
+
+          var gateForm = document.getElementById('gate-form-verify');
+          var gateInp = document.getElementById('gate-pin-verify');
+          var gateErr = document.getElementById('gate-pin-error');
+          var gateBtn = document.getElementById('gate-pin-submit');
+          if (gateForm) {
+            gateForm.addEventListener('submit', async function (e) {
+              e.preventDefault();
+              var val = (gateInp.value || '').trim();
+              if (!val) { gateErr.textContent = 'Masukkan Kunci / PIN Penulis.'; return; }
+              gateErr.textContent = '';
+              gateBtn.disabled = true;
+              try {
+                await TWStorage.verifyPin(val);
+                await app.unlockAndLoadStudio('Kunci diterima! Studio berhasil dibuka.');
+              } catch (err) {
+                gateErr.textContent = err.message || 'Kunci / PIN salah.';
+                gateBtn.disabled = false;
+              }
+            });
+          }
+        } else {
+          pinSlot.innerHTML = '';
+        }
+      }
+    },
+
+    async unlockAndLoadStudio(welcomeToast) {
+      this.setSavePill('saving', 'Memuat Studio…');
+      try {
+        var ws = await TWStorage.loadWorkspace();
+        var md = await TWStorage.loadBible();
+        this.workspace = ws;
+        this.applyTheme(ws.settings && ws.settings.theme ? ws.settings.theme : 'dark');
+        this.doc = TWParser.parse(md);
+        TWBibleView.invalidateCache();
+      } catch (err) {
+        if (err && err.code === 'AUTH_REQUIRED') {
+          this.lockStudio(err.message || 'Sesi berakhir. Silakan Masuk dengan Google kembali.');
+          return false;
+        }
+        throw err;
+      }
+
+      var gate = document.getElementById('auth-gate');
+      if (gate) gate.classList.add('hidden');
+      document.body.classList.remove('auth-locked');
+      var shell = document.getElementById('app-shell');
+      if (shell) shell.classList.remove('hidden');
+
+      this.refreshCloudAuthUi();
+      this.refreshProgressBadges();
+      this.switchView(this.currentView || 'dashboard');
+      if (welcomeToast) this.toast(welcomeToast);
+      return true;
+    },
+
+    lockStudio(alertMessage) {
+      this.doc = null;
+      this.workspace = null;
+      this.cmdResults = [];
+      this.loreNodeId = null;
+      this.pendingAuthRetry = null;
+      TWBibleView.invalidateCache();
+
+      this.closeCmdPalette();
+      this.closeAuthModal();
+      TWCardsView.closeDrawer();
+      var loreModal = document.getElementById('lore-modal');
+      if (loreModal) loreModal.classList.add('hidden');
+
+      ['view-dashboard', 'view-bible', 'view-audit', 'view-cards', 'view-writer', 'cmd-results', 'lore-body', 'drawer-body'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+
+      this.refreshCloudAuthUi();
+      this.showAuthGate(alertMessage || '');
     },
 
     applyTheme(theme) {
@@ -120,13 +244,13 @@
     refreshCloudAuthUi() {
       var btn = document.getElementById('btn-cloud-auth');
       var auth = TWStorage.getAuthState();
-      var showAuthBtn = TWStorage.isCloudMode() || auth.googleConfigured || !!auth.user;
+      var showAuthBtn = TWStorage.isCloudMode() || auth.authRequired || auth.googleConfigured || !!auth.user;
 
-      if (TWStorage.isCloudMode()) {
+      if (TWStorage.isCloudMode() || auth.authRequired) {
         if (auth.unlocked) {
           this.setSavePill('disk', 'Cloud Sinkron');
         } else {
-          this.setSavePill('locked', 'Cloud · Mode Baca');
+          this.setSavePill('locked', 'Terkunci · Wajib Masuk');
         }
       } else {
         this.setSavePill(TWStorage.isDiskMode() ? 'disk' : 'local', TWStorage.isDiskMode() ? 'Tersimpan di Disk' : 'Penyimpanan Lokal');
@@ -139,46 +263,30 @@
       }
 
       btn.classList.remove('hidden', 'btn-cloud-setup', 'btn-cloud-locked', 'btn-cloud-unlocked');
-      if (auth.user) {
+      if (auth.unlocked && auth.user) {
         var shortName = (auth.user.name || auth.user.email || 'Google').split(/\s+/)[0];
         if (shortName.length > 16) shortName = shortName.slice(0, 15) + '…';
         btn.innerHTML = this.renderAvatarHtml(auth.user, 'sm') + '<span>' + TWBibleView.esc(shortName) + '</span>';
-        btn.classList.add(auth.unlocked ? 'btn-cloud-unlocked' : 'btn-cloud-locked');
-        btn.title = auth.user.email + (auth.unlocked ? ' (Penulis Aktif)' : ' (Mode Baca)');
-      } else if (auth.unlocked && TWStorage.isCloudMode()) {
+        btn.classList.add('btn-cloud-unlocked');
+        btn.title = auth.user.email + ' (Penulis Aktif — Klik untuk kelola akun)';
+      } else if (auth.unlocked) {
         btn.innerHTML = '🔓 <span>Kunci Aktif</span>';
         btn.classList.add('btn-cloud-unlocked');
-        btn.title = 'Kunci Penulis Aktif — Klik untuk kelola akun';
-      } else if (auth.googleConfigured) {
-        btn.innerHTML = GOOGLE_ICON_SM + '<span>Masuk Google</span>';
-        btn.classList.add(TWStorage.isCloudMode() ? 'btn-cloud-locked' : 'btn-cloud-setup');
-        btn.title = 'Masuk dengan akun Google / Gmail';
-      } else if (!auth.pinConfigured && !auth.googleOwnerConfigured) {
-        btn.innerHTML = '🔑 <span>Atur Akses</span>';
-        btn.classList.add('btn-cloud-setup');
-        btn.title = 'Atur akses penulis Cloud';
+        btn.title = 'Sesi Penulis Aktif — Klik untuk kelola akun';
       } else {
-        btn.innerHTML = '🔒 <span>Masuk Penulis</span>';
+        btn.innerHTML = GOOGLE_ICON_SM + '<span>Masuk Google</span>';
         btn.classList.add('btn-cloud-locked');
-        btn.title = 'Masuk untuk menyimpan perubahan ke Cloud';
+        btn.title = 'Masuk dengan akun Google / Gmail';
       }
     },
 
-    handleCloudAuthError(err, retryFn, customMsg, quiet) {
+    handleCloudAuthError(err, retryFn, customMsg) {
       this.refreshCloudAuthUi();
       if (!err || err.code !== 'AUTH_REQUIRED') return false;
-      var auth = TWStorage.getAuthState();
-      var defaultMsg = auth.user && !auth.user.canWrite
-        ? 'Akun ' + auth.user.email + ' berada dalam Mode Baca. Masuk dengan akun Gmail penulis.'
-        : (auth.googleConfigured
-          ? 'Mode Baca aktif — masuk dengan Google atau Kunci Penulis untuk menyimpan ke Cloud.'
-          : 'Mode Baca aktif — masukkan Kunci Penulis untuk menyimpan ke Cloud.');
-      this.toast(customMsg || defaultMsg);
+      var msg = customMsg || err.message || 'Sesi berakhir. Silakan Masuk dengan Google kembali.';
       if (retryFn) this.pendingAuthRetry = retryFn;
-      if (!quiet || !this.authPromptedThisSession) {
-        this.authPromptedThisSession = true;
-        this.openAuthModal(this.pendingAuthRetry);
-      }
+      this.lockStudio(msg);
+      this.toast(msg);
       return true;
     },
 
@@ -198,24 +306,22 @@
       '</button>';
     },
 
-    buildUserCardHtml(user, canWrite) {
-      var badgeCls = canWrite ? 'writer' : 'reader';
-      var badgeText = canWrite ? 'PENULIS' : 'MODE BACA';
+    buildUserCardHtml(user) {
       return '<div class="auth-user-card">' +
         this.renderAvatarHtml(user, 'lg') +
         '<div class="auth-user-meta">' +
-          '<div class="auth-user-name">' + TWBibleView.esc(user.name || 'Pengguna Google') + '</div>' +
+          '<div class="auth-user-name">' + TWBibleView.esc(user.name || 'Penulis Google') + '</div>' +
           '<div class="auth-user-email">' + TWBibleView.esc(user.email || '') + '</div>' +
         '</div>' +
-        '<span class="auth-role-badge ' + badgeCls + '">' + badgeText + '</span>' +
+        '<span class="auth-role-badge writer">PENULIS</span>' +
       '</div>';
     },
 
     buildBackupPinFormHtml(auth, isOpenByDefault) {
       var openAttr = isOpenByDefault ? ' open' : '';
       if (!auth.pinConfigured) {
-        if (auth.googleOwnerConfigured && !auth.unlocked) {
-          return '<p class="auth-note">Kunci / PIN cadangan belum diatur. Masuk terlebih dahulu dengan akun Google penulis jika ingin menambahkan PIN cadangan.</p>';
+        if (!auth.unlocked) {
+          return '';
         }
         return '<details class="auth-details"' + openAttr + '>' +
           '<summary>🔑 Atur Kunci / PIN Penulis (Cadangan)</summary>' +
@@ -243,7 +349,7 @@
               '<input id="auth-pin-verify" class="input" type="password" autocomplete="current-password" required />' +
             '</div>' +
             '<div class="auth-error" id="auth-error"></div>' +
-            '<button class="btn btn-primary" type="submit" id="auth-submit-btn">Buka Kunci Tulis</button>' +
+            '<button class="btn btn-primary" type="submit" id="auth-submit-btn">Buka Studio</button>' +
           '</form>' +
         '</details>';
       }
@@ -289,22 +395,19 @@
         titleEl.textContent = 'Akun & Akses Penulis';
 
         if (auth.user) {
-          html += this.buildUserCardHtml(auth.user, auth.user.canWrite);
-          html += '<p class="auth-note">Sesi tulis aktif. Setiap perubahan Story Bible, kartu kanon, dan draf bab otomatis tersinkron ke server.</p>';
-          if (!auth.user.canWrite) {
-            html += '<button class="btn btn-emerald" type="button" id="auth-trust-current-email">Tambahkan ' + TWBibleView.esc(auth.user.email) + ' ke Daftar Penulis</button>';
-          }
+          html += this.buildUserCardHtml(auth.user);
+          html += '<p class="auth-note">Sesi privat penulis aktif. Seluruh Story Bible, kartu kanon, dan draf bab tersinkron secara aman ke Cloud.</p>';
           html += '<div class="auth-actions-row">' +
             (auth.googleConfigured ? '<a class="btn btn-ghost" href="' + TWStorage.getGoogleLoginUrl() + '">Ganti Akun Google</a>' : '') +
-            '<button class="btn btn-rose" type="button" id="auth-google-logout-btn">Keluar dari Google</button>' +
+            '<button class="btn btn-rose" type="button" id="auth-google-logout-btn">Keluar dari Studio</button>' +
           '</div>';
         } else {
-          html += '<p class="auth-note">Peramban ini terotentikasi menggunakan <strong>Kunci / PIN Penulis</strong>. Anda juga dapat menautkan login Google / Gmail di bawah ini.</p>';
+          html += '<p class="auth-note">Peramban ini terotentikasi menggunakan <strong>Kunci / PIN Penulis</strong>. Anda juga dapat masuk dengan Google / Gmail di bawah ini.</p>';
           if (auth.googleConfigured) {
-            html += this.buildGoogleButtonHtml('Masuk dengan Google / Gmail', true);
+            html += this.buildGoogleButtonHtml('Masuk dengan Google', true);
           }
-          if (TWStorage.isCloudMode()) {
-            html += '<button class="btn btn-rose" type="button" id="auth-lock-btn">Kunci Kembali Sesi PIN (Mode Baca)</button>';
+          if (TWStorage.isCloudMode() || auth.authRequired) {
+            html += '<button class="btn btn-rose" type="button" id="auth-lock-btn">Kunci &amp; Keluar dari Studio</button>';
           }
         }
 
@@ -323,27 +426,13 @@
         if (TWStorage.isCloudMode()) {
           html += this.buildBackupPinFormHtml(auth, false);
         }
-      } else if (auth.user) {
-        if (badgeEl) badgeEl.textContent = 'MODE BACA';
-        titleEl.textContent = 'Akun Google Belum Terdaftar';
-        html += this.buildUserCardHtml(auth.user, false);
-        html += '<p class="auth-note">Story Bible tetap dapat dibaca publik, tetapi email <strong>' + TWBibleView.esc(auth.user.email) + '</strong> belum masuk daftar penulis yang diizinkan. Masuk dengan akun Gmail penulis atau buka sementara dengan Kunci / PIN cadangan.</p>';
-        html += '<div class="auth-actions-row">' +
-          (auth.googleConfigured ? '<a class="btn btn-primary" href="' + TWStorage.getGoogleLoginUrl() + '">Ganti Akun Google</a>' : '') +
-          '<button class="btn btn-rose" type="button" id="auth-google-logout-btn">Keluar</button>' +
-        '</div>';
-        html += '<div class="auth-or">atau Kunci / PIN cadangan</div>';
-        html += this.buildBackupPinFormHtml(auth, false);
       } else {
-        if (badgeEl) badgeEl.textContent = 'MASUK PENULIS';
-        titleEl.textContent = 'Masuk dengan Google / Gmail';
-        html += '<p class="auth-note">Story Bible dapat dibaca publik. Masuk dengan akun <strong>Google / Gmail</strong> penulis untuk menyunting dan menyinkronkan Story Bible serta draf bab ke Cloud.</p>';
-        html += this.buildGoogleButtonHtml('Masuk dengan Google / Gmail', auth.googleConfigured);
-        if (!auth.googleConfigured) {
-          html += '<div class="auth-callout"><strong>Konfigurasi belum aktif:</strong> Tambahkan secret <code>GOOGLE_CLIENT_ID</code> dan <code>GOOGLE_CLIENT_SECRET</code> (serta opsional <code>GOOGLE_ALLOWED_EMAILS</code>) di pengaturan Cloudflare Workers. Lihat panduan lengkap di <code>README.md</code>.</div>';
-        }
-        if (TWStorage.isCloudMode()) {
-          html += '<div class="auth-or">atau gunakan Kunci / PIN (cadangan)</div>';
+        if (badgeEl) badgeEl.textContent = 'AKSES PRIVAT';
+        titleEl.textContent = 'Masuk dengan Google';
+        html += '<p class="auth-note">Masuk menggunakan akun <strong>Google / Gmail</strong> yang terdaftar untuk membuka dan menyunting Story Bible.</p>';
+        html += this.buildGoogleButtonHtml('Masuk dengan Google', auth.googleConfigured);
+        if (TWStorage.isCloudMode() && auth.pinConfigured) {
+          html += '<div class="auth-or">atau Kunci / PIN cadangan</div>';
           html += this.buildBackupPinFormHtml(auth, !auth.googleConfigured);
         }
       }
@@ -384,7 +473,7 @@
         }
         listEl.innerHTML = rows.map(function (r) {
           var right = r.source === 'env'
-            ? '<span class="auth-owner-tag" title="Diatur di variabel Cloudflare">ENV</span>'
+            ? '<span class="auth-owner-tag" title="Diatur di Runtime Variables Cloudflare">ENV</span>'
             : '<button class="icon-btn" type="button" style="width:26px;height:26px;font-size:11px;" data-remove-owner="' + TWBibleView.esc(r.email) + '" title="Hapus dari daftar penulis">✕</button>';
           return '<div class="auth-owner-row">' +
             '<span class="auth-owner-email">' + TWBibleView.esc(r.email) + '</span>' +
@@ -399,6 +488,11 @@
             rmBtn.disabled = true;
             try {
               await TWStorage.removeAuthOwner(targetEmail);
+              var curAuth = TWStorage.getAuthState();
+              if (curAuth.authRequired && !curAuth.unlocked) {
+                app.lockStudio('Sesi berakhir karena email dihapus dari daftar penulis.');
+                return;
+              }
               app.refreshCloudAuthUi();
               app.toast('Email ' + targetEmail + ' dihapus dari daftar penulis.');
               await app.loadAuthOwnersUi();
@@ -417,9 +511,13 @@
       var errEl = document.getElementById('auth-error');
       var submitBtn = document.getElementById('auth-submit-btn');
       var finishUnlock = async function (toastText) {
-        app.refreshCloudAuthUi();
         app.closeAuthModal();
-        app.toast(toastText);
+        if (!app.doc) {
+          await app.unlockAndLoadStudio(toastText);
+        } else {
+          app.refreshCloudAuthUi();
+          app.toast(toastText);
+        }
         if (typeof app.pendingAuthRetry === 'function') {
           var retry = app.pendingAuthRetry;
           app.pendingAuthRetry = null;
@@ -434,30 +532,17 @@
           app.pendingAuthRetry = null;
           try {
             await TWStorage.logoutGoogle();
-            app.refreshCloudAuthUi();
             app.closeAuthModal();
-            app.toast('Anda telah keluar dari akun Google.');
+            var curAuth = TWStorage.getAuthState();
+            if (curAuth.authRequired && !curAuth.unlocked) {
+              app.lockStudio('');
+            } else {
+              app.refreshCloudAuthUi();
+            }
+            app.toast('Anda telah keluar dari Studio.');
           } catch (err) {
             app.toast(err.message || 'Gagal keluar dari akun Google.');
             googleLogoutBtn.disabled = false;
-          }
-        });
-      }
-
-      var trustBtn = document.getElementById('auth-trust-current-email');
-      if (trustBtn) {
-        trustBtn.addEventListener('click', async function () {
-          var auth = TWStorage.getAuthState();
-          if (!auth.user || !auth.user.email) return;
-          trustBtn.disabled = true;
-          try {
-            await TWStorage.addAuthOwner(auth.user.email);
-            app.refreshCloudAuthUi();
-            app.toast(auth.user.email + ' ditambahkan sebagai penulis.');
-            app.openAuthModal();
-          } catch (err) {
-            app.toast(err.message || 'Gagal menambahkan email.');
-            trustBtn.disabled = false;
           }
         });
       }
@@ -501,7 +586,7 @@
           submitBtn.disabled = true;
           try {
             await TWStorage.setupPin(v1);
-            await finishUnlock('Kunci Penulis cadangan disimpan & sesi tulis aktif.');
+            await finishUnlock('Kunci Penulis cadangan disimpan.');
           } catch (err) {
             errEl.textContent = err.message || 'Gagal mengatur Kunci Penulis.';
             submitBtn.disabled = false;
@@ -520,7 +605,7 @@
           submitBtn.disabled = true;
           try {
             await TWStorage.verifyPin(val);
-            await finishUnlock('Kunci diterima! Mode tulis Cloud aktif.');
+            await finishUnlock('Kunci diterima! Studio berhasil dibuka.');
           } catch (err) {
             errEl.textContent = err.message || 'Kunci / PIN salah.';
             submitBtn.disabled = false;
@@ -534,9 +619,14 @@
           lockBtn.disabled = true;
           app.pendingAuthRetry = null;
           await TWStorage.clearPin();
-          app.refreshCloudAuthUi();
           app.closeAuthModal();
-          app.toast('Sesi PIN dikunci kembali ke Mode Baca.');
+          var curAuth = TWStorage.getAuthState();
+          if (curAuth.authRequired && !curAuth.unlocked) {
+            app.lockStudio('');
+          } else {
+            app.refreshCloudAuthUi();
+          }
+          app.toast('Sesi Studio telah dikunci.');
         });
       }
 
@@ -854,6 +944,7 @@
        COMMAND PALETTE (CTRL+K)
        ================================================================== */
     openCmdPalette() {
+      if (!this.doc || document.body.classList.contains('auth-locked')) return;
       document.getElementById('cmd-modal').classList.remove('hidden');
       var inp = document.getElementById('cmd-input');
       inp.value = '';
@@ -866,6 +957,7 @@
     },
 
     runCmdSearch(query) {
+      if (!this.doc) return;
       var q = String(query || '').trim().toLowerCase();
       var doc = this.doc;
       var results = [];
@@ -938,10 +1030,16 @@
 
     bindGlobalUi() {
       document.querySelectorAll('.nav-item').forEach(function (btn) {
-        btn.addEventListener('click', function () { app.switchView(btn.getAttribute('data-view')); });
+        btn.addEventListener('click', function () {
+          if (!app.doc) return;
+          app.switchView(btn.getAttribute('data-view'));
+        });
       });
 
-      document.getElementById('brand-home').addEventListener('click', function () { app.switchView('dashboard'); });
+      document.getElementById('brand-home').addEventListener('click', function () {
+        if (!app.doc) return;
+        app.switchView('dashboard');
+      });
 
       document.getElementById('btn-toggle-rail').addEventListener('click', function () {
         document.getElementById('app-shell').classList.toggle('rail-collapsed');
@@ -950,19 +1048,26 @@
       document.getElementById('btn-toggle-theme').addEventListener('click', function () {
         var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
         app.applyTheme(next);
-        app.workspace.settings.theme = next;
-        app.saveWorkspace();
+        if (app.workspace && app.workspace.settings) {
+          app.workspace.settings.theme = next;
+          app.saveWorkspace();
+        }
       });
 
       document.getElementById('btn-export-md').addEventListener('click', function () {
+        if (!app.doc) return;
         var md = TWParser.serialize(app.doc);
         TWStorage.downloadFile('The-World-Story-Bible-v1.18.md', md, 'text/markdown;charset=utf-8');
         app.toast('Berkas Story Bible (.md) diunduh.');
       });
 
       var fileImp = document.getElementById('file-import-md');
-      document.getElementById('btn-import-md').addEventListener('click', function () { fileImp.click(); });
+      document.getElementById('btn-import-md').addEventListener('click', function () {
+        if (!app.doc) return;
+        fileImp.click();
+      });
       fileImp.addEventListener('change', async function () {
+        if (!app.doc) return;
         var f = fileImp.files && fileImp.files[0];
         if (!f) return;
         var text = await TWStorage.readUploadedFile(f);
@@ -1020,9 +1125,18 @@
         if (e.target.id === 'lore-modal') document.getElementById('lore-modal').classList.add('hidden');
       });
 
-      /* Cloud Writer Auth Modal */
+      /* Cloud Writer Auth Button */
       var btnAuth = document.getElementById('btn-cloud-auth');
-      if (btnAuth) btnAuth.addEventListener('click', function () { app.openAuthModal(); });
+      if (btnAuth) {
+        btnAuth.addEventListener('click', function () {
+          var auth = TWStorage.getAuthState();
+          if (!auth.unlocked && auth.googleConfigured) {
+            window.location.href = TWStorage.getGoogleLoginUrl();
+            return;
+          }
+          app.openAuthModal();
+        });
+      }
       var authClose = document.getElementById('auth-close');
       if (authClose) authClose.addEventListener('click', function () { app.closeAuthModal(); });
       var authModal = document.getElementById('auth-modal');
@@ -1035,7 +1149,7 @@
         if (nid) app.openBibleNode(nid);
       });
       document.getElementById('lore-pin-btn').addEventListener('click', function () {
-        if (!app.loreNodeId) return;
+        if (!app.loreNodeId || !app.workspace) return;
         app.togglePin(app.loreNodeId);
         var isPinned = (app.workspace.pinnedRefs || []).indexOf(app.loreNodeId) !== -1;
         document.getElementById('lore-pin-btn').textContent = isPinned ? '★ Tersemat' : 'Pin ke Ruang Tulis';
@@ -1053,6 +1167,7 @@
       /* Global Ctrl+K & Esc */
       document.addEventListener('keydown', function (e) {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          if (!app.doc || document.body.classList.contains('auth-locked')) return;
           e.preventDefault();
           app.openCmdPalette();
         } else if (e.key === 'Escape') {
