@@ -810,6 +810,12 @@ async function handleGoogleCallback(request, env, url) {
   return redirectResponse('/?auth_login=google', [...clearStates, sessionCookie]);
 }
 
+const ALLOWED_MCP_WEB_ORIGINS = new Set([
+  'https://gemini.google.com',
+  'https://chatgpt.com',
+  'https://platform.openai.com'
+]);
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -818,7 +824,7 @@ export default {
     const api = path === '/mcp' || path.startsWith('/.well-known/') ||
       ['/oauth/token', '/oauth/register', '/oauth/revoke'].includes(path);
     const origin = request.headers.get('Origin');
-    if (api && origin && origin !== url.origin && origin !== 'https://gemini.google.com') {
+    if (api && origin && origin !== url.origin && !ALLOWED_MCP_WEB_ORIGINS.has(origin)) {
       return jsonResponse({ error: 'origin_denied' }, 403);
     }
     const response = await routes.fetch(request, env, ctx);
@@ -890,7 +896,10 @@ const routes = {
           loadBible: () => env.TW_KV.get(BIBLE_KEY, 'text'),
           readWorkspaceFromKv
         });
-        await oauthTrace(request, env, 'mcp', response.ok ? 'authenticated_http_ok' : 'transport_error',
+        const traceReason = response.ok
+          ? 'authenticated_http_ok'
+          : (response.status === 405 ? 'stateless_method_405' : 'transport_error');
+        await oauthTrace(request, env, 'mcp', traceReason,
           verified.authInfo.extra.txId);
         return response;
       }

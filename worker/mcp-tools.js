@@ -42,6 +42,15 @@ const READ_ONLY_ANNOTATIONS = {
   openWorldHint: false
 };
 
+const READ_ONLY_TOOL_META = {
+  securitySchemes: [
+    {
+      type: 'oauth2',
+      scopes: ['mcp:read']
+    }
+  ]
+};
+
 let cachedFingerprint = '';
 let cachedDoc = null;
 
@@ -290,7 +299,8 @@ export function buildTheWorldMcpServer(env, helpers) {
       title: 'Status Proyek & Statistik Kanon',
       description: 'Mengambil ringkasan status proyek novel The World, statistik Story Bible v1.18, skor kesehatan struktur kanon, serta progres penulisan 550 bab di Cloud KV.',
       inputSchema: z.object({}),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async () => {
       const [doc, ws, bibleMeta] = await Promise.all([
@@ -358,7 +368,8 @@ export function buildTheWorldMcpServer(env, helpers) {
           .optional()
           .describe('Sertakan daftar sub-bagian level atas (misal V1.A–V1.G) di setiap volume (default: true).')
       }),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async ({ include_sections = true }) => {
       const doc = await getParsedCanonDoc(env, helpers);
@@ -424,7 +435,8 @@ export function buildTheWorldMcpServer(env, helpers) {
           .optional()
           .describe('Batas maksimum karakter teks yang dikembalikan (default: 60000).')
       }),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async ({ volume, section_code, hide_audit_logs = true, max_chars = 60000 }) => {
       const doc = await getParsedCanonDoc(env, helpers);
@@ -533,7 +545,8 @@ export function buildTheWorldMcpServer(env, helpers) {
           .optional()
           .describe('Jumlah hasil maksimum yang dikembalikan (default: 20, maks: 50).')
       }),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async ({ query, scope = 'all', volume, limit = 20 }) => {
       const doc = await getParsedCanonDoc(env, helpers);
@@ -657,7 +670,8 @@ export function buildTheWorldMcpServer(env, helpers) {
           .optional()
           .describe('Opsional: nomor rangkaian utama V8.B (1–16) untuk melihat ringkasan rangkaian beserta daftar babnya.')
       }),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async ({ chapter_id, arc_index }) => {
       const [doc, ws] = await Promise.all([
@@ -784,7 +798,8 @@ export function buildTheWorldMcpServer(env, helpers) {
         limit: z.number().int().min(1).max(100).optional().describe('Jumlah kartu maksimum yang dikembalikan (default: 35, maks: 100).'),
         offset: z.number().int().min(0).optional().describe('Offset paginasi (default: 0).')
       }),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async ({ arc, year, status = 'all', from_chapter, to_chapter, query, limit = 35, offset = 0 }) => {
       const [doc, ws] = await Promise.all([
@@ -855,7 +870,8 @@ export function buildTheWorldMcpServer(env, helpers) {
           .optional()
           .describe('Sertakan daftar metadata snapshot revisi bab (default: true).')
       }),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async ({ chapter_id, include_card = true, include_snapshots_meta = true }) => {
       const cid = normalizeChapterId(chapter_id);
@@ -979,7 +995,8 @@ export function buildTheWorldMcpServer(env, helpers) {
           .optional()
           .describe('Opsional: kode sub-bagian Volume 9 spesifik seperti "A", "K", "M", atau "N".')
       }),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async ({ topic = 'all', section_code }) => {
       const doc = await getParsedCanonDoc(env, helpers);
@@ -1054,7 +1071,8 @@ export function buildTheWorldMcpServer(env, helpers) {
           .optional()
           .describe('Jumlah maksimum temuan audit yang ditampilkan (default: 50).')
       }),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async ({ chapter_id, severity = 'all', issue_type, limit = 50 }) => {
       const [doc, ws] = await Promise.all([
@@ -1143,7 +1161,8 @@ export function buildTheWorldMcpServer(env, helpers) {
           .optional()
           .describe('Opsional: fokuskan checkpoint pada bab tertentu (default: bab terakhir aktif di ruang kerja).')
       }),
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: READ_ONLY_ANNOTATIONS,
+      _meta: READ_ONLY_TOOL_META
     },
     async ({ chapter_id }) => {
       const [doc, ws] = await Promise.all([

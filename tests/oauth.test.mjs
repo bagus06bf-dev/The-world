@@ -292,3 +292,158 @@ test('Diagnostics logs a fixed schema and exposes only a safe digest', async (t)
   );
   assert.ok(!JSON.stringify(lines).includes('private-fixture'));
 });
+
+test('ChatGPT DCR, RFC 9207 iss, OIDC disabled, callback allowlist, Basic auth, and tool securitySchemes', async () => {
+  assert.equal((await fetchWorker('/.well-known/openid-configuration')).status, 404);
+  assert.equal((await fetchWorker('/.well-known/openid-configuration/mcp')).status, 404);
+
+  const prm = await (await fetchWorker('/.well-known/oauth-protected-resource')).json();
+  const asMeta = await (await fetchWorker('/.well-known/oauth-authorization-server')).json();
+  assert.equal(asMeta.issuer, origin);
+  assert.deepEqual(prm.authorization_servers, [origin]);
+  assert.equal(prm.resource, origin + '/mcp');
+  assert.equal(asMeta.authorization_response_iss_parameter_supported, true);
+
+  for (const allowedOrigin of ['https://chatgpt.com', 'https://platform.openai.com', 'https://gemini.google.com']) {
+    const preflight = await fetchWorker('/mcp', { method: 'OPTIONS', headers: { Origin: allowedOrigin } });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get('access-control-allow-origin'), allowedOrigin);
+  }
+
+  for (const badRedirect of [
+    'https://chatgpt.com/evil',
+    'https://chatgpt.com/connector/oauth/..',
+    'https://chatgpt.com/connector/oauth/a/b',
+    'https://chatgpt.com/connector_platform_oauth_redirect?leak=1',
+    'https://evil-chatgpt.com/connector_platform_oauth_redirect',
+  ]) {
+    const bad = await fetchWorker('/oauth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ redirect_uris: [badRedirect], token_endpoint_auth_method: 'none' }),
+    });
+    assert.equal(bad.status, 400, badRedirect);
+  }
+
+  assert.equal(
+    (
+      await fetchWorker('/oauth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          redirect_uris: ['https://chatgpt.com/connector_platform_oauth_redirect'],
+          grant_types: ['client_credentials'],
+        }),
+      })
+    ).status,
+    400,
+  );
+
+  for (const validRedirect of [
+    'https://chatgpt.com/connector/oauth/cb_abc123XYZ-99',
+    'https://platform.openai.com/apps-manage/oauth',
+  ]) {
+    const okReg = await fetchWorker('/oauth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ redirect_uris: [validRedirect], token_endpoint_auth_method: 'none' }),
+    });
+    assert.equal(okReg.status, 201, validRedirect);
+  }
+
+  const chatgptRedirect = 'https://chatgpt.com/connector_platform_oauth_redirect';
+  const dcrRes = await fetchWorker('/oauth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      client_name: 'ChatGPT Connector',
+      redirect_uris: [chatgptRedirect],
+      grant_types: ['authorization_code', 'refresh_token'],
+      response_types: ['code'],
+      token_endpoint_auth_method: 'client_secret_basic',
+      scope: 'mcp:read',
+    }),
+  });
+  assert.equal(dcrRes.status, 201);
+  const regClient = await dcrRes.json();
+  assert.ok(regClient.client_id && regClient.client_secret);
+
+  const errUrl = new URL('/oauth/authorize', origin);
+  errUrl.search = new URLSearchParams({
+    client_id: regClient.client_id,
+    redirect_uri: chatgptRedirect,
+    response_type: 'token',
+    state: 'st-err',
+  });
+  const errRes = await fetchWorker(errUrl);
+  assert.equal(errRes.status, 302);
+  const errLoc = new URL(errRes.headers.get('location'));
+  assert.equal(errLoc.searchParams.get('error'), 'unsupported_response_type');
+  assert.equal(errLoc.searchParams.get('iss'), origin);
+  assert.equal(errLoc.searchParams.get('state'), 'st-err');
+
+  const jar = new CookieJar();
+  const authUrl = authorizeUrl(origin);
+  authUrl.searchParams.set('client_id', regClient.client_id);
+  authUrl.searchParams.set('redirect_uri', chatgptRedirect);
+  authUrl.searchParams.set('resource', origin + '/mcp');
+  const a1 = await jar.visit(authUrl);
+  assert.equal(a1.status, 302);
+  const cb = await jar.visit(f.callback(a1.headers.get('location')));
+  const consentRes = await jar.visit(cb.headers.get('location'));
+  const params = await form({ consent: consentRes });
+  const approved = await post(jar, params);
+  assert.equal(approved.status, 302);
+  const approvedUrl = new URL(approved.headers.get('location'));
+  assert.equal(approvedUrl.origin + approvedUrl.pathname, chatgptRedirect);
+  assert.equal(approvedUrl.searchParams.get('iss'), origin);
+  assert.equal(approvedUrl.searchParams.get('state'), authUrl.searchParams.get('state'));
+
+  const basicHeader =
+    'Basic ' +
+    Buffer.from(
+      encodeURIComponent(regClient.client_id) + ':' + encodeURIComponent(regClient.client_secret),
+    ).toString('base64');
+
+  const badResourceToken = await fetchWorker('/oauth/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: basicHeader },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code: approvedUrl.searchParams.get('code'),
+      redirect_uri: chatgptRedirect,
+      code_verifier: verifier,
+      resource: 'https://evil.example/mcp',
+    }).toString(),
+  });
+  assert.equal(badResourceToken.status, 400);
+
+  const tokenRes = await fetchWorker('/oauth/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: basicHeader },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code: approvedUrl.searchParams.get('code'),
+      redirect_uri: chatgptRedirect,
+      code_verifier: verifier,
+      resource: origin + '/mcp',
+    }).toString(),
+  });
+  assert.equal(tokenRes.status, 200);
+  const tok = await tokenRes.json();
+
+  const listRes = await mcp(tok.access_token, 'tools/list', {});
+  assert.equal(listRes.status, 200);
+  const listText = await listRes.text();
+  const jsonLine = listText
+    .split('\n')
+    .find((l) => l.startsWith('data: '))
+    ?.slice(6);
+  const listPayload = JSON.parse(jsonLine || listText);
+  const tools = listPayload.result.tools;
+  assert.equal(tools.length, 10);
+  for (const tool of tools) {
+    assert.equal(tool.annotations?.readOnlyHint, true, tool.name);
+    assert.deepEqual(tool._meta?.securitySchemes, [{ type: 'oauth2', scopes: ['mcp:read'] }], tool.name);
+  }
+});

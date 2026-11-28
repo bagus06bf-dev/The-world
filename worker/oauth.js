@@ -230,6 +230,19 @@ function getExtraAllowedRedirectUris(env) {
   return raw.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
 }
 
+function isAllowedOpenAiRedirectUri(parsed) {
+  if (parsed.search !== '') return false;
+  const host = parsed.hostname.toLowerCase();
+  if (host === 'chatgpt.com') {
+    if (parsed.pathname === '/connector_platform_oauth_redirect') return true;
+    return /^\/connector\/oauth\/(?!\.+$)[A-Za-z0-9._~-]{1,128}$/.test(parsed.pathname);
+  }
+  if (host === 'platform.openai.com') {
+    return parsed.pathname === '/apps-manage/oauth';
+  }
+  return false;
+}
+
 export function isAllowedMcpRedirectUri(uriStr, env) {
   if (typeof uriStr !== 'string' || uriStr.length < 10 || uriStr.length > 2048) return false;
   let parsed;
@@ -253,6 +266,10 @@ export function isAllowedMcpRedirectUri(uriStr, env) {
     if (host.endsWith('.googleusercontent.com')) {
       return parsed.pathname.startsWith('/r/') || parsed.pathname.startsWith('/a/');
     }
+    return true;
+  }
+
+  if (isAllowedOpenAiRedirectUri(parsed)) {
     return true;
   }
 
@@ -317,8 +334,8 @@ function extractClientCredentials(request, params) {
       const decoded = atob(authHeader.slice(6).trim());
       const idx = decoded.indexOf(':');
       if (idx !== -1) {
-        const basicId = decodeURIComponent(decoded.slice(0, idx));
-        const basicSec = decodeURIComponent(decoded.slice(idx + 1));
+        const basicId = decodeURIComponent(decoded.slice(0, idx).replace(/\+/g, ' '));
+        const basicSec = decodeURIComponent(decoded.slice(idx + 1).replace(/\+/g, ' '));
         if (!clientId) clientId = basicId;
         if (!clientSecret) clientSecret = basicSec;
       }
@@ -365,6 +382,7 @@ export function buildAuthorizationServerMetadata(url) {
     token_endpoint: `${origin}/oauth/token`,
     registration_endpoint: `${origin}/oauth/register`,
     revocation_endpoint: `${origin}/oauth/revoke`,
+    authorization_response_iss_parameter_supported: true,
     scopes_supported: SUPPORTED_SCOPES,
     response_types_supported: ['code'],
     response_modes_supported: ['query'],
@@ -419,15 +437,24 @@ export async function handleOAuthDiscovery(request, url) {
 
   if (
     pathname === '/.well-known/oauth-authorization-server' ||
-    pathname === '/.well-known/oauth-authorization-server/mcp' ||
-    pathname === '/.well-known/openid-configuration' ||
-    pathname === '/.well-known/openid-configuration/mcp'
+    pathname === '/.well-known/oauth-authorization-server/mcp'
   ) {
     const body = JSON.stringify(buildAuthorizationServerMetadata(url));
     return new Response(method === 'HEAD' ? null : body, {
       status: 200,
       headers: oauthCorsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
     });
+  }
+
+  if (
+    pathname === '/.well-known/openid-configuration' ||
+    pathname === '/.well-known/openid-configuration/mcp'
+  ) {
+    return oauthError(
+      'not_found',
+      'OpenID Connect tidak diaktifkan pada server MCP ini; gunakan OAuth 2.1 Authorization Server Metadata (/.well-known/oauth-authorization-server).',
+      404
+    );
   }
 
   return null;
@@ -445,14 +472,17 @@ export async function handleDynamicClientRegistration(request, env) {
   try {
     body = await request.json();
   } catch {
+    await oauthTrace(request, env, 'register', 'invalid_json', null);
     return oauthError('invalid_client_metadata', 'Payload JSON registrasi client tidak valid.', 400);
   }
   if (!body || typeof body !== 'object') {
+    await oauthTrace(request, env, 'register', 'empty_metadata', null);
     return oauthError('invalid_client_metadata', 'Metadata client kosong.', 400);
   }
 
   const redirectUris = body.redirect_uris;
   if (!Array.isArray(redirectUris) || redirectUris.length < 1 || redirectUris.length > 20) {
+    await oauthTrace(request, env, 'register', 'missing_redirect_uris', null);
     return oauthError('invalid_redirect_uri', 'redirect_uris wajib berupa array berisi 1 hingga 20 URI.', 400);
   }
 
@@ -460,9 +490,10 @@ export async function handleDynamicClientRegistration(request, env) {
   for (const rawUri of redirectUris) {
     const u = String(rawUri || '').trim();
     if (!isAllowedMcpRedirectUri(u, env)) {
+      await oauthTrace(request, env, 'register', 'invalid_redirect_uri', null);
       return oauthError(
         'invalid_redirect_uri',
-        'Redirect URI tidak termasuk dalam daftar domain tepercaya Gemini / loopback MCP.',
+        'Redirect URI tidak termasuk dalam daftar callback resmi Gemini, ChatGPT, atau loopback MCP.',
         400
       );
     }
@@ -471,10 +502,37 @@ export async function handleDynamicClientRegistration(request, env) {
 
   const requestedMethod = String(body.token_endpoint_auth_method || 'none').trim();
   if (!['none', 'client_secret_post', 'client_secret_basic'].includes(requestedMethod)) {
+    await oauthTrace(request, env, 'register', 'unsupported_auth_method', null);
     return oauthError('invalid_client_metadata', 'token_endpoint_auth_method tidak didukung.', 400);
   }
 
-  const clientName = String(body.client_name || 'Gemini Custom Connected App').trim().slice(0, 100);
+  if (body.grant_types !== undefined) {
+    if (
+      !Array.isArray(body.grant_types) ||
+      !body.grant_types.includes('authorization_code') ||
+      body.grant_types.some((g) => g !== 'authorization_code' && g !== 'refresh_token')
+    ) {
+      await oauthTrace(request, env, 'register', 'unsupported_grant_types', null);
+      return oauthError('invalid_client_metadata', 'Hanya grant_types authorization_code dan refresh_token yang didukung.', 400);
+    }
+  }
+
+  if (body.response_types !== undefined) {
+    if (!Array.isArray(body.response_types) || body.response_types.length !== 1 || body.response_types[0] !== 'code') {
+      await oauthTrace(request, env, 'register', 'unsupported_response_types', null);
+      return oauthError('invalid_client_metadata', 'Hanya response_types ["code"] yang didukung.', 400);
+    }
+  }
+
+  if (typeof body.scope === 'string' && body.scope.trim() !== '') {
+    const reqScopes = body.scope.trim().split(/\s+/).filter(Boolean);
+    if (reqScopes.some((s) => !SUPPORTED_SCOPES.includes(s))) {
+      await oauthTrace(request, env, 'register', 'invalid_scope', null);
+      return oauthError('invalid_client_metadata', 'Hanya scope mcp:read yang didukung.', 400);
+    }
+  }
+
+  const clientName = String(body.client_name || 'MCP Connected App').trim().slice(0, 100);
   const issuedAt = Math.floor(Date.now() / 1000);
 
   let clientSecret = null;
@@ -505,6 +563,7 @@ export async function handleDynamicClientRegistration(request, env) {
     scope: 'mcp:read'
   };
 
+  await oauthTrace(request, env, 'register', 'client_registered', null);
   return oauthJson(responsePayload, 201);
 }
 
@@ -546,7 +605,7 @@ function buildConsentHtml({ txId, csrfToken, user, clientName, redirectHost }) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hubungkan ke Google Gemini — THE WORLD Studio MCP</title>
+  <title>Otorisasi Koneksi MCP — THE WORLD Studio</title>
   <style>
     body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#090d16; color:#e2e8f0; font-family:system-ui,-apple-system,sans-serif; padding:20px; }
     .card { max-width:480px; width:100%; background:#111827; border:1px solid #1f2937; border-radius:16px; padding:28px; box-shadow:0 24px 60px rgba(0,0,0,.55); }
@@ -688,11 +747,12 @@ export async function handleOAuthAuthorize(request, env, url, { getAuthStatus, s
     );
   }
 
-  // Setelah client_id & redirect_uri tervalidasi, error protokol lain dapat dikembalikan ke redirect_uri sesuai RFC 6749 / OAuth 2.1
+  // Setelah client_id & redirect_uri tervalidasi, error protokol lain dikembalikan ke redirect_uri beserta iss sesuai RFC 6749 / RFC 9207 / OAuth 2.1
   if (responseType !== 'code') {
     return redirectWithParams(redirectUri, {
       error: 'unsupported_response_type',
       error_description: 'Hanya response_type=code yang didukung (OAuth 2.1).',
+      iss: url.origin,
       ...(state !== '' ? { state } : {})
     });
   }
@@ -701,6 +761,7 @@ export async function handleOAuthAuthorize(request, env, url, { getAuthStatus, s
     return redirectWithParams(redirectUri, {
       error: 'invalid_request',
       error_description: 'PKCE code_challenge dan code_challenge_method=S256 wajib disertakan.',
+      iss: url.origin,
       ...(state !== '' ? { state } : {})
     });
   }
@@ -710,17 +771,19 @@ export async function handleOAuthAuthorize(request, env, url, { getAuthStatus, s
     return redirectWithParams(redirectUri, {
       error: 'invalid_target',
       error_description: 'Parameter resource tidak sesuai dengan endpoint MCP server ini.',
+      iss: url.origin,
       ...(state !== '' ? { state } : {})
     });
   }
 
   if (rawScope) {
     const requestedTokens = rawScope.split(/\s+/).filter(Boolean);
-    const forbiddenWrite = requestedTokens.some((s) => /write|delete|admin/i.test(s));
-    if (forbiddenWrite) {
+    const invalidScope = requestedTokens.some((s) => !SUPPORTED_SCOPES.includes(s));
+    if (invalidScope) {
       return redirectWithParams(redirectUri, {
         error: 'invalid_scope',
         error_description: 'Server MCP tahap pertama hanya mengizinkan scope baca-saja (mcp:read).',
+        iss: url.origin,
         ...(state !== '' ? { state } : {})
       });
     }
@@ -823,6 +886,7 @@ export async function handleOAuthConsentGet(request, env, url, { getAuthStatus, 
   const cancelUrl = (() => {
     const u = new URL(txRecord.redirectUri);
     u.searchParams.set('error', 'access_denied');
+    u.searchParams.set('iss', url.origin);
     if (txRecord.state !== '') u.searchParams.set('state', txRecord.state);
     return u.toString();
   })();
@@ -991,6 +1055,7 @@ export async function handleOAuthConsentPost(request, env, url, { getAuthStatus,
       {
         error: 'access_denied',
         error_description: 'Pengguna menolak permintaan otorisasi.',
+        iss: url.origin,
         ...(txRecord.state !== '' ? { state: txRecord.state } : {})
       },
       [clearTxCookie]
@@ -1021,12 +1086,12 @@ export async function handleOAuthConsentPost(request, env, url, { getAuthStatus,
     return usedResponse();
   }
   await oauthTrace(request, env, 'consent_post', 'approved', txId);
-  // Penting untuk Google Account Linking relay (oauth-redirect.googleusercontent.com):
-  // Kembalikan hanya parameter `code` dan `state` asli tanpa modifikasi!
+  // Sertakan code, state asli, dan iss (RFC 9207) yang persis cocok dengan metadata issuer.
   return redirectWithParams(
     txRecord.redirectUri,
     {
       code,
+      iss: url.origin,
       ...(txRecord.state !== '' ? { state: txRecord.state } : {})
     },
     [clearTxCookie]
@@ -1065,6 +1130,11 @@ export async function handleOAuthToken(request, env, url, { isEmailAllowed }) {
   }
 
   const grantType = (params.get('grant_type') || '').trim();
+  const requestedResource = (params.get('resource') || '').trim();
+  const expectedMcpResource = `${url.origin}/mcp`;
+  if (requestedResource && requestedResource !== expectedMcpResource && requestedResource !== url.origin) {
+    return oauthError('invalid_target', 'Parameter resource tidak sesuai dengan endpoint MCP server ini.', 400);
+  }
   const { clientId, clientSecret } = extractClientCredentials(request, params);
 
   if (grantType === 'authorization_code') {
