@@ -588,14 +588,29 @@ function buildConsentHtml({ txId, csrfToken, user, clientName, redirectHost }) {
 </html>`;
 }
 
-function htmlPageResponse(html, status = 200, cookies = []) {
+function buildPageCsp(allowedRedirectUri = null) {
+  let formAction = "form-action 'self'";
+  if (allowedRedirectUri) {
+    try {
+      const redirectOrigin = new URL(allowedRedirectUri).origin;
+      if (/^https?:\/\/[a-z0-9.\-:\[\]]+$/i.test(redirectOrigin) && redirectOrigin !== 'null') {
+        formAction = `form-action 'self' ${redirectOrigin}`;
+      }
+    } catch {
+      /* pertahankan form-action 'self' */
+    }
+  }
+  return `default-src 'none'; style-src 'unsafe-inline'; img-src https: data:; ${formAction}; frame-ancestors 'none'; base-uri 'self'`;
+}
+
+function htmlPageResponse(html, status = 200, cookies = [], { allowedRedirectUri = null } = {}) {
   const headers = new Headers({
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
-    'Referrer-Policy': 'no-referrer',
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src https: data:; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+    'Referrer-Policy': 'same-origin',
+    'Content-Security-Policy': buildPageCsp(allowedRedirectUri)
   });
   for (const c of cookies) headers.append('Set-Cookie', c);
   return new Response(html, { status, headers });
@@ -739,7 +754,8 @@ export async function handleOAuthAuthorize(request, env, url, { getAuthStatus, s
       redirectHost
     }),
     200,
-    [txCookie]
+    [txCookie],
+    { allowedRedirectUri: redirectUri }
   );
 }
 
@@ -760,6 +776,13 @@ export async function handleOAuthConsentGet(request, env, url, { getAuthStatus, 
   if (!txRecord || Date.parse(txRecord.expiresAt || '') <= Date.now()) {
     return htmlPageResponse(
       buildErrorHtml('Sesi Otorisasi Kedaluwarsa', 'Permintaan otorisasi telah kedaluwarsa. Silakan ulangi koneksi dari Gemini.'),
+      400
+    );
+  }
+
+  if (!txRecord.redirectUri || !isAllowedMcpRedirectUri(txRecord.redirectUri, env)) {
+    return htmlPageResponse(
+      buildErrorHtml('Redirect URI Ditolak', 'Target redirect otorisasi tidak valid.'),
       400
     );
   }
@@ -806,15 +829,75 @@ export async function handleOAuthConsentGet(request, env, url, { getAuthStatus, 
       clientName: txRecord.clientName,
       redirectHost
     }),
-    200
+    200,
+    [],
+    { allowedRedirectUri: txRecord.redirectUri }
   );
 }
 
-export async function handleOAuthConsentPost(request, env, url, { getAuthStatus, parseCookies }) {
+export function validateConsentPostOrigin(request, url) {
+  const expectedOrigin = url.origin;
+
+  // 1. Fetch Metadata (Sec-Fetch-Site): browser modern mengirimkan 'same-origin' saat form disubmit dari halaman consent kita.
+  //    Serangan lintas situs (termasuk sandboxed iframe dengan Origin: null) menghasilkan 'cross-site' atau 'same-site'.
+  const rawFetchSite = request.headers.get('Sec-Fetch-Site');
+  const secFetchSite = rawFetchSite ? rawFetchSite.trim().toLowerCase() : '';
+  if (secFetchSite && secFetchSite !== 'same-origin') {
+    return { ok: false, reason: 'Permintaan lintas situs (Sec-Fetch-Site) ditolak.' };
+  }
+
+  // 2. Jika header Referer dikirimkan, origin-nya wajib persis sama dengan canonical origin server.
+  const rawReferer = request.headers.get('Referer');
+  let refererMatchesOrigin = false;
+  if (rawReferer !== null && rawReferer.trim() !== '') {
+    let refUrl;
+    try {
+      refUrl = new URL(rawReferer);
+    } catch {
+      return { ok: false, reason: 'Header Referer tidak valid.' };
+    }
+    if (refUrl.origin !== expectedOrigin) {
+      return { ok: false, reason: 'Origin Referer tidak valid.' };
+    }
+    refererMatchesOrigin = true;
+  }
+
+  // 3. Pemeriksaan header Origin:
+  const rawOrigin = request.headers.get('Origin');
+  if (rawOrigin !== null && rawOrigin.trim() !== '') {
+    const trimmedOrigin = rawOrigin.trim();
+    if (trimmedOrigin === 'null') {
+      // Browser/ekstensi dengan kebijakan privasi no-referrer dapat menserialisasi Origin menjadi "null" pada navigasi POST.
+      // Hanya izinkan jika terdapat bukti kuat navigasi same-origin (Sec-Fetch-Site: same-origin atau Referer same-origin).
+      if (secFetchSite === 'same-origin' || refererMatchesOrigin) {
+        return { ok: true };
+      }
+      return { ok: false, reason: 'Origin permintaan tidak valid.' };
+    }
+    if (trimmedOrigin !== expectedOrigin) {
+      return { ok: false, reason: 'Origin permintaan tidak valid.' };
+    }
+    return { ok: true };
+  }
+
+  // 4. Jika header Origin tidak disertakan, wajib dibuktikan oleh Sec-Fetch-Site: same-origin atau Referer same-origin.
+  if (secFetchSite === 'same-origin' || refererMatchesOrigin) {
+    return { ok: true };
+  }
+
+  return { ok: false, reason: 'Origin permintaan tidak valid.' };
+}
+
+export async function handleOAuthConsentPost(request, env, url, { getAuthStatus, parseCookies, isEmailAllowed }) {
   const isSecure = url.protocol === 'https:';
-  const origin = request.headers.get('Origin');
-  if (origin && origin !== url.origin) {
+  const originCheck = validateConsentPostOrigin(request, url);
+  if (!originCheck.ok) {
     return htmlPageResponse(buildErrorHtml('Permintaan Ditolak', 'Origin permintaan tidak valid.'), 403);
+  }
+
+  const ctype = (request.headers.get('Content-Type') || '').toLowerCase();
+  if (!ctype.includes('application/x-www-form-urlencoded')) {
+    return htmlPageResponse(buildErrorHtml('Permintaan Tidak Valid', 'Tipe konten formulir persetujuan tidak valid.'), 400);
   }
 
   let formText = '';
@@ -832,20 +915,61 @@ export async function handleOAuthConsentPost(request, env, url, { getAuthStatus,
   const cookieTx = cookies[getMcpTxCookieName(isSecure)] || '';
 
   if (!txId || !cookieTx || !(await timingSafeEqualStrings(txId, cookieTx))) {
-    return htmlPageResponse(buildErrorHtml('Sesi Tidak Valid', 'Cookie transaksi OAuth tidak cocok atau telah kedaluwarsa.'), 400);
+    return htmlPageResponse(buildErrorHtml('Sesi Tidak Valid', 'Cookie transaksi OAuth tidak cocok atau telah kedaluwarsa.'), 403);
   }
 
   const txKey = MCP_TX_PREFIX + txId;
   const txRecord = await env.TW_KV.get(txKey, 'json');
-  await env.TW_KV.delete(txKey);
   const clearTxCookie = buildTxCookie(isSecure, '', 0);
 
+  if (!txRecord) {
+    return htmlPageResponse(
+      buildErrorHtml('Sesi Kedaluwarsa', 'Permintaan otorisasi sudah pernah diproses atau telah kedaluwarsa.'),
+      400,
+      [clearTxCookie]
+    );
+  }
+
+  if (Date.parse(txRecord.expiresAt || '') <= Date.now()) {
+    await env.TW_KV.delete(txKey);
+    return htmlPageResponse(
+      buildErrorHtml('Sesi Kedaluwarsa', 'Permintaan otorisasi telah kedaluwarsa. Silakan ulangi koneksi dari Gemini.'),
+      400,
+      [clearTxCookie]
+    );
+  }
+
+  if (!csrf || !(await timingSafeEqualStrings(csrf, txRecord.csrfToken))) {
+    await env.TW_KV.delete(txKey);
+    return htmlPageResponse(
+      buildErrorHtml('Permintaan Ditolak', 'Token keamanan CSRF tidak valid.'),
+      403,
+      [clearTxCookie]
+    );
+  }
+
+  // Konsumsi transaksi satu-kali-pakai untuk mencegah replay request
+  await env.TW_KV.delete(txKey);
+
+  if (!txRecord.redirectUri || !isAllowedMcpRedirectUri(txRecord.redirectUri, env)) {
+    return htmlPageResponse(
+      buildErrorHtml('Redirect URI Ditolak', 'Target redirect otorisasi tidak diizinkan.'),
+      400,
+      [clearTxCookie]
+    );
+  }
+
+  const auth = await getAuthStatus(request, env, isSecure);
   if (
-    !txRecord ||
-    Date.parse(txRecord.expiresAt || '') <= Date.now() ||
-    !(await timingSafeEqualStrings(csrf, txRecord.csrfToken))
+    !auth.unlockedByGoogle ||
+    !auth.user ||
+    (typeof isEmailAllowed === 'function' && !(await isEmailAllowed(auth.user.email, env)))
   ) {
-    return htmlPageResponse(buildErrorHtml('Sesi Kedaluwarsa', 'Token persetujuan tidak valid atau telah berakhir.'), 400, [clearTxCookie]);
+    return htmlPageResponse(
+      buildErrorHtml('Akses Ditolak', 'Akun Google Anda tidak memiliki izin untuk mengotorisasi MCP Server ini.'),
+      403,
+      [clearTxCookie]
+    );
   }
 
   if (action !== 'approve') {
@@ -854,19 +978,6 @@ export async function handleOAuthConsentPost(request, env, url, { getAuthStatus,
       {
         error: 'access_denied',
         error_description: 'Pengguna menolak permintaan otorisasi.',
-        ...(txRecord.state !== '' ? { state: txRecord.state } : {})
-      },
-      [clearTxCookie]
-    );
-  }
-
-  const auth = await getAuthStatus(request, env, isSecure);
-  if (!auth.unlockedByGoogle || !auth.user) {
-    return redirectWithParams(
-      txRecord.redirectUri,
-      {
-        error: 'access_denied',
-        error_description: 'Pengguna tidak memiliki izin akses.',
         ...(txRecord.state !== '' ? { state: txRecord.state } : {})
       },
       [clearTxCookie]

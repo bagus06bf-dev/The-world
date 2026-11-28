@@ -824,7 +824,11 @@ export default {
           return await handleOAuthConsentGet(request, env, url, { getAuthStatus, parseCookies });
         }
         if (method === 'POST') {
-          return await handleOAuthConsentPost(request, env, url, { getAuthStatus, parseCookies });
+          return await handleOAuthConsentPost(request, env, url, {
+            getAuthStatus,
+            parseCookies,
+            isEmailAllowed
+          });
         }
         return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405);
       }
