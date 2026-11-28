@@ -88,6 +88,7 @@
     serverMode = mode;
     serverMeta = {
       mode: mode,
+      storageBackend: json && json.storageBackend,
       appVersion: (json && json.appVersion) || '1.20.0',
       mcpEnabled: !!(json && json.mcpEnabled),
       mcpToolsCount: Number(json && json.mcpToolsCount) || 10,
@@ -107,16 +108,16 @@
     };
   }
 
-  function loadUiPrefs() {
+  function loadUiPrefs(workspaceSettings) {
     var parsed = null;
     try {
       var raw = localStorage.getItem(LS_UI_PREFS);
       if (raw) parsed = JSON.parse(raw);
     } catch (e) { /* abaikan */ }
     if (root.TWStudioMeta && typeof root.TWStudioMeta.normalizeUiPrefs === 'function') {
-      return root.TWStudioMeta.normalizeUiPrefs(parsed);
+      return root.TWStudioMeta.normalizeUiPrefs(Object.assign({}, workspaceSettings, parsed));
     }
-    return Object.assign({}, DEFAULT_WS.settings, parsed || {});
+    return Object.assign({}, DEFAULT_WS.settings, workspaceSettings, parsed || {});
   }
 
   function saveUiPrefs(prefs) {

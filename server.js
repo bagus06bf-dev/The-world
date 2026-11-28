@@ -326,6 +326,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         mode: auth.authRequired ? 'cloud' : 'disk',
+        storageBackend: 'disk',
         appVersion: '1.20.0',
         mcpEnabled: false,
         mcpToolsCount: 10,

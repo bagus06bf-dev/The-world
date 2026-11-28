@@ -309,21 +309,22 @@
     }
     var healthScore = Math.max(0, Math.round(100 - (errs * 5 + warns * 1.5 + infos * 0.25)));
 
-    var mode = st.mode || 'local';
+    var mode = st.storageBackend === 'disk' ? 'disk' : (st.mode || 'local');
     var syncInfo;
     if (mode === 'cloud') {
       syncInfo = {
-        state: 'synced',
-        badge: 'AKTUAL · CLOUD KV',
-        label: 'Cloudflare KV (TW_KV) Sinkron',
-        detail: st.updatedAt ? ('Pembaruan terakhir: ' + st.updatedAt) : 'Terhubung ke penyimpanan cloud aktif.'
+        state: 'unverified',
+        badge: 'SINKRONISASI BELUM DIVERIFIKASI',
+        label: 'Snapshot Cloudflare KV · ' + canon.label,
+        detail: 'Kesesuaian dengan master pengarang belum diperiksa.' +
+          (st.updatedAt ? ' Pembaruan KV: ' + st.updatedAt : '')
       };
     } else if (mode === 'disk') {
       syncInfo = {
         state: 'unsynced',
         badge: 'BELUM SINKRON CLOUD',
         label: 'Mode Disk Lokal (Preview)',
-        detail: 'Membaca data/bible.md lokal (' + canon.label + '). Sinkronisasi Cloud KV / v1.19 TW-DEV-003 terpisah dari preview lokal.'
+        detail: 'Membaca data/bible.md lokal (' + canon.label + '). Sinkronisasi dengan master pengarang belum diperiksa.'
       };
     } else {
       syncInfo = {

@@ -11,7 +11,8 @@
     "deploy": "npx wrangler deploy",
     "test": "node --test tests/oauth.test.mjs",
     "test:ui": "node --test tests/phase1-ui.test.mjs tests/phase2-writer.test.mjs tests/phase3-ai-agent.test.mjs",
-    "test:browser": "node --test tests/browser.test.mjs"
+    "test:browser": "node --test tests/browser.test.mjs",
+    "preview:ui": "node scripts/preview-ui.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",

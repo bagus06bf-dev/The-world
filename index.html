@@ -18,7 +18,7 @@
   <!-- Top Telemetry Bar -->
   <header class="topbar">
     <div class="topbar-left">
-      <button id="btn-toggle-rail" class="icon-btn desktop-only-btn" type="button" title="Lipat / Buka Navigasi" aria-label="Lipat atau buka navigasi">
+      <button id="btn-toggle-rail" aria-controls="nav-rail" aria-expanded="true" class="icon-btn desktop-only-btn" type="button" title="Lipat / Buka Navigasi" aria-label="Lipat atau buka navigasi">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Kembali ke Dek Komando">
@@ -242,7 +242,7 @@
   </div>
 
   <!-- Display, Theme & Typography Settings Modal -->
-  <div class="modal-backdrop hidden" id="display-modal" role="dialog" aria-modal="true" aria-label="Pengaturan Tema dan Tampilan">
+  <dialog class="modal-backdrop hidden" id="display-modal" role="dialog" aria-modal="true" aria-label="Pengaturan Tema dan Tampilan">
     <div class="lore-dialog display-dialog">
       <div class="lore-header">
         <div>
@@ -316,6 +316,11 @@
           <input type="checkbox" id="pref-hide-radial-zen" checked />
         </label>
 
+        <div class="compact-file-actions">
+          <button type="button" class="btn" data-file-action="btn-import-md">Impor Story Bible</button>
+          <button type="button" class="btn" data-file-action="btn-export-md">Ekspor Story Bible</button>
+        </div>
+
         <label class="pref-toggle-row" for="pref-reduced-glass">
           <div>
             <strong>Mode Performa Ringan (Tanpa Backdrop Blur)</strong>
@@ -325,7 +330,7 @@
         </label>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 

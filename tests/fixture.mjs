@@ -75,18 +75,8 @@ export async function fixture() {
       }
       if (url.origin === 'https://raw.githubusercontent.com') {
         const asset = url.pathname.split('/main/')[1];
-        if (
-          [
-            'index.html',
-            'css/styles.css',
-            'js/app.js',
-            'js/storage.js',
-            'js/parser.js',
-            'js/bible-view.js',
-            'js/cards-view.js',
-            'js/writer-view.js',
-          ].includes(asset)
-        ) {
+        // Mirror the checked-out assets that the Worker's own allowlist requests.
+        if (asset === 'index.html' || /^js\/[a-z-]+\.js$/.test(asset) || asset === 'css/styles.css') {
           return new Response(await readFile(asset));
         }
       }
@@ -101,7 +91,7 @@ export async function fixture() {
       await db.prepare(sql).run();
     }
     const kv = await mf.getKVNamespace('TW_KV');
-    await kv.put('bible:main', '# Fixture\n\nA local regression fixture for the MCP read-only tools.');
+    await kv.put('bible:main', await readFile(new URL('./fixtures/ui-demo.md', import.meta.url), 'utf8'));
     return {
       mf,
       db,

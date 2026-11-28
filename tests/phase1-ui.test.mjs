@@ -128,3 +128,12 @@ test('Phase 1 Refinement: radial radius scales dynamically with viewport and lab
   assert.equal(prefsCustom.lineHeight, 2.05);
 });
 
+
+test('Reading a cloud snapshot is independent of author approval and master synchronization', () => {
+  const doc = TWParser.parse('# Preview\n\n## Edisi Konsolidasi 1.18\n\n# Volume 1 — Contoh\n');
+  const dashboard = TWStudioMeta.buildDashboardTelemetry(doc, {}, { mode: 'cloud', updatedAt: '2026-11-28' });
+  assert.equal(dashboard.sync.state, 'unverified');
+  assert.match(dashboard.sync.label, /v1\.18/);
+  const disk = TWStudioMeta.buildDashboardTelemetry(doc, {}, { mode: 'cloud', storageBackend: 'disk' });
+  assert.match(disk.sync.label, /Disk Lokal/);
+});

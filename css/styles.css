@@ -3038,3 +3038,19 @@ body.keyboard-open .writer-bottom-bar {
     grid-template-columns: 1fr;
   }
 }
+
+/* Native modal keeps focus and pointer input inside display settings. */
+#display-modal {
+  margin: 0;
+  border: 0;
+  color: var(--text-primary);
+  width: 100%;
+  max-width: none;
+  height: var(--vvh, 100dvh);
+  max-height: none;
+  top: var(--vv-offset-top, 0px);
+}
+.compact-file-actions { display: none; }
+@media (max-width: 480px) {
+  body:not(.auth-locked) .compact-file-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+}

@@ -1,5 +1,7 @@
 # TW-UI-AI-001 — Pre-Implementation Audit & Implementation Plan
 
+> Dokumen ini menyimpan rencana awal. Baseline terbaru, status canon yang terbaca, hasil tes dan prosedur rollback tercatat di [verifikasi Tahap 0 dan 1](tw-ui-ai-001-verification.md).
+
 **Proyek:** THE WORLD — Next Generation Canon & AI Writing Studio  
 **Domain Production:** `https://theworld.my.id`  
 **Repositori Referensi:** `https://github.com/bagus06bf-dev/The-world`  

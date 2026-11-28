@@ -208,11 +208,13 @@ for (const restricted of [false, true]) {
       await repeat.getByRole('button', { name: 'Tolak' }).click();
       await repeat.getByText('Denied fixture').waitFor();
       // Open the five website views using the same Google session as consent.
+      await website.bringToFront();
       await website.reload();
       for (const view of ['dashboard', 'bible', 'audit', 'cards', 'writer']) {
         await website.locator('button[data-view="' + view + '"]').click();
         await website.locator('#view-' + view + '.active').waitFor();
       }
+      if (!restricted) await verifyResponsiveStudio(website);
       const cookieNames = (await context.cookies(origin)).map((c) => c.name);
       assert.ok(cookieNames.includes('__Host-tw_session'));
       assert.ok(
@@ -224,4 +226,74 @@ for (const restricted of [false, true]) {
       await context.close();
     }
   });
+}
+
+async function verifyResponsiveStudio(page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const trigger = page.locator('#radial-trigger');
+  const settings = page.locator('#btn-display-settings');
+  const dialog = page.locator('#display-modal');
+  for (const width of [320, 360, 390, 430, 768]) {
+    await page.setViewportSize({ width, height: 780 });
+    await trigger.click();
+    const items = page.getByRole('menuitem');
+    assert.equal(await items.count(), 5);
+    for (const label of await page.locator('.radial-item-label').all()) {
+      const box = await label.boundingBox();
+      assert.ok(box && box.x >= 0 && box.x + box.width <= width + 1, 'Radial label at ' + width);
+    }
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.locator('#view-bible.active').waitFor();
+    await trigger.click();
+    await page.locator('#radial-swap-side').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+    await settings.click();
+    assert.ok(await dialog.evaluate(el => el.matches(':modal')));
+    if (width === 320) {
+      await dialog.locator('#pref-ui-font').selectOption('inter');
+      await dialog.locator('#pref-editor-font').selectOption('mono');
+    }
+    await page.locator('[data-theme-choice="light-paper"]').click();
+    await page.keyboard.press('Escape');
+    assert.ok(await settings.evaluate(el => document.activeElement === el));
+    await trigger.click();
+    await page.locator('#radial-switch-bar').click();
+    await page.locator('[data-alt-view="cards"]').click();
+    await page.locator('#view-cards.active').waitFor();
+    await page.locator('#mobile-switch-radial').click();
+    await trigger.click();
+    await page.locator('#radial-backdrop').click({ position: { x: 8, y: 80 } });
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+  }
+  await page.setViewportSize({ width: 390, height: 800 });
+  await trigger.click();
+  await page.locator('[data-radial-view="writer"]').click();
+  const editor = page.locator('#wr-editor');
+  await page.locator('#view-writer .font-mono').waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-ui-font'), 'inter');
+  await editor.focus();
+  await page.setViewportSize({ width: 390, height: 475 });
+  await page.locator('body.keyboard-open').waitFor({ state: 'attached' });
+  assert.equal(await trigger.isVisible(), false);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await trigger.waitFor();
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const toggle = page.locator('#btn-toggle-rail');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  }
+  for (const theme of ['dark-focus', 'cyber-hud', 'light-paper']) {
+    await settings.click();
+    await page.locator('[data-theme-choice="' + theme + '"]').click();
+    await page.keyboard.press('Escape');
+    await page.reload();
+    await page.locator('#app-shell:not(.hidden)').waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+  }
 }

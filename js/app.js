@@ -177,7 +177,7 @@
         var md = await TWStorage.loadBible();
         this.workspace = ws;
         if (!this.workspace.settings) this.workspace.settings = {};
-        var mergedPrefs = TWStudioMeta.normalizeUiPrefs(Object.assign({}, this.workspace.settings, this.uiPrefs || {}));
+        var mergedPrefs = TWStorage.loadUiPrefs(this.workspace.settings);
         this.uiPrefs = TWStorage.saveUiPrefs(mergedPrefs);
         Object.assign(this.workspace.settings, this.uiPrefs);
         this.applyUiPrefs(this.uiPrefs);
@@ -271,10 +271,12 @@
       if (!modal) return;
       this.syncDisplayModalControls();
       modal.classList.remove('hidden');
+      if (!modal.open) modal.showModal();
     },
 
     closeDisplayModal() {
       var modal = document.getElementById('display-modal');
+      if (modal && modal.open) modal.close();
       if (modal) modal.classList.add('hidden');
     },
 
@@ -307,7 +309,7 @@
       var badge = document.getElementById('canon-edition-badge');
       if (badge) {
         badge.textContent = canon.isAvailable
-          ? (canon.version + ' · ' + canon.status)
+          ? (canon.version + ' · EDISI DIMUAT')
           : 'KANON · ' + canon.status;
       }
       document.title = 'THE WORLD — Canon & Writing Studio' + (canon.isAvailable ? ' (' + canon.version + ')' : '');
@@ -887,7 +889,10 @@
         window.TWAiAgentPanel.onLeaveWriter();
       }
       document.querySelectorAll('.nav-item').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-view') === viewName);
+        var active = b.dataset.view === viewName;
+        b.classList.toggle('active', active);
+        if (active) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
       });
       document.querySelectorAll('.view').forEach(function (v) {
         v.classList.toggle('active', v.id === 'view-' + viewName);
@@ -955,7 +960,7 @@
       var lastChId = telemetry.checkpoint.activeChapter;
       var lastCard = doc.cardMap[lastChId] || doc.cards[0];
 
-      var syncTone = telemetry.sync.state === 'synced' ? 'tone-emerald' : (telemetry.sync.state === 'unsynced' ? 'tone-amber' : 'tone-cyan');
+      var syncTone = telemetry.sync.state === 'synced' ? 'tone-emerald' : (['unsynced', 'unverified'].includes(telemetry.sync.state) ? 'tone-amber' : 'tone-cyan');
       var mcpTone = telemetry.mcp.state === 'active' ? 'tone-emerald' : 'tone-violet';
       var aiTone = telemetry.aiProvider.state === 'active' ? 'tone-emerald' : 'tone-muted';
 
@@ -1259,7 +1264,8 @@
       });
 
       document.getElementById('btn-toggle-rail').addEventListener('click', function () {
-        document.getElementById('app-shell').classList.toggle('rail-collapsed');
+        var collapsed = document.getElementById('app-shell').classList.toggle('rail-collapsed');
+        this.setAttribute('aria-expanded', String(!collapsed));
       });
 
       /* Display Settings Modal */
@@ -1268,6 +1274,17 @@
       var btnDispClose = document.getElementById('display-close');
       if (btnDispClose) btnDispClose.addEventListener('click', function () { app.closeDisplayModal(); });
       var dispModal = document.getElementById('display-modal');
+      dispModal.addEventListener('cancel', function (e) {
+        e.preventDefault();
+        app.closeDisplayModal();
+      });
+      document.querySelectorAll('[data-file-action]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          if (!app.doc) return;
+          app.closeDisplayModal();
+          document.getElementById(button.dataset.fileAction).click();
+        });
+      });
       if (dispModal) dispModal.addEventListener('click', function (e) {
         if (e.target.id === 'display-modal') app.closeDisplayModal();
       });
@@ -1426,6 +1443,7 @@
 
       /* Global Ctrl+K & Esc */
       document.addEventListener('keydown', function (e) {
+        if (dispModal.open) return;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
           if (!app.doc || document.body.classList.contains('auth-locked')) return;
           e.preventDefault();

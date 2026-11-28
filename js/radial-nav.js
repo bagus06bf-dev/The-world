@@ -63,6 +63,7 @@
     activeView: 'dashboard',
     keyboardOpen: false,
     baseHeight: 0,
+    layoutWidth: 0,
     mounted: false
   };
 
@@ -83,15 +84,18 @@
     var vvh = vv ? Math.round(vv.height) : winH;
     var offsetTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
 
-    if (!state.baseHeight || winH > state.baseHeight) {
-      state.baseHeight = winH;
-    }
-
-    var kbHeight = vv ? Math.max(0, Math.round(winH - vv.height - vv.offsetTop)) : 0;
     var activeTag = document.activeElement ? document.activeElement.tagName : '';
     var isEditingText = activeTag === 'TEXTAREA' || activeTag === 'INPUT' ||
       (document.activeElement && document.activeElement.isContentEditable);
-    var kbOpen = kbHeight > 130 && isEditingText;
+    // Android can resize the layout viewport too. Keep a reference for this orientation.
+    if (state.layoutWidth !== window.innerWidth || !state.baseHeight) {
+      state.layoutWidth = window.innerWidth;
+      state.baseHeight = winH;
+    } else if (!isEditingText || winH > state.baseHeight) {
+      state.baseHeight = winH;
+    }
+    var kbHeight = Math.max(0, winH - vvh - offsetTop, state.baseHeight - winH);
+    var kbOpen = kbHeight > 130 && isEditingText && (!vv || vv.scale === 1);
 
     state.keyboardOpen = kbOpen;
     document.documentElement.style.setProperty('--vvh', vvh + 'px');
@@ -99,7 +103,7 @@
     document.documentElement.style.setProperty('--kb-offset', kbHeight + 'px');
     document.body.classList.toggle('keyboard-open', kbOpen);
 
-    if (kbOpen && state.open) {
+    if (state.open && (kbOpen || window.matchMedia('(min-width: 881px)').matches)) {
       closeMenu(false);
     }
 
@@ -143,7 +147,7 @@
             return '<line class="radial-spoke" data-spoke-idx="' + idx + '" x1="0" y1="0" x2="0" y2="0" stroke="' + item.color + '" />';
           }).join('') +
         '</svg>' +
-        '<div class="radial-items-layer" id="radial-menu-list" role="menu" aria-label="Navigasi Cepat Studio">' +
+        '<div class="radial-items-layer" id="radial-menu-list" inert role="menu" aria-label="Navigasi Cepat Studio">' +
           items.map(function (item, idx) {
             return (
               '<button type="button" class="radial-item" role="menuitem" ' +
@@ -157,7 +161,7 @@
             );
           }).join('') +
         '</div>' +
-        '<div class="radial-controls" id="radial-controls" aria-hidden="true">' +
+        '<div class="radial-controls" id="radial-controls" inert aria-hidden="true">' +
           '<button type="button" class="radial-dock-btn" id="radial-swap-side" aria-label="Pindah posisi menu antara kanan dan kiri" title="Pindah sisi kanan / kiri">' +
             getIconSvg('swap') +
             '<span id="radial-swap-text">Pindah Kiri</span>' +
@@ -174,7 +178,7 @@
       '</div>';
 
     barEl.innerHTML =
-      '<div class="mobile-alt-bar-inner" role="tablist" aria-label="Navigasi Alternatif Mobile">' +
+      '<div class="mobile-alt-bar-inner" role="group" aria-label="Pilihan halaman">' +
         items.map(function (item) {
           return (
             '<button type="button" class="mobile-alt-btn" data-alt-view="' + item.id + '" ' +
@@ -281,10 +285,13 @@
       trigger.setAttribute('aria-label', 'Tutup menu navigasi radial');
     }
     if (iconEl) iconEl.innerHTML = getIconSvg('close');
-    if (controls) controls.setAttribute('aria-hidden', 'false');
+    document.getElementById('radial-menu-list').inert = false;
+    controls.inert = false;
+    controls.setAttribute('aria-hidden', 'false');
 
     var items = hub ? hub.querySelectorAll('.radial-item') : [];
-    items.forEach(function (el) { el.setAttribute('tabindex', '0'); });
+    var active = hub.querySelector('.radial-item.is-active') || items[0];
+    if (active) { active.tabIndex = 0; active.focus({ preventScroll: true }); }
   }
 
   function closeMenu(returnFocus) {
@@ -306,7 +313,12 @@
       if (returnFocus) trigger.focus();
     }
     if (iconEl) iconEl.innerHTML = getIconSvg('core');
-    if (controls) controls.setAttribute('aria-hidden', 'true');
+    var list = document.getElementById('radial-menu-list');
+    if (list) list.inert = true;
+    if (controls) {
+      controls.inert = true;
+      controls.setAttribute('aria-hidden', 'true');
+    }
 
     var items = hub ? hub.querySelectorAll('.radial-item') : [];
     items.forEach(function (el) { el.setAttribute('tabindex', '-1'); });
@@ -380,6 +392,7 @@
       barSwitchBtn.addEventListener('click', function () {
         closeMenu(false);
         setMode('bar', true);
+        barEl.querySelector('.is-active')?.focus();
         if (state.app && state.app.toast) {
           state.app.toast('Navigasi mobile beralih ke Bar Bawah alternatif.');
         }
@@ -388,6 +401,7 @@
     if (radialSwitchBtn) {
       radialSwitchBtn.addEventListener('click', function () {
         setMode('radial', true);
+        trigger.focus();
         if (state.app && state.app.toast) {
           state.app.toast('Floating Radial Menu diaktifkan.');
         }
@@ -399,7 +413,7 @@
         var btn = e.target.closest('[data-radial-view]');
         if (!btn) return;
         var view = btn.getAttribute('data-radial-view');
-        closeMenu(false);
+        closeMenu(true);
         if (state.app && state.app.doc && view) {
           state.app.switchView(view);
         }
@@ -441,9 +455,19 @@
       });
     }
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && state.open) {
+    var hub = document.getElementById('radial-hub');
+    hub.addEventListener('keydown', function (e) {
+      if (!state.open) return;
+      if (e.key === 'Escape') {
+        e.stopPropagation();
         closeMenu(true);
+      } else if (e.key === 'Tab') {
+        var active = menuList.querySelector('.is-active') || menuList.querySelector('button');
+        var stops = [active, swapBtn, barSwitchBtn, trigger];
+        var current = stops.indexOf(document.activeElement);
+        var next = (Math.max(current, 0) + (e.shiftKey ? -1 : 1) + stops.length) % stops.length;
+        e.preventDefault();
+        stops[next].focus();
       }
     });
   }
