@@ -15,13 +15,27 @@ Ruang kerja interaktif untuk mengelola, merapikan, dan menulis novel **The World
 4. **550 Kartu & Linimasa (`N001`–`N550`):** Tampilan **Grid Kartu**, **Tabel Padat**, **Kanban Progres**, dan **Linimasa Induk 2005–2026 (`V7`)**, lengkap dengan drawer detail & penyuntingan 10 bidang kartu bab.
 5. **Ruang Tulis & Audit Editorial V9:** Kanvas penulisan dengan *autosave*, outline adegan otomatis, catatan serah terima antarbab (`V8.E.3`), *snapshot* naskah, metrik target kata (`V9.A.4`), *Co-Pilot* rujukan cepat, pemindai kendali diksi (`V9.M`), dan checklist **5 Gerbang Kelulusan (`V9.K`)**.
 
-## Mode Cloud Sinkron (Cloudflare Workers + KV + Kunci Penulis)
+## Mode Cloud Sinkron (Cloudflare Workers + KV + Login Google & PIN Cadangan)
 
 Di Cloudflare Workers (**https://theworld.my.id**, serta tautan cadangan `https://the-world-studio.bagus06-bf.workers.dev`), Story Bible, metadata ruang kerja, dan seluruh draf bab `N001`–`N550` tersinkron penuh di cloud menggunakan **Workers KV**:
 
 - **Baca Publik:** Siapa pun dapat membaca Story Bible, memeriksa 550 kartu bab, dan meninjau draf secara publik.
-- **Tulis Terproteksi Kunci / PIN Penulis:** Setiap perubahan ke cloud (`PUT /api/bible`, `/api/workspace`, `/api/chapters/:id`) dilindungi **Kunci / PIN Penulis** yang di-hash dengan PBKDF2-SHA256 (`100.000` iterasi) + salt acak 16-byte di KV (`auth:pin`).
-- **Klaim Awal & Buka Kunci:** Pada kunjungan pertama sebelum PIN diatur, gunakan tombol **🔑 Atur Kunci Penulis** pada bilah atas (hanya dilakukan sekali). Setelah aktif, gunakan **🔒 Buka Kunci Tulis** pada bilah atas kapan saja Anda ingin menyunting dan menyinkronkan perubahan dari peramban mana pun.
+- **Tulis Terproteksi Login Google / Gmail (Whitelist Penulis):** Setiap perubahan ke cloud (`PUT /api/bible`, `/api/workspace`, `/api/chapters/:id`) dilindungi autentikasi **Google OAuth 2.0 + PKCE** dengan sesi cookie `HttpOnly` di KV (`session:*`). Hanya alamat Gmail yang terdaftar di whitelist penulis (`GOOGLE_ALLOWED_EMAILS` atau daftar pemilik di KV `auth:google_owners`) yang mendapat hak tulis.
+- **Kunci / PIN Penulis (Cadangan):** Kunci/PIN yang di-hash dengan PBKDF2-SHA256 (`100.000` iterasi + salt acak 16-byte di KV `auth:pin`) tetap tersedia sebagai metode masuk cadangan.
+
+### Cara Mengaktifkan Login Google / Gmail di Cloudflare Workers
+
+1. Buka [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials).
+2. Buat **OAuth Consent Screen** (External, tambahkan scope `openid`, `email`, `profile`).
+3. Buat **OAuth Client ID** bertipe **Web application**, lalu tambahkan **Authorized redirect URIs**:
+   - `https://theworld.my.id/api/auth/google/callback`
+   - `https://the-world-studio.bagus06-bf.workers.dev/api/auth/google/callback`
+   - *(Opsional untuk uji lokal)* `http://127.0.0.1:3456/api/auth/google/callback`
+4. Simpan kredensial sebagai **Secrets / Environment Variables** pada Cloudflare Worker `the-world-studio` (lewat Dashboard Cloudflare → Workers & Pages → `the-world-studio` → Settings → Variables and Secrets, atau lewat CLI `wrangler secret put`):
+   - `GOOGLE_CLIENT_ID` — Client ID dari Google Cloud Console
+   - `GOOGLE_CLIENT_SECRET` — Client Secret dari Google Cloud Console
+   - `GOOGLE_ALLOWED_EMAILS` — *(Disarankan)* daftar alamat Gmail penulis dipisahkan koma, misalnya `emailanda@gmail.com`
+5. Setelah Worker di-deploy ulang, klik tombol **Masuk Google** di bilah atas website. Setelah masuk sebagai penulis, Anda juga dapat menambah/menghapus email penulis lain langsung dari modal **Akun & Akses Penulis**.
 
 ## Menjalankan Secara Lokal (Mode Simpan ke Disk)
 
@@ -33,4 +47,4 @@ Untuk menyimpan perubahan langsung ke berkas lokal (`data/bible.md`, `data/works
 node server.js
 ```
 
-Lalu buka `http://127.0.0.1:3456` di browser.
+Lalu buka `http://127.0.0.1:3456` di browser. Untuk menguji login Google secara lokal, tambahkan environment variable `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan opsional `GOOGLE_ALLOWED_EMAILS` + `REQUIRE_AUTH=true` saat menjalankan `node server.js`.

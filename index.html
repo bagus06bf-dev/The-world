@@ -45,8 +45,8 @@
         <span class="pulse-dot"></span>
         <span id="save-status-text">Memuat…</span>
       </div>
-      <button id="btn-cloud-auth" class="btn btn-ghost btn-sm hidden" type="button" title="Kelola Kunci Penulis Cloud">
-        🔑 Kunci Penulis
+      <button id="btn-cloud-auth" class="btn btn-ghost btn-sm hidden" type="button" title="Masuk dengan Google / Kelola Akses Penulis">
+        Masuk Penulis
       </button>
       <input type="file" id="file-import-md" accept=".md,.markdown,.txt" hidden />
       <button id="btn-import-md" class="btn btn-ghost btn-sm" type="button" title="Impor berkas Markdown Story Bible">
@@ -174,13 +174,13 @@
     </div>
   </div>
 
-  <!-- Cloud Writer PIN Modal -->
-  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-label="Kunci Penulis Cloud">
+  <!-- Cloud Writer & Google Login Modal -->
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-label="Masuk &amp; Akses Penulis Cloud">
     <div class="lore-dialog auth-dialog">
       <div class="lore-header">
         <div>
-          <span class="mono badge-chip" id="auth-badge">CLOUD KV</span>
-          <h3 id="auth-title">Kunci Penulis Cloud</h3>
+          <span class="mono badge-chip" id="auth-badge">AKSES PENULIS</span>
+          <h3 id="auth-title">Masuk Penulis Cloud</h3>
         </div>
         <button class="icon-btn" id="auth-close" type="button" aria-label="Tutup">✕</button>
       </div>

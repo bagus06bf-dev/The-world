@@ -1,5 +1,6 @@
 node_modules/
 data/bible.backup.md
 data/workspace.json
+data/auth-owners.json
 .DS_Store
 Thumbs.db

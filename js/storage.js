@@ -28,8 +28,12 @@
   var authState = {
     isCloud: false,
     authRequired: false,
+    googleConfigured: false,
+    googleOwnerConfigured: false,
     pinConfigured: false,
-    unlocked: false
+    unlocked: false,
+    authMethod: null,
+    user: null
   };
 
   function getWriterKey() {
@@ -51,7 +55,7 @@
   }
 
   function makeAuthError(msg) {
-    var err = new Error(msg || 'Masukkan Kunci Penulis untuk menyimpan ke Cloud.');
+    var err = new Error(msg || 'Masuk dengan akun Google penulis atau masukkan Kunci Penulis untuk menyimpan ke Cloud.');
     err.code = 'AUTH_REQUIRED';
     return err;
   }
@@ -62,8 +66,12 @@
     authState = {
       isCloud: mode === 'cloud',
       authRequired: !!(json && json.authRequired),
+      googleConfigured: !!(json && json.googleConfigured),
+      googleOwnerConfigured: !!(json && json.googleOwnerConfigured),
       pinConfigured: !!(json && json.pinConfigured),
-      unlocked: !!(json && json.unlocked)
+      unlocked: !!(json && json.unlocked),
+      authMethod: (json && json.authMethod) || null,
+      user: (json && json.user && typeof json.user === 'object') ? json.user : null
     };
   }
 
@@ -117,6 +125,7 @@
     try {
       var res = await fetch('api/status', {
         cache: 'no-store',
+        credentials: 'same-origin',
         headers: authHeaders()
       });
       var ctype = res.headers.get('content-type') || '';
@@ -129,7 +138,16 @@
       }
     } catch (e) { /* fallback ke penyimpanan browser */ }
     serverMode = null;
-    authState = { isCloud: false, authRequired: false, pinConfigured: false, unlocked: false };
+    authState = {
+      isCloud: false,
+      authRequired: false,
+      googleConfigured: false,
+      googleOwnerConfigured: false,
+      pinConfigured: false,
+      unlocked: false,
+      authMethod: null,
+      user: null
+    };
     return Object.assign({}, authState);
   }
 
@@ -142,10 +160,12 @@
   function isCloudMode() { return serverMode === 'cloud'; }
   function isRemoteMode() { return isDiskMode(); }
   function getAuthState() { return Object.assign({}, authState); }
+  function getGoogleLoginUrl() { return 'api/auth/google/login'; }
 
   async function remotePut(url, body, contentType, failMsg) {
     var res = await fetch(url, {
       method: 'PUT',
+      credentials: 'same-origin',
       headers: authHeaders({ 'Content-Type': contentType }),
       body: body
     });
@@ -153,8 +173,18 @@
       var data = null;
       try { data = await res.json(); } catch (e) { /* abaikan */ }
       authState.unlocked = false;
+      authState.authMethod = null;
       if (data && typeof data.pinConfigured === 'boolean') {
         authState.pinConfigured = data.pinConfigured;
+      }
+      if (data && typeof data.googleConfigured === 'boolean') {
+        authState.googleConfigured = data.googleConfigured;
+      }
+      if (data && typeof data.googleOwnerConfigured === 'boolean') {
+        authState.googleOwnerConfigured = data.googleOwnerConfigured;
+      }
+      if (data && 'user' in data) {
+        authState.user = data.user || null;
       }
       throw makeAuthError(data && data.error ? data.error : null);
     }
@@ -171,6 +201,7 @@
     if (useAuthHeader) headers = authHeaders(headers);
     var res = await fetch(url, {
       method: 'POST',
+      credentials: 'same-origin',
       headers: headers,
       body: JSON.stringify(payload || {})
     });
@@ -182,8 +213,39 @@
     return data;
   }
 
+  async function logoutGoogle() {
+    await postAuthJson('api/auth/logout', {}, false);
+    return await refreshAuthState();
+  }
+
+  async function getAuthOwners() {
+    var res = await fetch('api/auth/owners', {
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: authHeaders()
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* abaikan */ }
+    if (!res.ok || !data || !data.ok) {
+      throw new Error((data && data.error) || 'Gagal memuat daftar email penulis.');
+    }
+    return data;
+  }
+
+  async function addAuthOwner(email) {
+    var data = await postAuthJson('api/auth/owners', { action: 'add', email: String(email || '') }, true);
+    await refreshAuthState();
+    return data;
+  }
+
+  async function removeAuthOwner(email) {
+    var data = await postAuthJson('api/auth/owners', { action: 'remove', email: String(email || '') }, true);
+    await refreshAuthState();
+    return data;
+  }
+
   async function setupPin(pin) {
-    var data = await postAuthJson('api/auth/setup', { pin: String(pin || '') }, false);
+    var data = await postAuthJson('api/auth/setup', { pin: String(pin || '') }, true);
     setWriterKey(String(pin || ''));
     await refreshAuthState();
     return data;
@@ -208,7 +270,6 @@
 
   async function clearPin() {
     setWriterKey('');
-    authState.unlocked = false;
     return await refreshAuthState();
   }
 
@@ -332,6 +393,11 @@
     isCloudMode: isCloudMode,
     isRemoteMode: isRemoteMode,
     getAuthState: getAuthState,
+    getGoogleLoginUrl: getGoogleLoginUrl,
+    logoutGoogle: logoutGoogle,
+    getAuthOwners: getAuthOwners,
+    addAuthOwner: addAuthOwner,
+    removeAuthOwner: removeAuthOwner,
     setupPin: setupPin,
     verifyPin: verifyPin,
     changePin: changePin,
