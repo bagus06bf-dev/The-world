@@ -8,6 +8,7 @@
   var LS_WS = 'tw_studio_workspace_v1';
   var LS_CH_PREFIX = 'tw_studio_chapter_';
   var LS_WRITER_KEY = 'tw_studio_writer_key';
+  var LS_UI_PREFS = 'tw_studio_ui_prefs_v1';
   var IDB_NAME = 'tw_studio_idb';
   var IDB_STORE = 'kv';
 
@@ -18,13 +19,28 @@
     lastChapter: 'N001',
     settings: {
       hideAuditLogs: true,
-      theme: 'dark',
+      theme: 'cyber-hud',
+      uiFont: 'jakarta',
       editorFont: 'serif',
-      fontSize: 17
+      fontSize: 17,
+      lineHeight: 1.85,
+      radialSide: 'right',
+      mobileNavMode: 'radial',
+      reducedGlass: false,
+      hideRadialInZen: true
     }
   };
 
   var serverMode = null;
+  var serverMeta = {
+    mode: 'local',
+    appVersion: '1.20.0',
+    mcpEnabled: false,
+    mcpToolsCount: 10,
+    aiProviderStatus: 'NOT_CONFIGURED',
+    hasBible: false,
+    updatedAt: null
+  };
   var authState = {
     isCloud: false,
     authRequired: false,
@@ -70,6 +86,15 @@
   function applyStatusPayload(json) {
     var mode = (json && json.mode === 'cloud') ? 'cloud' : 'disk';
     serverMode = mode;
+    serverMeta = {
+      mode: mode,
+      appVersion: (json && json.appVersion) || '1.20.0',
+      mcpEnabled: !!(json && json.mcpEnabled),
+      mcpToolsCount: Number(json && json.mcpToolsCount) || 10,
+      aiProviderStatus: (json && json.aiProviderStatus) || 'NOT_CONFIGURED',
+      hasBible: !!(json && json.hasBible),
+      updatedAt: (json && json.updatedAt) || null
+    };
     authState = {
       isCloud: mode === 'cloud',
       authRequired: !!(json && json.authRequired),
@@ -80,6 +105,28 @@
       authMethod: (json && json.authMethod) || null,
       user: (json && json.user && typeof json.user === 'object') ? json.user : null
     };
+  }
+
+  function loadUiPrefs() {
+    var parsed = null;
+    try {
+      var raw = localStorage.getItem(LS_UI_PREFS);
+      if (raw) parsed = JSON.parse(raw);
+    } catch (e) { /* abaikan */ }
+    if (root.TWStudioMeta && typeof root.TWStudioMeta.normalizeUiPrefs === 'function') {
+      return root.TWStudioMeta.normalizeUiPrefs(parsed);
+    }
+    return Object.assign({}, DEFAULT_WS.settings, parsed || {});
+  }
+
+  function saveUiPrefs(prefs) {
+    var normalized = (root.TWStudioMeta && typeof root.TWStudioMeta.normalizeUiPrefs === 'function')
+      ? root.TWStudioMeta.normalizeUiPrefs(prefs)
+      : Object.assign({}, DEFAULT_WS.settings, prefs || {});
+    try {
+      localStorage.setItem(LS_UI_PREFS, JSON.stringify(normalized));
+    } catch (e) { /* abaikan */ }
+    return normalized;
   }
 
   function openIdb() {
@@ -183,6 +230,7 @@
   function isCloudMode() { return serverMode === 'cloud'; }
   function isRemoteMode() { return isDiskMode(); }
   function getAuthState() { return Object.assign({}, authState); }
+  function getServerMeta() { return Object.assign({}, serverMeta); }
   function getGoogleLoginUrl() { return 'api/auth/google/login'; }
 
   function handleUnauthorizedPayload(data) {
@@ -427,6 +475,9 @@
     isCloudMode: isCloudMode,
     isRemoteMode: isRemoteMode,
     getAuthState: getAuthState,
+    getServerMeta: getServerMeta,
+    loadUiPrefs: loadUiPrefs,
+    saveUiPrefs: saveUiPrefs,
     getGoogleLoginUrl: getGoogleLoginUrl,
     logoutGoogle: logoutGoogle,
     getAuthOwners: getAuthOwners,

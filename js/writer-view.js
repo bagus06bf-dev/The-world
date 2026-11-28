@@ -1,5 +1,7 @@
 /*
- * The World Studio — Ruang Kerja Penulisan (IDE Bab + Co-Pilot Kanon + Audit Diksi V9).
+ * The World Studio — Ruang Kerja Penulisan Profesional (Tahap 2)
+ * IDE Bab N001–N550, Undo/Redo, Version History & Snapshots, Line Diff,
+ * Autosave & Draft Recovery, Full-Screen Focus Mode, Co-Pilot Kanon, & Audit V9.
  */
 (function (root) {
   'use strict';
@@ -12,23 +14,56 @@
     { key: 'k5', code: 'V9.K.5', title: 'Serah Terima & Kesinambungan Antarbab', desc: 'Menyambung ending N-1 dan meninggalkan jangkar jelas untuk N+1.' }
   ];
 
+  var LINE_HEIGHT_OPTIONS = [
+    { value: 1.5, label: 'Spasi 1.5 (Rapat)' },
+    { value: 1.7, label: 'Spasi 1.7 (Standar)' },
+    { value: 1.85, label: 'Spasi 1.85 (Novel)' },
+    { value: 2.05, label: 'Spasi 2.05 (Lega)' },
+    { value: 2.2, label: 'Spasi 2.2 (Editorial)' }
+  ];
+
   var state = {
     app: null,
     activeId: 'N001',
     chapter: null,
     prevHandover: '',
-    copilotTab: 'card', // 'card' | 'research' | 'audit'
-    previewMode: false,
+    copilotTab: 'card', // 'card' | 'research' | 'audit' | 'history'
+    canvasMode: 'edit', // 'edit' | 'preview' | 'diff'
     zenMode: false,
     researchQuery: '',
     saveTimer: null,
+    historyTimer: null,
     auditTimer: null,
-    dirty: false
+    autoVersionTimer: null,
+    dirty: false,
+    saveStatusText: 'Siap menulis',
+    history: null,
+    recoveryDraft: null,
+    diffTargetId: null,
+    lastAutoSnapshotContent: ''
   };
 
   function esc(s) { return TWBibleView.esc(s); }
 
   function padN(n) { return 'N' + String(n).padStart(3, '0'); }
+
+  function formatTimeShort(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function formatDateTimeShort(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      return iso;
+    }
+  }
 
   function computeDraftStats(text, card) {
     var content = String(text || '');
@@ -149,6 +184,75 @@
     return findings;
   }
 
+  function getAllRevisions(ch) {
+    if (!ch) return [];
+    var snaps = Array.isArray(ch.snapshots) ? ch.snapshots : [];
+    var hist = Array.isArray(ch.versionHistory) ? ch.versionHistory : [];
+    var combined = [];
+    snaps.forEach(function (sn, idx) {
+      combined.push({
+        id: sn.id || ('snap_' + idx),
+        label: sn.label || ('Snapshot #' + (idx + 1)),
+        kind: sn.kind || 'snapshot',
+        words: Number(sn.words) || TWParser.countWords(sn.content || ''),
+        content: String(sn.content || ''),
+        createdAt: sn.createdAt || ''
+      });
+    });
+    hist.forEach(function (vh, idx) {
+      combined.push({
+        id: vh.id || ('hist_' + idx),
+        label: vh.label || ('Riwayat #' + (idx + 1)),
+        kind: vh.kind || 'auto',
+        words: Number(vh.words) || TWParser.countWords(vh.content || ''),
+        content: String(vh.content || ''),
+        createdAt: vh.createdAt || ''
+      });
+    });
+    return combined;
+  }
+
+  function findRevisionById(ch, revId) {
+    var all = getAllRevisions(ch);
+    if (!all.length) return null;
+    if (!revId) return all[0];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === revId) return all[i];
+    }
+    return all[0];
+  }
+
+  function updateUndoRedoButtons() {
+    var btnUndo = document.getElementById('wr-undo-btn');
+    var btnRedo = document.getElementById('wr-redo-btn');
+    if (btnUndo) btnUndo.disabled = !(state.history && state.history.canUndo());
+    if (btnRedo) btnRedo.disabled = !(state.history && state.history.canRedo());
+  }
+
+  function updateSaveStatusDisplay(text) {
+    state.saveStatusText = text;
+    var ind = document.getElementById('wr-save-indicator');
+    if (ind) ind.textContent = text;
+    var zenSave = document.getElementById('wr-zen-save');
+    if (zenSave) zenSave.textContent = text;
+  }
+
+  function recordAutoVersionIfChanged(reasonLabel) {
+    if (!state.chapter || !root.TWWriterEngine) return;
+    var cur = String(state.chapter.content || '');
+    if (!cur.trim() || cur === state.lastAutoSnapshotContent) return;
+    state.chapter.versionHistory = root.TWWriterEngine.addRevisionEntry(
+      state.chapter.versionHistory,
+      {
+        label: reasonLabel || ('Riwayat Otomatis · ' + formatTimeShort(new Date().toISOString())),
+        kind: 'auto',
+        content: cur
+      },
+      20
+    );
+    state.lastAutoSnapshotContent = cur;
+  }
+
   async function openChapter(cardId) {
     var doc = state.app.doc;
     if (!doc.cardMap[cardId]) cardId = (doc.cards[0] && doc.cards[0].id) || 'N001';
@@ -164,9 +268,20 @@
     var card = doc.cardMap[cardId];
     if (!ch.title && card) ch.title = card.title;
     if (!ch.timelineNote && card && card.fields.waktu) ch.timelineNote = card.fields.waktu;
-    state.chapter = ch;
+    if (!Array.isArray(ch.snapshots)) ch.snapshots = [];
+    if (!Array.isArray(ch.versionHistory)) ch.versionHistory = [];
 
-    /* Muat serah terima bab sebelumnya (N-1) */
+    state.chapter = ch;
+    state.lastAutoSnapshotContent = String(ch.content || '');
+    state.history = root.TWWriterEngine
+      ? root.TWWriterEngine.createHistoryStack(ch.content || '', 80)
+      : null;
+
+    var rec = root.TWWriterEngine ? root.TWWriterEngine.loadLocalRecovery(cardId) : null;
+    state.recoveryDraft = (root.TWWriterEngine && root.TWWriterEngine.hasRecoverableDraft(ch, rec)) ? rec : null;
+    state.diffTargetId = null;
+    state.saveStatusText = ch.updatedAt ? ('Tersimpan · ' + formatTimeShort(ch.updatedAt)) : 'Siap menulis';
+
     state.prevHandover = '';
     if (card && card.num > 1) {
       var prevId = padN(card.num - 1);
@@ -177,6 +292,130 @@
     }
 
     renderWriterView();
+    if (root.TWAiAgentPanel && typeof root.TWAiAgentPanel.onChapterChanged === 'function') {
+      root.TWAiAgentPanel.onChapterChanged(getActiveContext());
+    }
+  }
+
+  function setZenMode(enabled) {
+    state.zenMode = Boolean(enabled);
+    var shellEl = document.getElementById('app-shell');
+    if (shellEl) shellEl.classList.toggle('zen-mode', state.zenMode);
+    document.body.classList.toggle('zen-active', state.zenMode);
+    if (state.zenMode && root.TWRadialNav) {
+      root.TWRadialNav.close(false);
+    }
+    try {
+      if (state.zenMode && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        var p = document.documentElement.requestFullscreen();
+        if (p && typeof p.catch === 'function') p.catch(function () { /* fallback CSS Zen */ });
+      } else if (!state.zenMode && document.fullscreenElement && document.exitFullscreen) {
+        var p2 = document.exitFullscreen();
+        if (p2 && typeof p2.catch === 'function') p2.catch(function () { /* abaikan */ });
+      }
+    } catch (e) { /* iframe fullscreen fallback ke CSS Zen */ }
+    renderWriterView();
+  }
+
+  function getActiveContext() {
+    var doc = state.app && state.app.doc;
+    var card = doc && doc.cardMap ? (doc.cardMap[state.activeId] || doc.cards[0]) : null;
+    var meta = (state.app && state.app.workspace && state.app.workspace.chapterMeta && state.app.workspace.chapterMeta[state.activeId]) || { status: 'belum', gates: {} };
+    var ch = state.chapter || { title: '', content: '', timelineNote: '', handoverNote: '', authorNote: '' };
+    return {
+      chapterId: state.activeId,
+      chapter: ch,
+      card: card,
+      meta: meta,
+      doc: doc,
+      prevHandover: state.prevHandover,
+      dictionFindings: analyzeDiction(ch.content || ''),
+      stats: computeDraftStats(ch.content || '', card),
+      gates: GATES,
+      pinnedRefs: (state.app && state.app.workspace && state.app.workspace.pinnedRefs) || []
+    };
+  }
+
+  function applyExternalRevision(newContent, label) {
+    if (!state.chapter) return false;
+    var before = String(state.chapter.content || '');
+    var after = String(newContent || '');
+    if (before === after) return false;
+
+    if (root.TWWriterEngine) {
+      state.chapter.versionHistory = root.TWWriterEngine.addRevisionEntry(
+        state.chapter.versionHistory,
+        {
+          label: label || ('Sebelum Usulan · ' + formatTimeShort(new Date().toISOString())),
+          kind: 'ai-sim',
+          content: before
+        },
+        20
+      );
+      state.lastAutoSnapshotContent = after;
+    }
+
+    if (state.history) state.history.push(after);
+    state.chapter.content = after;
+    if (root.TWWriterEngine) root.TWWriterEngine.saveLocalRecovery(state.activeId, state.chapter);
+    state.canvasMode = 'edit';
+    scheduleSave();
+    renderWriterView();
+    if (root.TWAiAgentPanel && typeof root.TWAiAgentPanel.onChapterChanged === 'function') {
+      root.TWAiAgentPanel.onChapterChanged(getActiveContext());
+    }
+    return true;
+  }
+
+  function renderDiffCanvasHtml(ch, card) {
+    var revisions = getAllRevisions(ch);
+    if (!revisions.length) {
+      return '<div class="diff-empty-box">' +
+        '<h4>Belum Ada Snapshot atau Riwayat Versi untuk Dibandingkan</h4>' +
+        '<p class="section-sub">Klik <strong>Simpan Snapshot</strong> terlebih dahulu agar Anda dapat meninjau pratinjau diff baris-per-baris terhadap perubahan naskah saat ini.</p>' +
+      '</div>';
+    }
+    var target = findRevisionById(ch, state.diffTargetId);
+    state.diffTargetId = target.id;
+    var diff = root.TWWriterEngine.computeLineDiff(target.content, ch.content || '');
+    var opts = revisions.map(function (r) {
+      var kindTag = r.kind === 'snapshot' ? 'Snapshot' : (r.kind === 'ai-sim' ? 'Pra-Simulasi' : 'Riwayat');
+      return '<option value="' + esc(r.id) + '"' + (r.id === target.id ? ' selected' : '') + '>' +
+        esc('[' + kindTag + '] ' + r.label + ' (' + r.words + ' kata)') +
+      '</option>';
+    }).join('');
+
+    var rowsHtml = diff.chunks.length
+      ? diff.chunks.map(function (c, i) {
+          var prefix = c.type === 'add' ? '+' : (c.type === 'del' ? '−' : ' ');
+          return '<div class="diff-line diff-' + c.type + '">' +
+            '<span class="diff-ln mono">' + (i + 1) + '</span>' +
+            '<span class="diff-sign mono">' + prefix + '</span>' +
+            '<span class="diff-text">' + esc(c.text || ' ') + '</span>' +
+          '</div>';
+        }).join('')
+      : '<div class="section-sub" style="padding:14px;">Kedua versi kosong.</div>';
+
+    var deltaSign = diff.deltaWords > 0 ? '+' : '';
+    return (
+      '<div class="diff-panel">' +
+        '<div class="diff-toolbar">' +
+          '<div class="diff-toolbar-left">' +
+            '<label for="wr-diff-target" class="section-sub">Bandingkan terhadap:</label>' +
+            '<select id="wr-diff-target" class="select">' + opts + '</select>' +
+          '</div>' +
+          '<div class="diff-metrics mono">' +
+            '<span class="diff-stat-add">+' + diff.addedLines + ' baris</span>' +
+            '<span class="diff-stat-del">−' + diff.removedLines + ' baris</span>' +
+            '<span>' + deltaSign + diff.deltaWords + ' kata</span>' +
+            '<button type="button" class="btn btn-ghost btn-xs" id="wr-diff-restore-btn" data-restore-rev="' + esc(target.id) + '">Pulihkan Versi Ini</button>' +
+          '</div>' +
+        '</div>' +
+        (diff.hasChanges
+          ? '<div class="diff-body">' + rowsHtml + '</div>'
+          : '<div class="diff-empty-box"><p class="section-sub" style="color:var(--accent-emerald);">Naskah saat ini identik dengan versi “' + esc(target.label) + '”.</p></div>') +
+      '</div>'
+    );
   }
 
   function renderWriterView() {
@@ -194,8 +433,14 @@
     var prevCard = card && card.num > 1 ? doc.cardMap[padN(card.num - 1)] : null;
     var nextCard = card && card.num < 550 ? doc.cardMap[padN(card.num + 1)] : null;
 
-    var fontCls = (app.workspace.settings.editorFont === 'sans') ? 'font-sans' : 'font-serif';
+    var edFont = (root.TWStudioMeta && root.TWStudioMeta.normalizeEditorFont)
+      ? root.TWStudioMeta.normalizeEditorFont(app.workspace.settings.editorFont)
+      : (app.workspace.settings.editorFont || 'serif');
+    var fontCls = edFont === 'sans' ? 'font-sans' : (edFont === 'mono' ? 'font-mono' : 'font-serif');
     var fontSize = Number(app.workspace.settings.fontSize) || 17;
+    var lineHeight = (root.TWStudioMeta && root.TWStudioMeta.normalizeLineHeight)
+      ? root.TWStudioMeta.normalizeLineHeight(app.workspace.settings.lineHeight)
+      : 1.85;
 
     var chapterOpts = doc.cards.map(function (c) {
       return '<option value="' + c.id + '"' + (c.id === state.activeId ? ' selected' : '') + '>' + c.id + ' — ' + esc(c.title.slice(0, 44)) + '</option>';
@@ -205,129 +450,186 @@
       return '<option value="' + st.key + '"' + (meta.status === st.key ? ' selected' : '') + '>' + st.label + '</option>';
     }).join('');
 
-    var snaps = ch.snapshots || [];
-    var snapOpts = '<option value="">Pulihkan Snapshot (' + snaps.length + ')</option>' +
-      snaps.map(function (sn, idx) {
-        return '<option value="' + idx + '">' + esc(sn.label) + ' (' + sn.words + ' kata)</option>';
-      }).join('');
+    var lhOpts = LINE_HEIGHT_OPTIONS.map(function (o) {
+      return '<option value="' + o.value + '"' + (Math.abs(lineHeight - o.value) < 0.03 ? ' selected' : '') + '>' + o.label + '</option>';
+    }).join('');
 
     var scenes = extractScenes(ch.content);
     var stats = computeDraftStats(ch.content, card);
     var gaugeCls = stats.words > stats.target.max ? 'over-target' : (stats.words >= stats.target.min ? 'in-target' : '');
+    var revisionsCount = getAllRevisions(ch).length;
+    var agentOpen = root.TWAiAgentPanel && root.TWAiAgentPanel.isDesktopOpen && root.TWAiAgentPanel.isDesktopOpen();
 
     var shellEl = document.getElementById('app-shell');
     if (shellEl) shellEl.classList.toggle('zen-mode', state.zenMode);
+    document.body.classList.toggle('zen-active', state.zenMode);
+
+    var recoveryBannerHtml = state.recoveryDraft
+      ? '<div class="recovery-banner" id="wr-recovery-banner" role="status">' +
+          '<div class="recovery-copy">' +
+            '<strong>Draf pemulihan lokal ditemukan</strong>' +
+            '<span class="section-sub">Tersimpan ' + esc(formatDateTimeShort(state.recoveryDraft.savedAt)) + ' · ' + (state.recoveryDraft.words || 0).toLocaleString('id-ID') + ' kata (lebih baru dari versi tersimpan).</span>' +
+          '</div>' +
+          '<div class="recovery-actions">' +
+            '<button type="button" class="btn btn-primary btn-xs" id="wr-recover-accept">Pulihkan Draf</button>' +
+            '<button type="button" class="btn btn-ghost btn-xs" id="wr-recover-dismiss">Abaikan</button>' +
+          '</div>' +
+        '</div>'
+      : '';
+
+    var zenHudHtml = state.zenMode
+      ? '<div class="zen-floating-hud" id="wr-zen-hud">' +
+          '<span class="mono" style="color:var(--accent-cyan);font-weight:700;">' + esc(state.activeId) + '</span>' +
+          '<span class="mono" id="wr-zen-words">' + stats.words.toLocaleString('id-ID') + ' / ' + stats.target.min.toLocaleString('id-ID') + ' kata</span>' +
+          '<span class="mono section-sub" id="wr-zen-save">' + esc(state.saveStatusText) + '</span>' +
+          '<button type="button" class="btn btn-ghost btn-xs" id="wr-zen-radial-toggle" title="Tampilkan atau sembunyikan Radial Menu di Mode Fokus">' +
+            ((app.uiPrefs && app.uiPrefs.hideRadialInZen) ? 'Radial: Tersembunyi' : 'Radial: Tampil') +
+          '</button>' +
+          '<button type="button" class="btn btn-primary btn-xs" id="wr-zen-exit">Keluar Fokus</button>' +
+        '</div>'
+      : '';
+
+    var canvasBodyHtml;
+    if (state.canvasMode === 'preview') {
+      canvasBodyHtml = '<div class="writer-preview ' + fontCls + '" style="font-size:' + fontSize + 'px;line-height:' + lineHeight + ';">' + renderPreviewHtml(ch.content) + '</div>';
+    } else if (state.canvasMode === 'diff') {
+      canvasBodyHtml = renderDiffCanvasHtml(ch, card);
+    } else {
+      canvasBodyHtml = '<textarea id="wr-editor" class="writer-textarea ' + fontCls + '" style="font-size:' + fontSize + 'px;line-height:' + lineHeight + ';" placeholder="Mulai menulis naskah ' + state.activeId + ' di sini… Fokus pada pengalaman sentral, dialog konkret, dan POV terbatas sesuai V9.">' + esc(ch.content || '') + '</textarea>';
+    }
 
     container.innerHTML =
-      '<div class="writer-shell">' +
+      '<div class="writer-shell' + (agentOpen ? ' has-ai-dock' : '') + '">' +
+        zenHudHtml +
         '<div class="writer-header">' +
           '<div class="writer-header-group">' +
-            '<button type="button" class="btn btn-ghost btn-sm" id="wr-prev-ch" ' + (prevCard ? '' : 'disabled') + '>← ' + (prevCard ? prevCard.id : '') + '</button>' +
-            '<select id="wr-ch-select" class="select" style="max-width:290px;">' + chapterOpts + '</select>' +
-            '<button type="button" class="btn btn-ghost btn-sm" id="wr-next-ch" ' + (nextCard ? '' : 'disabled') + '>' + (nextCard ? nextCard.id : '') + ' →</button>' +
-            '<select id="wr-status-select" class="select">' + statusOpts + '</select>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="wr-prev-ch" ' + (prevCard ? '' : 'disabled') + ' aria-label="Bab sebelumnya">← ' + (prevCard ? prevCard.id : '') + '</button>' +
+            '<select id="wr-ch-select" class="select" aria-label="Pilih bab N001 sampai N550" style="max-width:270px;">' + chapterOpts + '</select>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="wr-next-ch" ' + (nextCard ? '' : 'disabled') + ' aria-label="Bab berikutnya">' + (nextCard ? nextCard.id : '') + ' →</button>' +
+            '<select id="wr-status-select" class="select" aria-label="Status penulisan bab">' + statusOpts + '</select>' +
           '</div>' +
           '<div class="writer-header-group">' +
-            '<select id="wr-font-select" class="select" title="Jenis huruf editor">' +
-              '<option value="serif"' + (fontCls === 'font-serif' ? ' selected' : '') + '>Serif Novel</option>' +
-              '<option value="sans"' + (fontCls === 'font-sans' ? ' selected' : '') + '>Sans Modern</option>' +
+            '<select id="wr-font-select" class="select" title="Jenis huruf naskah" aria-label="Jenis huruf naskah">' +
+              '<option value="serif"' + (edFont === 'serif' ? ' selected' : '') + '>Literata (Serif)</option>' +
+              '<option value="sans"' + (edFont === 'sans' ? ' selected' : '') + '>Jakarta (Sans)</option>' +
+              '<option value="mono"' + (edFont === 'mono' ? ' selected' : '') + '>JetBrains (Mono)</option>' +
             '</select>' +
-            '<button type="button" class="btn btn-ghost btn-xs" id="wr-font-dec" title="Perkecil font">A-</button>' +
+            '<select id="wr-lh-select" class="select" title="Spasi baris naskah" aria-label="Spasi baris naskah">' + lhOpts + '</select>' +
+            '<button type="button" class="btn btn-ghost btn-xs" id="wr-font-dec" title="Perkecil ukuran teks">A-</button>' +
             '<span class="mono" style="font-size:11.5px;">' + fontSize + 'px</span>' +
-            '<button type="button" class="btn btn-ghost btn-xs" id="wr-font-inc" title="Perbesar font">A+</button>' +
-            '<button type="button" class="btn ' + (state.zenMode ? 'btn-primary' : 'btn-ghost') + ' btn-sm" id="wr-zen-btn">' + (state.zenMode ? 'Keluar Zen' : 'Mode Fokus (Zen)') + '</button>' +
-            '<button type="button" class="btn btn-emerald btn-sm" id="wr-snap-btn">Simpan Snapshot</button>' +
-            '<button type="button" class="btn btn-ghost btn-sm" id="wr-export-btn">Ekspor Bab</button>' +
+            '<button type="button" class="btn btn-ghost btn-xs" id="wr-font-inc" title="Perbesar ukuran teks">A+</button>' +
+            '<button type="button" class="btn ' + (state.zenMode ? 'btn-primary' : 'btn-ghost') + ' btn-sm" id="wr-zen-btn">' + (state.zenMode ? 'Keluar Fokus' : 'Mode Fokus') + '</button>' +
+            '<button type="button" class="btn btn-emerald btn-sm" id="wr-snap-btn">Snapshot</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="wr-export-btn">Ekspor .md</button>' +
+            '<button type="button" class="btn ' + (agentOpen ? 'btn-primary' : 'btn-ai-toggle') + ' btn-sm" id="wr-ai-toggle-btn" title="Buka/Tutup Panel AI Writing Agent (Mode Simulasi)">' +
+              '<span>AI Agent</span><span class="sim-chip">DEMO</span>' +
+            '</button>' +
           '</div>' +
         '</div>' +
 
-        '<div class="writer-columns">' +
-          /* Kolom Kiri: Outline Adegan & Serah Terima */
-          '<aside class="writer-left">' +
-            '<div class="insp-card">' +
-              '<div class="insp-title">Struktur Adegan (' + scenes.length + ')</div>' +
-              '<div id="wr-scene-list" style="display:flex;flex-direction:column;gap:4px;">' +
-                scenes.map(function (sc) {
-                  return '<button type="button" class="btn btn-ghost btn-xs" data-scene-offset="' + sc.offset + '" style="justify-content:space-between;">' +
-                    '<span style="overflow:hidden;text-overflow:ellipsis;">' + esc(sc.label) + '</span>' +
-                    '<span class="mono" style="color:var(--accent-cyan);">' + sc.words + '</span>' +
-                  '</button>';
-                }).join('') +
+        recoveryBannerHtml +
+
+        '<div class="writer-workspace-row">' +
+          '<div class="writer-columns">' +
+            /* Kolom Kiri: Outline Adegan, Kesinambungan Antarbab & Catatan Pengarang */
+            '<aside class="writer-left">' +
+              '<div class="insp-card">' +
+                '<div class="insp-title">Struktur Adegan (' + scenes.length + ')</div>' +
+                '<div id="wr-scene-list" style="display:flex;flex-direction:column;gap:4px;">' +
+                  scenes.map(function (sc) {
+                    return '<button type="button" class="btn btn-ghost btn-xs" data-scene-offset="' + sc.offset + '" style="justify-content:space-between;">' +
+                      '<span style="overflow:hidden;text-overflow:ellipsis;">' + esc(sc.label) + '</span>' +
+                      '<span class="mono" style="color:var(--accent-cyan);">' + sc.words + '</span>' +
+                    '</button>';
+                  }).join('') +
+                '</div>' +
               '</div>' +
-            '</div>' +
 
-            (prevCard
-              ? '<div class="insp-card">' +
-                  '<div class="insp-title">Sambungan dari ' + prevCard.id + '</div>' +
-                  '<div style="font-size:12px;color:var(--text-secondary);">' + esc(prevCard.fields.ending || '—') + '</div>' +
-                  (state.prevHandover
-                    ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border-subtle);font-size:12px;color:var(--accent-emerald);"><strong>Catatan Serah Terima:</strong> ' + esc(state.prevHandover) + '</div>'
-                    : '') +
-                '</div>'
-              : '') +
+              (prevCard
+                ? '<div class="insp-card">' +
+                    '<div class="insp-title">Kesinambungan dari ' + prevCard.id + '</div>' +
+                    '<div style="font-size:12px;color:var(--text-secondary);">' + esc(prevCard.fields.ending || '—') + '</div>' +
+                    (state.prevHandover
+                      ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border-subtle);font-size:12px;color:var(--accent-emerald);"><strong>Serah Terima ' + prevCard.id + ':</strong> ' + esc(state.prevHandover) + '</div>'
+                      : '') +
+                  '</div>'
+                : '') +
 
-            '<div class="insp-card">' +
-              '<div class="insp-title">Serah Terima ke ' + (nextCard ? nextCard.id : 'Penutup') + ' (V8.E.3)</div>' +
-              '<textarea id="wr-handover" class="textarea" rows="3" placeholder="Catat keadaan akhir tokoh, janji adegan, atau info yang terbuka untuk bab berikutnya…">' + esc(ch.handoverNote || '') + '</textarea>' +
-            '</div>' +
-
-            '<div class="insp-card">' +
-              '<div class="insp-title">Catatan Penulis (Non-Kata Naskah)</div>' +
-              '<textarea id="wr-author-note" class="textarea" rows="3" placeholder="Catatan riset atau pengingat revisi…">' + esc(ch.authorNote || '') + '</textarea>' +
-            '</div>' +
-          '</aside>' +
-
-          /* Kolom Tengah: Kanvas Naskah */
-          '<section class="writer-center">' +
-            '<div class="writer-format-bar">' +
-              '<button type="button" class="btn btn-ghost btn-xs" data-fmt="bold" title="Tebal (Ctrl+B)"><strong>B</strong></button>' +
-              '<button type="button" class="btn btn-ghost btn-xs" data-fmt="italic" title="Miring (Ctrl+I)"><em>I</em></button>' +
-              '<button type="button" class="btn btn-ghost btn-xs" data-fmt="dialog" title="Sisipkan tanda kutip dialog">“Dialog”</button>' +
-              '<button type="button" class="btn btn-ghost btn-xs" data-fmt="break" title="Pemisah adegan">* * *</button>' +
-              '<button type="button" class="btn btn-ghost btn-xs" data-fmt="scene" title="Subjudul adegan">## Adegan</button>' +
-              '<button type="button" class="btn ' + (state.previewMode ? 'btn-primary' : 'btn-ghost') + ' btn-xs" id="wr-preview-btn">' + (state.previewMode ? 'Kembali Edit' : 'Pratinjau Baca') + '</button>' +
-              '<select id="wr-snap-select" class="select" style="margin-left:auto;padding:3px 8px;font-size:12px;">' + snapOpts + '</select>' +
-            '</div>' +
-
-            '<div class="writer-canvas-scroll">' +
-              '<div class="writer-paper">' +
-                '<input id="wr-title" type="text" class="writer-title-input" value="' + esc(ch.title || '') + '" placeholder="Judul Bab…" />' +
-                '<input id="wr-timeline" type="text" class="writer-meta-input" value="' + esc(ch.timelineNote || '') + '" placeholder="Penanda linimasa &amp; tempat pembuka (tidak dihitung ke jumlah kata naskah)…" />' +
-                (state.previewMode
-                  ? '<div class="writer-preview ' + fontCls + '" style="font-size:' + fontSize + 'px;">' + renderPreviewHtml(ch.content) + '</div>'
-                  : '<textarea id="wr-editor" class="writer-textarea ' + fontCls + '" style="font-size:' + fontSize + 'px;" placeholder="Mulai menulis naskah ' + state.activeId + ' di sini… Fokus pada pengalaman sentral, dialog konkret, dan POV terbatas sesuai V9.">' + esc(ch.content || '') + '</textarea>') +
+              '<div class="insp-card">' +
+                '<div class="insp-title">Kesinambungan ke ' + (nextCard ? nextCard.id : 'Penutup') + ' (V8.E.3)</div>' +
+                '<textarea id="wr-handover" class="textarea" rows="3" placeholder="Catat keadaan akhir tokoh, janji adegan, atau jangkar kesinambungan untuk bab berikutnya…">' + esc(ch.handoverNote || '') + '</textarea>' +
               '</div>' +
-            '</div>' +
 
-            '<div class="writer-bottom-bar">' +
-              '<div class="gauge-wrap">' +
-                '<div class="gauge-bar"><div class="gauge-fill ' + gaugeCls + '" id="wr-gauge-fill" style="width:' + stats.pct + '%;"></div></div>' +
-                '<span class="mono" id="wr-word-counter"><strong>' + stats.words.toLocaleString('id-ID') + '</strong> / ' + stats.target.min.toLocaleString('id-ID') + '–' + stats.target.max.toLocaleString('id-ID') + ' kata</span>' +
+              '<div class="insp-card">' +
+                '<div class="insp-title">Catatan Pengarang (Non-Kata Naskah)</div>' +
+                '<textarea id="wr-author-note" class="textarea" rows="3" placeholder="Catatan riset, atmosfer, atau pengingat revisi…">' + esc(ch.authorNote || '') + '</textarea>' +
               '</div>' +
-              '<div style="display:flex;gap:14px;flex-wrap:wrap;" id="wr-sub-metrics">' +
-                '<span>' + stats.paras + ' paragraf</span>' +
-                '<span>Dialog ~' + stats.dialogPct + '%</span>' +
-                '<span>~' + stats.minRead + ' mnt baca</span>' +
-                '<span id="wr-save-indicator" class="mono">' + (ch.updatedAt ? 'Tersimpan' : 'Siap menulis') + '</span>' +
-              '</div>' +
-            '</div>' +
-          '</section>' +
+            '</aside>' +
 
-          /* Kolom Kanan: Co-Pilot Kanon & Audit V9 */
-          '<aside class="writer-right">' +
-            '<div class="copilot-tabs">' +
-              '<button type="button" class="copilot-tab ' + (state.copilotTab === 'card' ? 'active' : '') + '" data-cp-tab="card">Kartu Bab</button>' +
-              '<button type="button" class="copilot-tab ' + (state.copilotTab === 'research' ? 'active' : '') + '" data-cp-tab="research">Riset &amp; Pin</button>' +
-              '<button type="button" class="copilot-tab ' + (state.copilotTab === 'audit' ? 'active' : '') + '" data-cp-tab="audit">Audit V9</button>' +
-            '</div>' +
-            '<div class="copilot-body" id="wr-copilot-body">' +
-              renderCopilotBody(card, doc, ch, meta) +
-            '</div>' +
-          '</aside>' +
+            /* Kolom Tengah: Kanvas Naskah */
+            '<section class="writer-center">' +
+              '<div class="writer-format-bar">' +
+                '<button type="button" class="btn btn-ghost btn-xs" id="wr-undo-btn" title="Urungkan (Ctrl+Z)" ' + ((state.history && state.history.canUndo()) ? '' : 'disabled') + '>↶ Undo</button>' +
+                '<button type="button" class="btn btn-ghost btn-xs" id="wr-redo-btn" title="Ulangi (Ctrl+Y)" ' + ((state.history && state.history.canRedo()) ? '' : 'disabled') + '>↷ Redo</button>' +
+                '<span class="toolbar-sep" aria-hidden="true"></span>' +
+                '<button type="button" class="btn btn-ghost btn-xs" data-fmt="bold" title="Tebal (Ctrl+B)"><strong>B</strong></button>' +
+                '<button type="button" class="btn btn-ghost btn-xs" data-fmt="italic" title="Miring (Ctrl+I)"><em>I</em></button>' +
+                '<button type="button" class="btn btn-ghost btn-xs" data-fmt="dialog" title="Sisipkan tanda kutip dialog">“Dialog”</button>' +
+                '<button type="button" class="btn btn-ghost btn-xs" data-fmt="break" title="Pemisah adegan">* * *</button>' +
+                '<button type="button" class="btn btn-ghost btn-xs" data-fmt="scene" title="Subjudul adegan">## Adegan</button>' +
+                '<div class="canvas-mode-switch" role="tablist" aria-label="Mode Kanvas Naskah">' +
+                  '<button type="button" class="btn ' + (state.canvasMode === 'edit' ? 'btn-primary' : 'btn-ghost') + ' btn-xs" data-canvas-mode="edit">Tulis</button>' +
+                  '<button type="button" class="btn ' + (state.canvasMode === 'preview' ? 'btn-primary' : 'btn-ghost') + ' btn-xs" data-canvas-mode="preview">Pratinjau</button>' +
+                  '<button type="button" class="btn ' + (state.canvasMode === 'diff' ? 'btn-primary' : 'btn-ghost') + ' btn-xs" data-canvas-mode="diff">Diff (' + revisionsCount + ')</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="writer-canvas-scroll">' +
+                '<div class="writer-paper">' +
+                  '<input id="wr-title" type="text" class="writer-title-input" value="' + esc(ch.title || '') + '" placeholder="Judul Bab…" />' +
+                  '<input id="wr-timeline" type="text" class="writer-meta-input" value="' + esc(ch.timelineNote || '') + '" placeholder="Penanda linimasa &amp; tempat pembuka (tidak dihitung ke jumlah kata naskah)…" />' +
+                  canvasBodyHtml +
+                '</div>' +
+              '</div>' +
+
+              '<div class="writer-bottom-bar">' +
+                '<div class="gauge-wrap">' +
+                  '<div class="gauge-bar"><div class="gauge-fill ' + gaugeCls + '" id="wr-gauge-fill" style="width:' + stats.pct + '%;"></div></div>' +
+                  '<span class="mono" id="wr-word-counter"><strong>' + stats.words.toLocaleString('id-ID') + '</strong> / ' + stats.target.min.toLocaleString('id-ID') + '–' + stats.target.max.toLocaleString('id-ID') + ' kata</span>' +
+                '</div>' +
+                '<div style="display:flex;gap:12px;flex-wrap:wrap;" id="wr-sub-metrics">' +
+                  '<span>' + stats.paras + ' paragraf</span>' +
+                  '<span>Dialog ~' + stats.dialogPct + '%</span>' +
+                  '<span>~' + stats.minRead + ' mnt baca</span>' +
+                  '<span id="wr-save-indicator" class="mono save-state-text">' + esc(state.saveStatusText) + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+
+            /* Kolom Kanan: Co-Pilot Kanon, Audit V9 & Riwayat Versi */
+            '<aside class="writer-right">' +
+              '<div class="copilot-tabs">' +
+                '<button type="button" class="copilot-tab ' + (state.copilotTab === 'card' ? 'active' : '') + '" data-cp-tab="card">Kartu Bab</button>' +
+                '<button type="button" class="copilot-tab ' + (state.copilotTab === 'research' ? 'active' : '') + '" data-cp-tab="research">Rujukan</button>' +
+                '<button type="button" class="copilot-tab ' + (state.copilotTab === 'audit' ? 'active' : '') + '" data-cp-tab="audit">Audit V9</button>' +
+                '<button type="button" class="copilot-tab ' + (state.copilotTab === 'history' ? 'active' : '') + '" data-cp-tab="history">Riwayat (' + revisionsCount + ')</button>' +
+              '</div>' +
+              '<div class="copilot-body" id="wr-copilot-body">' +
+                renderCopilotBody(card, doc, ch, meta) +
+              '</div>' +
+            '</aside>' +
+          '</div>' +
+
+          /* Slot Panel AI Agent (Desktop Collapsible / Mobile Bottom Sheet) */
+          '<div id="wr-ai-agent-slot" class="ai-agent-slot"></div>' +
         '</div>' +
       '</div>';
 
     bindWriterEvents(container, card, doc, prevCard, nextCard);
+
+    if (root.TWAiAgentPanel && typeof root.TWAiAgentPanel.mount === 'function') {
+      root.TWAiAgentPanel.mount(container.querySelector('#wr-ai-agent-slot'), getActiveContext());
+    }
   }
 
   function renderPreviewHtml(text) {
@@ -402,8 +704,41 @@
       return (
         '<input id="wr-research-input" type="search" class="input" placeholder="Cari fakta di V1–V10 (min 2 huruf)…" value="' + esc(state.researchQuery) + '" />' +
         (resultsHtml ? '<div class="insp-title" style="margin-top:4px;">Hasil Pencarian</div>' + resultsHtml : '') +
-        '<div class="insp-title" style="margin-top:8px;">Rujukan Tersemat (' + pins.length + ')</div>' +
+        '<div class="insp-title" style="margin-top:8px;">Rujukan Kanon Tersemat (' + pins.length + ')</div>' +
         (pinsHtml || '<p class="section-sub">Sematkan bagian dari Story Bible untuk akses cepat di sini.</p>')
+      );
+    }
+
+    if (state.copilotTab === 'history') {
+      var revisions = getAllRevisions(ch);
+      return (
+        '<div class="field-box">' +
+          '<div class="field-box-label">Buat Snapshot Revisi Baru</div>' +
+          '<div style="display:flex;gap:6px;margin-top:6px;">' +
+            '<input id="wr-snap-label-input" type="text" class="input" placeholder="Label opsional (mis. Draf Pembuka)…" />' +
+            '<button type="button" class="btn btn-emerald btn-xs" id="wr-snap-create-inline">Simpan</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="insp-title" style="margin-top:4px;">Riwayat Versi &amp; Snapshot (' + revisions.length + ')</div>' +
+        (revisions.length
+          ? revisions.map(function (r) {
+              var kindLbl = r.kind === 'snapshot' ? 'Snapshot' : (r.kind === 'ai-sim' ? 'Pra-Simulasi' : 'Otomatis');
+              return '<div class="history-card">' +
+                '<div class="history-card-head">' +
+                  '<strong>' + esc(r.label) + '</strong>' +
+                  '<span class="mono section-sub">' + esc(kindLbl) + '</span>' +
+                '</div>' +
+                '<div class="history-card-meta mono">' +
+                  '<span>' + r.words.toLocaleString('id-ID') + ' kata</span>' +
+                  (r.createdAt ? '<span>' + esc(formatDateTimeShort(r.createdAt)) + '</span>' : '') +
+                '</div>' +
+                '<div class="history-card-actions">' +
+                  '<button type="button" class="btn btn-ghost btn-xs" data-diff-rev="' + esc(r.id) + '">Lihat Diff</button>' +
+                  '<button type="button" class="btn btn-ghost btn-xs" data-restore-rev="' + esc(r.id) + '">Pulihkan</button>' +
+                '</div>' +
+              '</div>';
+            }).join('')
+          : '<p class="section-sub">Belum ada snapshot atau riwayat versi. Simpan snapshot pertama untuk mengaktifkan perbandingan diff.</p>')
       );
     }
 
@@ -430,7 +765,7 @@
             }).join('')
           : '<div class="section-sub" style="color:var(--accent-emerald);">Bersih! Tidak ada frasa birokratis, pleonasme, atau klise V9.M yang terdeteksi.</div>') +
       '</div>' +
-      '<div class="insp-title" style="margin-top:6px;">5 Gerbang Kelulusan V9.K (' + gatesDone + '/5)</div>' +
+      '<div class="insp-title" style="margin-top:6px;" id="wr-gates-heading">5 Gerbang Editorial V9.K (' + gatesDone + '/5)</div>' +
       GATES.map(function (g) {
         return '<label class="gate-item">' +
           '<input type="checkbox" data-gate="' + g.key + '" ' + (gates[g.key] ? 'checked' : '') + ' />' +
@@ -442,9 +777,12 @@
 
   function scheduleSave() {
     state.dirty = true;
-    var ind = document.getElementById('wr-save-indicator');
-    if (ind) ind.textContent = 'Menyimpan…';
+    updateSaveStatusDisplay('Menyimpan…');
     state.app.setSavePill('saving', 'Menyimpan bab…');
+
+    if (root.TWWriterEngine && state.chapter) {
+      root.TWWriterEngine.saveLocalRecovery(state.activeId, state.chapter);
+    }
 
     clearTimeout(state.saveTimer);
     state.saveTimer = setTimeout(async function () {
@@ -470,31 +808,150 @@
             updatedAt: new Date().toISOString()
           };
           state.app.refreshProgressBadges();
-          if (ind) ind.textContent = 'Terkunci (Mode Baca)';
+          updateSaveStatusDisplay('Terkunci (Mode Baca)');
           return;
         }
-        if (ind) ind.textContent = 'Gagal menyimpan';
+        updateSaveStatusDisplay('Pemulihan Lokal');
         state.app.refreshCloudAuthUi();
-        state.app.toast(err.message || 'Gagal menyimpan bab ' + id);
+        state.app.toast(err.message || 'Gagal menyimpan bab ' + id + ' (cadangan lokal aman).');
         return;
       }
+      var savedIso = (res && res.savedAt) || new Date().toISOString();
+      state.chapter.updatedAt = savedIso;
+      if (root.TWWriterEngine) root.TWWriterEngine.clearLocalRecovery(id);
+
       if (!state.app.workspace.chapterMeta) state.app.workspace.chapterMeta = {};
       state.app.workspace.chapterMeta[id] = {
         status: meta.status,
         gates: meta.gates || {},
         wordCount: TWParser.countWords(state.chapter.content),
-        updatedAt: (res && res.savedAt) || new Date().toISOString()
+        updatedAt: savedIso
       };
       if (!TWStorage.isDiskMode()) await state.app.saveWorkspace();
       state.app.refreshProgressBadges();
       state.dirty = false;
-      if (ind) ind.textContent = 'Tersimpan';
+      updateSaveStatusDisplay('Tersimpan · ' + formatTimeShort(savedIso));
       state.app.refreshCloudAuthUi();
     }, 550);
+
+    clearTimeout(state.autoVersionTimer);
+    state.autoVersionTimer = setTimeout(function () {
+      recordAutoVersionIfChanged();
+    }, 18000);
+  }
+
+  async function saveNamedSnapshot(customLabel) {
+    if (!state.chapter) return;
+    var words = TWParser.countWords(state.chapter.content);
+    var nowIso = new Date().toISOString();
+    var lbl = (customLabel && customLabel.trim())
+      ? customLabel.trim()
+      : (formatTimeShort(nowIso) + ' · ' + new Date(nowIso).toLocaleDateString('id-ID'));
+
+    state.chapter.snapshots = root.TWWriterEngine
+      ? root.TWWriterEngine.addRevisionEntry(state.chapter.snapshots, {
+          label: lbl,
+          kind: 'snapshot',
+          content: state.chapter.content || '',
+          createdAt: nowIso
+        }, 15)
+      : [{ id: 'snap_' + Date.now(), label: lbl, kind: 'snapshot', words: words, content: state.chapter.content || '', createdAt: nowIso }].concat(state.chapter.snapshots || []).slice(0, 15);
+
+    try {
+      await TWStorage.saveChapter(state.activeId, state.chapter);
+      state.app.refreshCloudAuthUi();
+      state.app.toast('Snapshot ' + state.activeId + ' disimpan (“' + lbl + '”, ' + words + ' kata).');
+    } catch (err) {
+      if (!state.app.handleCloudAuthError(err, async function () {
+        await TWStorage.saveChapter(state.activeId, state.chapter);
+        state.app.refreshCloudAuthUi();
+        state.app.toast('Snapshot ' + state.activeId + ' disimpan.');
+      }, null, false)) {
+        state.app.toast(err.message || 'Gagal menyimpan snapshot.');
+      }
+    }
+    renderWriterView();
+  }
+
+  function restoreRevisionById(revId) {
+    var target = findRevisionById(state.chapter, revId);
+    if (!target) return;
+    recordAutoVersionIfChanged('Sebelum Pulihkan (' + target.label + ')');
+    if (state.history) state.history.push(target.content);
+    state.chapter.content = target.content;
+    state.canvasMode = 'edit';
+    scheduleSave();
+    state.app.toast('Versi “' + target.label + '” dipulihkan (cadangan otomatis disimpan).');
+    renderWriterView();
+  }
+
+  function performUndo() {
+    if (!state.history || !state.history.canUndo()) return;
+    var prev = state.history.undo();
+    if (prev === null) return;
+    state.chapter.content = prev;
+    var editor = document.getElementById('wr-editor');
+    if (editor) {
+      editor.value = prev;
+      refreshLiveMetrics(prev);
+    } else {
+      renderWriterView();
+    }
+    updateUndoRedoButtons();
+    scheduleSave();
+  }
+
+  function performRedo() {
+    if (!state.history || !state.history.canRedo()) return;
+    var next = state.history.redo();
+    if (next === null) return;
+    state.chapter.content = next;
+    var editor = document.getElementById('wr-editor');
+    if (editor) {
+      editor.value = next;
+      refreshLiveMetrics(next);
+    } else {
+      renderWriterView();
+    }
+    updateUndoRedoButtons();
+    scheduleSave();
+  }
+
+  function refreshLiveMetrics(text) {
+    var doc = state.app && state.app.doc;
+    var card = doc && doc.cardMap ? (doc.cardMap[state.activeId] || doc.cards[0]) : null;
+    var st = computeDraftStats(text, card);
+    var wc = document.getElementById('wr-word-counter');
+    if (wc) wc.innerHTML = '<strong>' + st.words.toLocaleString('id-ID') + '</strong> / ' + st.target.min.toLocaleString('id-ID') + '–' + st.target.max.toLocaleString('id-ID') + ' kata';
+    var zw = document.getElementById('wr-zen-words');
+    if (zw) zw.textContent = st.words.toLocaleString('id-ID') + ' / ' + st.target.min.toLocaleString('id-ID') + ' kata';
+    var gf = document.getElementById('wr-gauge-fill');
+    if (gf) {
+      gf.style.width = st.pct + '%';
+      gf.className = 'gauge-fill ' + (st.words > st.target.max ? 'over-target' : (st.words >= st.target.min ? 'in-target' : ''));
+    }
+    var sm = document.getElementById('wr-sub-metrics');
+    if (sm) {
+      var spans = sm.querySelectorAll('span');
+      if (spans[0]) spans[0].textContent = st.paras + ' paragraf';
+      if (spans[1]) spans[1].textContent = 'Dialog ~' + st.dialogPct + '%';
+      if (spans[2]) spans[2].textContent = '~' + st.minRead + ' mnt baca';
+    }
+    var scenes = extractScenes(text);
+    var sl = document.getElementById('wr-scene-list');
+    if (sl) {
+      sl.innerHTML = scenes.map(function (sc) {
+        return '<button type="button" class="btn btn-ghost btn-xs" data-scene-offset="' + sc.offset + '" style="justify-content:space-between;">' +
+          '<span style="overflow:hidden;text-overflow:ellipsis;">' + esc(sc.label) + '</span>' +
+          '<span class="mono" style="color:var(--accent-cyan);">' + sc.words + '</span>' +
+        '</button>';
+      }).join('');
+    }
   }
 
   function applyFormat(textarea, kind) {
     if (!textarea) return;
+    if (state.history) state.history.push(textarea.value);
     var start = textarea.selectionStart;
     var end = textarea.selectionEnd;
     var val = textarea.value;
@@ -510,6 +967,8 @@
     var cursor = (kind === 'dialog' && !sel) ? start + 1 : start + rep.length;
     textarea.focus();
     textarea.setSelectionRange(cursor, cursor);
+    if (state.history) state.history.push(textarea.value);
+    updateUndoRedoButtons();
     textarea.dispatchEvent(new Event('input'));
   }
 
@@ -529,78 +988,110 @@
 
     var fontSel = container.querySelector('#wr-font-select');
     if (fontSel) fontSel.addEventListener('change', function () {
-      state.app.workspace.settings.editorFont = fontSel.value;
-      state.app.saveWorkspace();
-      renderWriterView();
+      state.app.updateUiPref('editorFont', fontSel.value);
+    });
+    var lhSel = container.querySelector('#wr-lh-select');
+    if (lhSel) lhSel.addEventListener('change', function () {
+      state.app.updateUiPref('lineHeight', Number(lhSel.value));
     });
     var dec = container.querySelector('#wr-font-dec');
     if (dec) dec.addEventListener('click', function () {
-      state.app.workspace.settings.fontSize = Math.max(14, (Number(state.app.workspace.settings.fontSize) || 17) - 1);
-      state.app.saveWorkspace();
-      renderWriterView();
+      var nextSize = Math.max(14, (Number(state.app.workspace.settings.fontSize) || 17) - 1);
+      state.app.updateUiPref('fontSize', nextSize);
     });
     var inc = container.querySelector('#wr-font-inc');
     if (inc) inc.addEventListener('click', function () {
-      state.app.workspace.settings.fontSize = Math.min(24, (Number(state.app.workspace.settings.fontSize) || 17) + 1);
-      state.app.saveWorkspace();
-      renderWriterView();
+      var nextSize = Math.min(24, (Number(state.app.workspace.settings.fontSize) || 17) + 1);
+      state.app.updateUiPref('fontSize', nextSize);
     });
 
     var zenBtn = container.querySelector('#wr-zen-btn');
-    if (zenBtn) zenBtn.addEventListener('click', function () {
-      state.zenMode = !state.zenMode;
+    if (zenBtn) zenBtn.addEventListener('click', function () { setZenMode(!state.zenMode); });
+    var zenExit = container.querySelector('#wr-zen-exit');
+    if (zenExit) zenExit.addEventListener('click', function () { setZenMode(false); });
+    var zenRad = container.querySelector('#wr-zen-radial-toggle');
+    if (zenRad) zenRad.addEventListener('click', function () {
+      var cur = state.app.uiPrefs ? state.app.uiPrefs.hideRadialInZen : true;
+      state.app.updateUiPref('hideRadialInZen', !cur);
       renderWriterView();
     });
 
-    var prevBtn = container.querySelector('#wr-preview-btn');
-    if (prevBtn) prevBtn.addEventListener('click', function () {
-      state.previewMode = !state.previewMode;
-      renderWriterView();
+    var aiToggle = container.querySelector('#wr-ai-toggle-btn');
+    if (aiToggle) aiToggle.addEventListener('click', function () {
+      if (root.TWAiAgentPanel && typeof root.TWAiAgentPanel.toggle === 'function') {
+        root.TWAiAgentPanel.toggle();
+        var shell = container.querySelector('.writer-shell');
+        var isOpen = root.TWAiAgentPanel.isDesktopOpen && root.TWAiAgentPanel.isDesktopOpen();
+        if (shell) shell.classList.toggle('has-ai-dock', Boolean(isOpen));
+        aiToggle.classList.toggle('btn-primary', Boolean(isOpen));
+        aiToggle.classList.toggle('btn-ai-toggle', !isOpen);
+      }
     });
 
     var snapBtn = container.querySelector('#wr-snap-btn');
-    if (snapBtn) snapBtn.addEventListener('click', async function () {
-      var words = TWParser.countWords(state.chapter.content);
-      var now = new Date();
-      var lbl = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' · ' + now.toLocaleDateString('id-ID');
-      if (!state.chapter.snapshots) state.chapter.snapshots = [];
-      state.chapter.snapshots.unshift({ label: lbl, words: words, content: state.chapter.content || '' });
-      state.chapter.snapshots = state.chapter.snapshots.slice(0, 10);
-      try {
-        await TWStorage.saveChapter(state.activeId, state.chapter);
-        state.app.refreshCloudAuthUi();
-        state.app.toast('Snapshot ' + state.activeId + ' disimpan (' + words + ' kata).');
-      } catch (err) {
-        if (!state.app.handleCloudAuthError(err, async function () {
-          await TWStorage.saveChapter(state.activeId, state.chapter);
-          state.app.refreshCloudAuthUi();
-          state.app.toast('Snapshot ' + state.activeId + ' disimpan (' + words + ' kata).');
-        }, null, false)) {
-          state.app.toast(err.message || 'Gagal menyimpan snapshot.');
-        }
-      }
-      renderWriterView();
-    });
-
-    var snapSel = container.querySelector('#wr-snap-select');
-    if (snapSel) snapSel.addEventListener('change', function () {
-      if (snapSel.value === '') return;
-      var sn = state.chapter.snapshots[parseInt(snapSel.value, 10)];
-      if (!sn) return;
-      if (!window.confirm('Pulihkan isi naskah dari snapshot “' + sn.label + '”?')) { snapSel.value = ''; return; }
-      state.chapter.content = sn.content;
-      scheduleSave();
-      renderWriterView();
-    });
+    if (snapBtn) snapBtn.addEventListener('click', function () { saveNamedSnapshot(''); });
 
     var expBtn = container.querySelector('#wr-export-btn');
     if (expBtn) expBtn.addEventListener('click', function () {
-      var mdOut = '# ' + state.activeId + ' — ' + (state.chapter.title || (card && card.title) || '') + '\n\n' +
-        (state.chapter.timelineNote ? '_' + state.chapter.timelineNote + '_\n\n' : '') +
-        (state.chapter.content || '') + '\n';
+      var mdOut = root.TWWriterEngine
+        ? root.TWWriterEngine.formatChapterExportMarkdown(state.activeId, state.chapter, card)
+        : ('# ' + state.activeId + ' — ' + (state.chapter.title || (card && card.title) || '') + '\n\n' + (state.chapter.content || '') + '\n');
       TWStorage.downloadFile(state.activeId + '-' + TWParser.slugify(state.chapter.title || 'bab') + '.md', mdOut, 'text/markdown;charset=utf-8');
-      state.app.toast('Bab ' + state.activeId + ' diekspor.');
+      state.app.toast('Bab ' + state.activeId + ' diekspor (.md).');
     });
+
+    /* Recovery Banner Actions */
+    var recAccept = container.querySelector('#wr-recover-accept');
+    if (recAccept && state.recoveryDraft) {
+      recAccept.addEventListener('click', function () {
+        var rec = state.recoveryDraft;
+        if (state.history) state.history.push(rec.content);
+        state.chapter.content = rec.content;
+        if (rec.title) state.chapter.title = rec.title;
+        if (rec.timelineNote) state.chapter.timelineNote = rec.timelineNote;
+        if (rec.handoverNote) state.chapter.handoverNote = rec.handoverNote;
+        if (rec.authorNote) state.chapter.authorNote = rec.authorNote;
+        state.recoveryDraft = null;
+        scheduleSave();
+        state.app.toast('Draf pemulihan lokal berhasil dipulihkan.');
+        renderWriterView();
+      });
+    }
+    var recDismiss = container.querySelector('#wr-recover-dismiss');
+    if (recDismiss) {
+      recDismiss.addEventListener('click', function () {
+        if (root.TWWriterEngine) root.TWWriterEngine.clearLocalRecovery(state.activeId);
+        state.recoveryDraft = null;
+        renderWriterView();
+      });
+    }
+
+    /* Undo / Redo & Canvas Modes */
+    var btnUndo = container.querySelector('#wr-undo-btn');
+    if (btnUndo) btnUndo.addEventListener('click', performUndo);
+    var btnRedo = container.querySelector('#wr-redo-btn');
+    if (btnRedo) btnRedo.addEventListener('click', performRedo);
+
+    container.querySelectorAll('[data-canvas-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.canvasMode = btn.getAttribute('data-canvas-mode');
+        renderWriterView();
+      });
+    });
+
+    var diffTargetSel = container.querySelector('#wr-diff-target');
+    if (diffTargetSel) {
+      diffTargetSel.addEventListener('change', function () {
+        state.diffTargetId = diffTargetSel.value;
+        renderWriterView();
+      });
+    }
+    var diffRestoreBtn = container.querySelector('#wr-diff-restore-btn');
+    if (diffRestoreBtn) {
+      diffRestoreBtn.addEventListener('click', function () {
+        restoreRevisionById(diffRestoreBtn.getAttribute('data-restore-rev'));
+      });
+    }
 
     var titleInp = container.querySelector('#wr-title');
     if (titleInp) titleInp.addEventListener('input', function () { state.chapter.title = titleInp.value; scheduleSave(); });
@@ -619,33 +1110,16 @@
       editor.addEventListener('input', function () {
         state.chapter.content = editor.value;
         scheduleSave();
+        refreshLiveMetrics(editor.value);
 
-        /* Update real-time counter tanpa render ulang textarea */
-        var st = computeDraftStats(editor.value, card);
-        var wc = document.getElementById('wr-word-counter');
-        if (wc) wc.innerHTML = '<strong>' + st.words.toLocaleString('id-ID') + '</strong> / ' + st.target.min.toLocaleString('id-ID') + '–' + st.target.max.toLocaleString('id-ID') + ' kata';
-        var gf = document.getElementById('wr-gauge-fill');
-        if (gf) {
-          gf.style.width = st.pct + '%';
-          gf.className = 'gauge-fill ' + (st.words > st.target.max ? 'over-target' : (st.words >= st.target.min ? 'in-target' : ''));
-        }
-        var sm = document.getElementById('wr-sub-metrics');
-        if (sm) {
-          var spans = sm.querySelectorAll('span');
-          if (spans[0]) spans[0].textContent = st.paras + ' paragraf';
-          if (spans[1]) spans[1].textContent = 'Dialog ~' + st.dialogPct + '%';
-          if (spans[2]) spans[2].textContent = '~' + st.minRead + ' mnt baca';
-        }
-        var scenes = extractScenes(editor.value);
-        var sl = document.getElementById('wr-scene-list');
-        if (sl) {
-          sl.innerHTML = scenes.map(function (sc) {
-            return '<button type="button" class="btn btn-ghost btn-xs" data-scene-offset="' + sc.offset + '" style="justify-content:space-between;">' +
-              '<span style="overflow:hidden;text-overflow:ellipsis;">' + esc(sc.label) + '</span>' +
-              '<span class="mono" style="color:var(--accent-cyan);">' + sc.words + '</span>' +
-            '</button>';
-          }).join('');
-        }
+        clearTimeout(state.historyTimer);
+        state.historyTimer = setTimeout(function () {
+          if (state.history) {
+            state.history.push(editor.value);
+            updateUndoRedoButtons();
+          }
+        }, 360);
+
         if (state.copilotTab === 'audit') {
           clearTimeout(state.auditTimer);
           state.auditTimer = setTimeout(function () {
@@ -657,8 +1131,14 @@
       });
 
       editor.addEventListener('keydown', function (e) {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); applyFormat(editor, 'bold'); }
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i') { e.preventDefault(); applyFormat(editor, 'italic'); }
+        var mod = e.ctrlKey || e.metaKey;
+        if (mod && e.key.toLowerCase() === 'b') { e.preventDefault(); applyFormat(editor, 'bold'); }
+        else if (mod && e.key.toLowerCase() === 'i') { e.preventDefault(); applyFormat(editor, 'italic'); }
+        else if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') {
+          if (state.history && state.history.canUndo()) { e.preventDefault(); performUndo(); }
+        } else if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+          if (state.history && state.history.canRedo()) { e.preventDefault(); performRedo(); }
+        }
       });
     }
 
@@ -709,6 +1189,28 @@
       });
     }
 
+    var snapInlineBtn = cpBody.querySelector('#wr-snap-create-inline');
+    if (snapInlineBtn) {
+      snapInlineBtn.addEventListener('click', function () {
+        var inp = cpBody.querySelector('#wr-snap-label-input');
+        saveNamedSnapshot(inp ? inp.value : '');
+      });
+    }
+
+    cpBody.querySelectorAll('[data-diff-rev]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.diffTargetId = btn.getAttribute('data-diff-rev');
+        state.canvasMode = 'diff';
+        renderWriterView();
+      });
+    });
+
+    cpBody.querySelectorAll('[data-restore-rev]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        restoreRevisionById(btn.getAttribute('data-restore-rev'));
+      });
+    });
+
     cpBody.querySelectorAll('.ref-pill[data-node], [data-lore-node]').forEach(function (el) {
       el.addEventListener('click', function () {
         var nid = el.getAttribute('data-node') || el.getAttribute('data-lore-node');
@@ -741,8 +1243,8 @@
         state.app.workspace.chapterMeta[state.activeId] = m;
         state.app.saveWorkspace();
         var doneCount = GATES.filter(function (g) { return !!m.gates[g.key]; }).length;
-        var titleEl = cpBody.querySelectorAll('.insp-title')[0];
-        if (titleEl) titleEl.textContent = '5 Gerbang Kelulusan V9.K (' + doneCount + '/5)';
+        var titleEl = cpBody.querySelector('#wr-gates-heading');
+        if (titleEl) titleEl.textContent = '5 Gerbang Editorial V9.K (' + doneCount + '/5)';
       });
     });
   }
@@ -750,6 +1252,10 @@
   root.TWWriterView = {
     init: function (app) { state.app = app; },
     render: renderWriterView,
-    openChapter: openChapter
+    openChapter: openChapter,
+    getActiveContext: getActiveContext,
+    applyExternalRevision: applyExternalRevision,
+    setZenMode: setZenMode,
+    GATES: GATES
   };
 })(typeof self !== 'undefined' ? self : this);

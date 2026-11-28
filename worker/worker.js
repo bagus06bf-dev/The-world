@@ -37,7 +37,7 @@ const ASSET_MEM_TTL_MS = 60 * 1000; // 60 detik
 const PIN_MAX_FAILURES = 5;
 const PIN_LOCKOUT_MS = 15 * 60 * 1000; // 15 menit
 
-const ASSET_VERSION = 'v1.21-mcp-oauth';
+const ASSET_VERSION = 'v1.23-ui-phase3';
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/bagus06bf-dev/The-world/main';
 const GITHUB_RAW_BIBLE = GITHUB_RAW_BASE + '/data/bible.md';
 const PBKDF2_ITERATIONS = 100000;
@@ -70,9 +70,15 @@ const DEFAULT_WORKSPACE = {
   lastChapter: 'N001',
   settings: {
     hideAuditLogs: true,
-    theme: 'dark',
+    theme: 'cyber-hud',
+    uiFont: 'jakarta',
     editorFont: 'serif',
-    fontSize: 17
+    fontSize: 17,
+    lineHeight: 1.85,
+    radialSide: 'right',
+    mobileNavMode: 'radial',
+    reducedGlass: false,
+    hideRadialInZen: true
   }
 };
 
@@ -81,9 +87,14 @@ const STATIC_ASSETS = {
   '/index.html': { file: '/index.html', type: 'text/html; charset=utf-8', cache: 'no-store', isHtml: true },
   '/css/styles.css': { file: '/css/styles.css', type: 'text/css; charset=utf-8', cache: 'no-cache' },
   '/js/parser.js': { file: '/js/parser.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/studio-meta.js': { file: '/js/studio-meta.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/storage.js': { file: '/js/storage.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/radial-nav.js': { file: '/js/radial-nav.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/bible-view.js': { file: '/js/bible-view.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/cards-view.js': { file: '/js/cards-view.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/writer-engine.js': { file: '/js/writer-engine.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/ai-agent-sim.js': { file: '/js/ai-agent-sim.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/ai-agent-panel.js': { file: '/js/ai-agent-panel.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/writer-view.js': { file: '/js/writer-view.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/app.js': { file: '/js/app.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }
 };
@@ -924,6 +935,10 @@ const routes = {
         return jsonResponse({
           ok: true,
           mode: 'cloud',
+          appVersion: '1.20.0',
+          mcpEnabled: true,
+          mcpToolsCount: 10,
+          aiProviderStatus: 'NOT_CONFIGURED',
           authRequired: true,
           googleConfigured: auth.googleConfigured,
           googleOwnerConfigured: auth.googleOwnerConfigured,

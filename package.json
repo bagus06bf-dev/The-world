@@ -2,14 +2,15 @@
   "name": "the-world-studio",
   "version": "1.20.0",
   "private": true,
-  "description": "THE WORLD — Canon & Writing Studio v1.18 + Remote MCP Server (OAuth 2.1 & Streamable HTTP)",
+  "description": "THE WORLD — Canon & Writing Studio + Remote MCP Server (OAuth 2.1 & Streamable HTTP)",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "build": "node --check server.js && node --check js/parser.js && node --check js/storage.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-view.js && node --check js/app.js",
-    "lint": "node --check server.js && node --check js/parser.js && node --check js/storage.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-view.js && node --check js/app.js",
+    "build": "node --check server.js && node --check js/parser.js && node --check js/studio-meta.js && node --check js/storage.js && node --check js/radial-nav.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-engine.js && node --check js/ai-agent-sim.js && node --check js/ai-agent-panel.js && node --check js/writer-view.js && node --check js/app.js",
+    "lint": "node --check server.js && node --check js/parser.js && node --check js/studio-meta.js && node --check js/storage.js && node --check js/radial-nav.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-engine.js && node --check js/ai-agent-sim.js && node --check js/ai-agent-panel.js && node --check js/writer-view.js && node --check js/app.js",
     "deploy": "npx wrangler deploy",
     "test": "node --test tests/oauth.test.mjs",
+    "test:ui": "node --test tests/phase1-ui.test.mjs tests/phase2-writer.test.mjs tests/phase3-ai-agent.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs"
   },
   "dependencies": {

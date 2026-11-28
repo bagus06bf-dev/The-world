@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="cyber-hud" data-ui-font="jakarta">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THE WORLD // Studio Kanon & Ruang Tulis v1.18</title>
-  <meta name="description" content="Interactive Canon &amp; Writing Studio for THE WORLD Story Bible v1.18, 550 chapter cards, structural audit, and editorial workspace." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>THE WORLD — Canon &amp; Writing Studio</title>
+  <meta name="description" content="Next-generation Canon &amp; Writing Studio for THE WORLD Story Bible (V1–V10), 550 chapter cards (N001–N550), structural audit, and editorial workspace." />
   <meta property="og:title" content="THE WORLD — Canon &amp; Writing Studio" />
-  <meta property="og:description" content="Interactive Canon &amp; Writing Studio for THE WORLD Story Bible v1.18, 550 chapter cards, structural audit, and editorial workspace." />
+  <meta property="og:description" content="Next-generation Canon &amp; Writing Studio for THE WORLD Story Bible (V1–V10), 550 chapter cards (N001–N550), structural audit, and editorial workspace." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="auth-locked">
@@ -18,10 +18,10 @@
   <!-- Top Telemetry Bar -->
   <header class="topbar">
     <div class="topbar-left">
-      <button id="btn-toggle-rail" class="icon-btn" title="Lipat / Buka Navigasi" aria-label="Lipat atau buka navigasi">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <button id="btn-toggle-rail" class="icon-btn desktop-only-btn" type="button" title="Lipat / Buka Navigasi" aria-label="Lipat atau buka navigasi">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <div class="brand" id="brand-home" role="button" tabindex="0">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Kembali ke Dek Komando">
         <span class="brand-emblem">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><ellipse cx="12" cy="12" rx="4" ry="9"/>
@@ -31,13 +31,13 @@
           <span class="brand-name">THE WORLD</span>
           <span class="brand-sub">CANON &amp; WRITING STUDIO</span>
         </div>
-        <span class="canon-badge" id="canon-edition-badge">v1.18 · KANON AKTIF</span>
+        <span class="canon-badge" id="canon-edition-badge">MEMUAT KANON…</span>
       </div>
     </div>
 
     <div class="topbar-center">
-      <button id="btn-open-cmd" class="cmd-trigger" type="button">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <button id="btn-open-cmd" class="cmd-trigger" type="button" aria-label="Buka pencarian cepat kanon">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span class="cmd-placeholder">Cari kanon, tokoh, rujukan V1–V10, kartu N001–N550…</span>
         <kbd>Ctrl+K</kbd>
       </button>
@@ -55,19 +55,25 @@
           <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
           <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
         </svg>
-        <span>Masuk Google</span>
+        <span class="btn-label-hide-sm">Masuk Google</span>
       </button>
       <input type="file" id="file-import-md" accept=".md,.markdown,.txt" hidden />
-      <button id="btn-import-md" class="btn btn-ghost btn-sm" type="button" title="Impor berkas Markdown Story Bible">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        <span>Impor .md</span>
+      <button id="btn-import-md" class="btn btn-ghost btn-sm topbar-io-btn" type="button" title="Impor berkas Markdown Story Bible">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="btn-label-hide-md">Impor .md</span>
       </button>
-      <button id="btn-export-md" class="btn btn-ghost btn-sm" type="button" title="Unduh berkas Story Bible (.md)">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>Ekspor Bible</span>
+      <button id="btn-export-md" class="btn btn-ghost btn-sm topbar-io-btn" type="button" title="Unduh berkas Story Bible (.md)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="btn-label-hide-md">Ekspor Bible</span>
       </button>
-      <button id="btn-toggle-theme" class="icon-btn" type="button" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema">
-        <svg id="icon-theme-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <button id="btn-display-settings" class="icon-btn" type="button" title="Pengaturan Tema, Font &amp; Navigasi" aria-label="Pengaturan Tema dan Tampilan">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </svg>
       </button>
     </div>
   </header>
@@ -78,7 +84,7 @@
       <div class="auth-gate-head">
         <span class="mono badge-chip">AKSES PRIVAT · STUDIO KANON</span>
         <h1>THE WORLD — Canon &amp; Writing Studio</h1>
-        <p class="auth-note">Ruang kerja Story Bible v1.18, registri 550 kartu bab, dan naskah novel ini bersifat privat. Silakan masuk menggunakan akun <strong>Google / Gmail</strong> penulis yang terdaftar untuk mengakses Studio.</p>
+        <p class="auth-note">Ruang kerja Story Bible (V1–V10), registri 550 kartu bab, dan naskah novel ini bersifat privat. Silakan masuk menggunakan akun <strong>Google / Gmail</strong> penulis yang terdaftar untuk mengakses Studio.</p>
       </div>
       <div class="auth-gate-alert hidden" id="auth-gate-alert" role="alert"></div>
       <div id="auth-gate-google-slot">
@@ -97,31 +103,41 @@
   </section>
 
   <div class="app-shell hidden" id="app-shell">
-    <!-- Left Navigation Rail -->
-    <aside class="nav-rail" id="nav-rail">
+    <!-- Left Navigation Rail (Desktop Collapsible) -->
+    <aside class="nav-rail" id="nav-rail" aria-label="Navigasi Desktop">
       <nav class="nav-list" aria-label="Menu Utama">
-        <button class="nav-item active" data-view="dashboard" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <button class="nav-item active" data-view="dashboard" style="--nav-accent:#06B6D4;--nav-rgb:6, 182, 212;" type="button" title="Dek Komando">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>
+          </svg>
           <span class="nav-label">Dek Komando</span>
         </button>
-        <button class="nav-item" data-view="bible" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <button class="nav-item" data-view="bible" style="--nav-accent:#8B5CF6;--nav-rgb:139, 92, 246;" type="button" title="Story Bible">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
           <span class="nav-label">Story Bible</span>
           <span class="nav-badge" id="badge-volumes">10 Vol</span>
         </button>
-        <button class="nav-item" data-view="audit" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          <span class="nav-label">Perapian &amp; Audit</span>
-          <span class="nav-badge badge-warn" id="badge-issues">0</span>
-        </button>
-        <button class="nav-item" data-view="cards" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h8"/></svg>
+        <button class="nav-item" data-view="cards" style="--nav-accent:#F59E0B;--nav-rgb:245, 158, 11;" type="button" title="Kartu &amp; Linimasa">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>
+          </svg>
           <span class="nav-label">Kartu &amp; Linimasa</span>
           <span class="nav-badge" id="badge-cards">550</span>
         </button>
-        <button class="nav-item" data-view="writer" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          <span class="nav-label">Ruang Tulis</span>
+        <button class="nav-item" data-view="audit" style="--nav-accent:#F43F5E;--nav-rgb:244, 63, 94;" type="button" title="Perapian &amp; Audit">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span class="nav-label">Perapian &amp; Audit</span>
+          <span class="nav-badge badge-warn" id="badge-issues">0</span>
+        </button>
+        <button class="nav-item" data-view="writer" style="--nav-accent:#10B981;--nav-rgb:16, 185, 129;" type="button" title="Ruang Tulis &amp; AI Agent">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M5 3v4M3 5h4"/>
+          </svg>
+          <span class="nav-label">Ruang Tulis &amp; AI</span>
           <span class="nav-badge badge-cyan" id="badge-active-ch">N001</span>
         </button>
       </nav>
@@ -135,8 +151,8 @@
           <div class="progress-fill" id="rail-progress-bar" style="width: 0%"></div>
         </div>
         <div class="rail-meta">
-          <span class="mono">TW-AUD-100</span>
-          <span>550 Bab · 16 Arc</span>
+          <span class="mono" id="rail-canon-checkpoint">—</span>
+          <span id="rail-arcs-meta">550 Bab · 16 Arc</span>
         </div>
       </div>
     </aside>
@@ -151,11 +167,15 @@
     </main>
   </div>
 
+  <!-- Mobile Floating Radial Menu & Alternative Bottom Bar -->
+  <div id="radial-nav-root" class="radial-nav-root" aria-label="Navigasi Radial Mobile"></div>
+  <nav id="mobile-alt-nav" class="mobile-alt-nav" aria-label="Navigasi Bawah Alternatif"></nav>
+
   <!-- Command Palette Modal (Ctrl+K) -->
   <div class="modal-backdrop hidden" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Pencarian Cepat">
     <div class="cmd-dialog">
       <div class="cmd-input-row">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="cmd-input" type="text" placeholder="Ketik kata kunci, kode bagian (misal V5.D), atau nomor bab (misal N063)…" autocomplete="off" />
         <button class="btn btn-ghost btn-xs" id="cmd-close" type="button">Esc</button>
       </div>
@@ -221,12 +241,103 @@
     </div>
   </div>
 
+  <!-- Display, Theme & Typography Settings Modal -->
+  <div class="modal-backdrop hidden" id="display-modal" role="dialog" aria-modal="true" aria-label="Pengaturan Tema dan Tampilan">
+    <div class="lore-dialog display-dialog">
+      <div class="lore-header">
+        <div>
+          <span class="mono badge-chip">DESIGN SYSTEM · PREFERENSI</span>
+          <h3>Tema, Tipografi &amp; Navigasi</h3>
+        </div>
+        <button class="icon-btn" id="display-close" type="button" aria-label="Tutup pengaturan tampilan">✕</button>
+      </div>
+      <div class="lore-body display-body">
+        <div class="pref-section">
+          <div class="pref-label">Pilih Tema Studio</div>
+          <div class="theme-picker-grid" id="theme-picker-grid" role="radiogroup" aria-label="Tema Studio">
+            <button type="button" class="theme-option" data-theme-choice="cyber-hud" role="radio" aria-checked="true">
+              <span class="theme-swatch swatch-cyber"></span>
+              <span class="theme-option-name">Cyber HUD</span>
+              <span class="theme-option-desc">Glassmorphism pusat kendali futuristik</span>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="dark-focus" role="radio" aria-checked="false">
+              <span class="theme-swatch swatch-focus"></span>
+              <span class="theme-option-name">Dark Focus</span>
+              <span class="theme-option-desc">Minimalis tenang untuk baca &amp; tulis</span>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="light-paper" role="radio" aria-checked="false">
+              <span class="theme-swatch swatch-paper"></span>
+              <span class="theme-option-name">Light Paper</span>
+              <span class="theme-option-desc">Terang menyerupai halaman naskah</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pref-grid-2">
+          <div class="pref-section">
+            <label class="pref-label" for="pref-ui-font">Font Antarmuka (UI)</label>
+            <select id="pref-ui-font" class="select">
+              <option value="jakarta">Plus Jakarta Sans</option>
+              <option value="inter">Inter</option>
+            </select>
+          </div>
+          <div class="pref-section">
+            <label class="pref-label" for="pref-editor-font">Font Naskah (Terpisah)</label>
+            <select id="pref-editor-font" class="select">
+              <option value="serif">Literata (Serif Novel)</option>
+              <option value="sans">Plus Jakarta Sans (Modern)</option>
+              <option value="mono">JetBrains Mono (Draf Teknis)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pref-grid-2">
+          <div class="pref-section">
+            <div class="pref-label">Navigasi Mobile</div>
+            <div class="seg-group" role="group" aria-label="Mode Navigasi Mobile">
+              <button type="button" class="seg-btn" id="pref-mobile-nav-radial" data-mobile-mode="radial">Floating Radial</button>
+              <button type="button" class="seg-btn" id="pref-mobile-nav-bar" data-mobile-mode="bar">Bar Bawah</button>
+            </div>
+          </div>
+          <div class="pref-section">
+            <div class="pref-label">Posisi Tombol Radial</div>
+            <div class="seg-group" role="group" aria-label="Posisi Sisi Radial Menu">
+              <button type="button" class="seg-btn" id="pref-radial-right" data-radial-dock="right">Sisi Kanan</button>
+              <button type="button" class="seg-btn" id="pref-radial-left" data-radial-dock="left">Sisi Kiri</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="pref-toggle-row" for="pref-hide-radial-zen">
+          <div>
+            <strong>Sembunyikan Radial Menu saat Mode Fokus</strong>
+            <div class="section-sub">Hilangkan tombol radial di mode fokus penulisan agar kanvas bebas gangguan.</div>
+          </div>
+          <input type="checkbox" id="pref-hide-radial-zen" checked />
+        </label>
+
+        <label class="pref-toggle-row" for="pref-reduced-glass">
+          <div>
+            <strong>Mode Performa Ringan (Tanpa Backdrop Blur)</strong>
+            <div class="section-sub">Matikan efek kaca blur 14px untuk perangkat hemat daya atau browser lama.</div>
+          </div>
+          <input type="checkbox" id="pref-reduced-glass" />
+        </label>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script src="js/parser.js"></script>
+  <script src="js/studio-meta.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/radial-nav.js"></script>
   <script src="js/bible-view.js"></script>
   <script src="js/cards-view.js"></script>
+  <script src="js/writer-engine.js"></script>
+  <script src="js/ai-agent-sim.js"></script>
+  <script src="js/ai-agent-panel.js"></script>
   <script src="js/writer-view.js"></script>
   <script src="js/app.js"></script>
 </body>

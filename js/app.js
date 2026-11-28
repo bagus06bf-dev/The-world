@@ -30,6 +30,7 @@
   var app = {
     doc: null,
     workspace: null,
+    uiPrefs: null,
     currentView: 'dashboard',
     cmdResults: [],
     cmdSelected: 0,
@@ -39,9 +40,14 @@
     authPromptedThisSession: false,
 
     async init() {
+      this.uiPrefs = TWStorage.loadUiPrefs();
+      this.applyUiPrefs(this.uiPrefs);
+
       TWBibleView.init(this);
       TWCardsView.init(this);
       TWWriterView.init(this);
+      if (window.TWAiAgentPanel) TWAiAgentPanel.init(this);
+      if (window.TWRadialNav) TWRadialNav.init(this, this.uiPrefs);
       this.bindGlobalUi();
 
       await TWStorage.detectMode();
@@ -170,7 +176,12 @@
         var ws = await TWStorage.loadWorkspace();
         var md = await TWStorage.loadBible();
         this.workspace = ws;
-        this.applyTheme(ws.settings && ws.settings.theme ? ws.settings.theme : 'dark');
+        if (!this.workspace.settings) this.workspace.settings = {};
+        var mergedPrefs = TWStudioMeta.normalizeUiPrefs(Object.assign({}, this.workspace.settings, this.uiPrefs || {}));
+        this.uiPrefs = TWStorage.saveUiPrefs(mergedPrefs);
+        Object.assign(this.workspace.settings, this.uiPrefs);
+        this.applyUiPrefs(this.uiPrefs);
+
         this.doc = TWParser.parse(md);
         TWBibleView.invalidateCache();
       } catch (err) {
@@ -187,6 +198,7 @@
       var shell = document.getElementById('app-shell');
       if (shell) shell.classList.remove('hidden');
 
+      this.syncDynamicHeaderMeta();
       this.refreshCloudAuthUi();
       this.refreshProgressBadges();
       this.switchView(this.currentView || 'dashboard');
@@ -204,6 +216,8 @@
 
       this.closeCmdPalette();
       this.closeAuthModal();
+      this.closeDisplayModal();
+      if (window.TWRadialNav) TWRadialNav.close(false);
       TWCardsView.closeDrawer();
       var loreModal = document.getElementById('lore-modal');
       if (loreModal) loreModal.classList.add('hidden');
@@ -218,7 +232,94 @@
     },
 
     applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+      var normalized = TWStudioMeta.normalizeTheme(theme);
+      document.documentElement.setAttribute('data-theme', normalized);
+      return normalized;
+    },
+
+    applyUiPrefs(prefs) {
+      var p = TWStudioMeta.normalizeUiPrefs(prefs);
+      this.uiPrefs = p;
+      document.documentElement.setAttribute('data-theme', p.theme);
+      document.documentElement.setAttribute('data-ui-font', p.uiFont);
+      document.documentElement.setAttribute('data-reduced-glass', p.reducedGlass ? 'true' : 'false');
+      document.documentElement.setAttribute('data-hide-radial-zen', p.hideRadialInZen ? 'true' : 'false');
+      if (window.TWRadialNav) {
+        TWRadialNav.setSide(p.radialSide, false);
+        TWRadialNav.setMode(p.mobileNavMode, false);
+      }
+      this.syncDisplayModalControls();
+    },
+
+    updateUiPref(key, value) {
+      var next = Object.assign({}, this.uiPrefs || TWStorage.loadUiPrefs());
+      next[key] = value;
+      var saved = TWStorage.saveUiPrefs(next);
+      this.applyUiPrefs(saved);
+      if (this.workspace) {
+        if (!this.workspace.settings) this.workspace.settings = {};
+        Object.assign(this.workspace.settings, saved);
+        this.saveWorkspace();
+      }
+      if ((key === 'editorFont' || key === 'fontSize' || key === 'lineHeight') && this.currentView === 'writer' && this.doc) {
+        TWWriterView.render();
+      }
+    },
+
+    openDisplayModal() {
+      var modal = document.getElementById('display-modal');
+      if (!modal) return;
+      this.syncDisplayModalControls();
+      modal.classList.remove('hidden');
+    },
+
+    closeDisplayModal() {
+      var modal = document.getElementById('display-modal');
+      if (modal) modal.classList.add('hidden');
+    },
+
+    syncDisplayModalControls() {
+      var p = this.uiPrefs || TWStorage.loadUiPrefs();
+      document.querySelectorAll('[data-theme-choice]').forEach(function (btn) {
+        var active = btn.getAttribute('data-theme-choice') === p.theme;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+      var uiFontSel = document.getElementById('pref-ui-font');
+      if (uiFontSel) uiFontSel.value = p.uiFont;
+      var edFontSel = document.getElementById('pref-editor-font');
+      if (edFontSel) edFontSel.value = p.editorFont;
+      document.querySelectorAll('[data-mobile-mode]').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-mobile-mode') === p.mobileNavMode);
+      });
+      document.querySelectorAll('[data-radial-dock]').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-radial-dock') === p.radialSide);
+      });
+      var rgChk = document.getElementById('pref-reduced-glass');
+      if (rgChk) rgChk.checked = !!p.reducedGlass;
+      var hzChk = document.getElementById('pref-hide-radial-zen');
+      if (hzChk) hzChk.checked = !!p.hideRadialInZen;
+    },
+
+    syncDynamicHeaderMeta() {
+      if (!this.doc) return;
+      var canon = TWStudioMeta.extractCanonVersion(this.doc);
+      var badge = document.getElementById('canon-edition-badge');
+      if (badge) {
+        badge.textContent = canon.isAvailable
+          ? (canon.version + ' · ' + canon.status)
+          : 'KANON · ' + canon.status;
+      }
+      document.title = 'THE WORLD — Canon & Writing Studio' + (canon.isAvailable ? ' (' + canon.version + ')' : '');
+
+      var cpEl = document.getElementById('rail-canon-checkpoint');
+      if (cpEl) cpEl.textContent = canon.checkpointCode || (canon.version || 'KANON');
+
+      var volEl = document.getElementById('badge-volumes');
+      if (volEl) volEl.textContent = (this.doc.stats.volumes || 0) + ' Vol';
+
+      var arcEl = document.getElementById('rail-arcs-meta');
+      if (arcEl) arcEl.textContent = this.doc.cards.length + ' Bab · ' + (this.doc.arcs ? this.doc.arcs.length : 0) + ' Arc';
     },
 
     setSavePill(mode, text) {
@@ -720,6 +821,7 @@
         this.toast(err.message || 'Gagal memperbarui Story Bible.');
         return false;
       }
+      this.syncDynamicHeaderMeta();
       this.refreshProgressBadges();
       this.refreshCloudAuthUi();
       if (msg) this.toast(msg);
@@ -781,15 +883,20 @@
 
     switchView(viewName) {
       this.currentView = viewName;
+      if (viewName !== 'writer' && window.TWAiAgentPanel && window.TWAiAgentPanel.onLeaveWriter) {
+        window.TWAiAgentPanel.onLeaveWriter();
+      }
       document.querySelectorAll('.nav-item').forEach(function (b) {
         b.classList.toggle('active', b.getAttribute('data-view') === viewName);
       });
       document.querySelectorAll('.view').forEach(function (v) {
         v.classList.toggle('active', v.id === 'view-' + viewName);
       });
+      if (window.TWRadialNav) TWRadialNav.setActiveView(viewName);
       if (viewName !== 'writer') {
         var shell = document.getElementById('app-shell');
         if (shell) shell.classList.remove('zen-mode');
+        document.body.classList.remove('zen-active');
       }
       this.renderCurrentView();
     },
@@ -837,28 +944,62 @@
     },
 
     /* ==================================================================
-       DEK KOMANDO (DASHBOARD)
+       DEK KOMANDO (DASHBOARD — DATA AKTUAL & TELEMETRI SISTEM)
        ================================================================== */
     renderDashboard() {
       var container = document.getElementById('view-dashboard');
       var doc = this.doc;
-      var meta = this.workspace.chapterMeta || {};
-      var totalDraftWords = 0;
-      var doneCount = 0;
-      Object.keys(meta).forEach(function (k) {
-        if (!meta[k]) return;
-        totalDraftWords += (meta[k].wordCount || 0);
-        if (meta[k].status === 'draf' || meta[k].status === 'revisi' || meta[k].status === 'lulus') doneCount++;
-      });
+      var meta = (this.workspace && this.workspace.chapterMeta) || {};
+      var telemetry = TWStudioMeta.buildDashboardTelemetry(doc, this.workspace, TWStorage.getServerMeta());
 
-      var issues = doc.issues || [];
-      var errs = issues.filter(function (i) { return i.sev === 'error'; }).length;
-      var warns = issues.filter(function (i) { return i.sev === 'warn'; }).length;
-      var infos = issues.filter(function (i) { return i.sev === 'info'; }).length;
-      var health = Math.max(0, Math.round(100 - (errs * 5 + warns * 1.5 + infos * 0.25)));
-
-      var lastChId = this.workspace.lastChapter || 'N001';
+      var lastChId = telemetry.checkpoint.activeChapter;
       var lastCard = doc.cardMap[lastChId] || doc.cards[0];
+
+      var syncTone = telemetry.sync.state === 'synced' ? 'tone-emerald' : (telemetry.sync.state === 'unsynced' ? 'tone-amber' : 'tone-cyan');
+      var mcpTone = telemetry.mcp.state === 'active' ? 'tone-emerald' : 'tone-violet';
+      var aiTone = telemetry.aiProvider.state === 'active' ? 'tone-emerald' : 'tone-muted';
+
+      var issueTypes = Object.keys(telemetry.audit.byType || {});
+      var issueTypeLabels = {
+        'hierarki-kode': 'Hierarki Kode',
+        'bagian-kosong': 'Bagian Kosong',
+        'rujukan-putus': 'Rujukan Putus',
+        'duplikat-heading': 'Duplikat Heading'
+      };
+      var unresolvedListHtml = issueTypes.length
+        ? issueTypes.map(function (tKey) {
+            return '<div class="telemetry-mini-row">' +
+              '<span>' + TWBibleView.esc(issueTypeLabels[tKey] || tKey) + '</span>' +
+              '<strong class="mono">' + telemetry.audit.byType[tKey] + '</strong>' +
+            '</div>';
+          }).join('')
+        : '<div class="section-sub" style="color:var(--accent-emerald);">Tidak ada temuan struktural yang tersisa.</div>';
+
+      var recentActivityHtml = telemetry.recentActivity.length
+        ? telemetry.recentActivity.map(function (act) {
+            var dt = '';
+            try {
+              dt = new Date(act.updatedAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            } catch (e) { dt = act.updatedAt; }
+            var stInfo = TWCardsView.getStatusInfo(act.status);
+            return '<button type="button" class="activity-row" data-act-chapter="' + TWBibleView.esc(act.id) + '">' +
+              '<div class="activity-main">' +
+                '<span class="mono badge-chip">' + TWBibleView.esc(act.id) + '</span>' +
+                '<span class="activity-title">' + TWBibleView.esc(act.title) + '</span>' +
+              '</div>' +
+              '<div class="activity-meta">' +
+                '<span class="status-badge ' + stInfo.cls + '">' + stInfo.label + '</span>' +
+                '<span class="mono">' + act.wordCount.toLocaleString('id-ID') + ' kata</span>' +
+                '<span class="mono section-sub">' + TWBibleView.esc(dt) + '</span>' +
+              '</div>' +
+            '</button>';
+          }).join('')
+        : '<div class="activity-empty">' +
+            '<div>Belum ada draf bab yang tersimpan pada ruang kerja aktif ini.</div>' +
+            '<div class="section-sub">Checkpoint bab aktif saat ini: <strong class="mono">' + TWBibleView.esc(lastChId) + '</strong>' +
+              (telemetry.bibleUpdatedAt ? (' · Pembaruan Story Bible: <span class="mono">' + TWBibleView.esc(new Date(telemetry.bibleUpdatedAt).toLocaleString('id-ID')) + '</span>') : '') +
+            '</div>' +
+          '</div>';
 
       var volCards = doc.roots.map(function (rid) {
         var r = doc.nodes[rid];
@@ -897,28 +1038,92 @@
       container.innerHTML =
         '<div class="view-scroll">' +
           '<div class="hero-banner">' +
-            '<div>' +
+            '<div class="hero-copy">' +
+              '<div class="hero-meta-line mono">' +
+                '<span>APP v' + TWBibleView.esc(telemetry.appVersion) + '</span>' +
+                '<span class="meta-sep" aria-hidden="true">/</span>' +
+                '<span>KANON ' + TWBibleView.esc(telemetry.canon.label) + '</span>' +
+                '<span class="meta-sep" aria-hidden="true">/</span>' +
+                '<span class="meta-checkpoint">' + TWBibleView.esc(telemetry.checkpoint.canonCheckpoint) + '</span>' +
+              '</div>' +
               '<h1>' + TWBibleView.esc(doc.title) + '</h1>' +
-              '<p class="hero-sub">' + TWBibleView.esc(doc.subtitle) + ' — Pusat kendali struktur kanon 10 volume, perapian hirarki, registri 550 kartu bab, dan ruang penulisan novel berstandar editorial V9.</p>' +
+              '<p class="hero-sub">Metrik dibaca langsung dari sumber kanon dan ruang kerja aktif.</p>' +
             '</div>' +
             '<div class="hero-actions">' +
-              (lastCard ? '<button type="button" class="btn btn-primary" id="dash-resume-writer">Lanjutkan Tulis ' + lastCard.id + ' →</button>' : '') +
-              '<button type="button" class="btn btn-ghost" id="dash-open-audit">Periksa Audit Struktur (' + issues.length + ')</button>' +
-              '<button type="button" class="btn btn-ghost" id="dash-open-bible">Jelajahi Story Bible</button>' +
+              (lastCard ? '<button type="button" class="btn btn-primary" id="dash-resume-writer">Lanjutkan ' + TWBibleView.esc(lastCard.id) + ' →</button>' : '') +
+              '<button type="button" class="btn btn-ghost" id="dash-open-audit">Audit (' + telemetry.audit.totalIssues + ')</button>' +
+              '<button type="button" class="btn btn-ghost" id="dash-open-bible">Story Bible</button>' +
             '</div>' +
           '</div>' +
 
           '<div class="stats-grid">' +
-            '<div class="stat-card"><span class="stat-label">Total Kata Story Bible</span><span class="stat-value" style="color:var(--accent-cyan);">' + doc.stats.words.toLocaleString('id-ID') + '</span><span class="stat-sub">' + doc.stats.sections.toLocaleString('id-ID') + ' bagian terstruktur (H1–H4)</span></div>' +
-            '<div class="stat-card"><span class="stat-label">Kesehatan Struktur</span><span class="stat-value" style="color:var(--accent-emerald);">' + health + '%</span><span class="stat-sub">' + errs + ' kritis · ' + warns + ' peringatan · ' + infos + ' info</span></div>' +
-            '<div class="stat-card"><span class="stat-label">Registri Kartu Bab</span><span class="stat-value" style="color:var(--accent-gold);">' + doc.cards.length + '</span><span class="stat-sub">' + doneCount + ' bab dalam progres draf / selesai</span></div>' +
-            '<div class="stat-card"><span class="stat-label">Total Kata Naskah</span><span class="stat-value" style="color:var(--accent-violet);">' + totalDraftWords.toLocaleString('id-ID') + '</span><span class="stat-sub">Sasaran 3.000–5.000 kata per bab (V9.A.4)</span></div>' +
+            '<div class="stat-card">' +
+              '<span class="stat-label">Kata Story Bible</span>' +
+              '<span class="stat-value" style="color:var(--accent-cyan);">' + telemetry.stats.words.toLocaleString('id-ID') + '</span>' +
+              '<span class="stat-sub">' + telemetry.stats.volumes + ' vol · ' + telemetry.stats.sections.toLocaleString('id-ID') + ' bagian</span>' +
+            '</div>' +
+            '<div class="stat-card">' +
+              '<span class="stat-label">Progres Bab</span>' +
+              '<span class="stat-value" style="color:var(--accent-gold);">' + telemetry.progress.writtenCount + ' <small class="stat-denom">/ ' + telemetry.stats.cards + '</small></span>' +
+              '<span class="stat-sub">' + telemetry.progress.percent + '% · ' + telemetry.progress.totalManuscriptWords.toLocaleString('id-ID') + ' kata</span>' +
+            '</div>' +
+            '<div class="stat-card">' +
+              '<span class="stat-label">Checkpoint Bab</span>' +
+              '<span class="stat-value" style="color:var(--accent-violet);">' + TWBibleView.esc(telemetry.checkpoint.activeChapter) + '</span>' +
+              '<span class="stat-sub">' + telemetry.stats.arcs + ' rangkaian · ' + TWBibleView.esc(telemetry.checkpoint.canonCheckpoint) + '</span>' +
+            '</div>' +
+            '<div class="stat-card">' +
+              '<span class="stat-label">Skor Audit</span>' +
+              '<span class="stat-value" style="color:var(--accent-emerald);">' + telemetry.audit.score + '%</span>' +
+              '<span class="stat-sub">' + telemetry.audit.errors + ' kritis · ' + telemetry.audit.warnings + ' warn · ' + telemetry.audit.infos + ' info</span>' +
+            '</div>' +
           '</div>' +
 
-          '<div class="section-head"><div><h2>10 Volume Kanon &amp; Kendali Sumber</h2><p class="section-sub">Klik kartu volume untuk membuka pembaca dan penyunting Story Bible.</p></div></div>' +
+          '<div class="telemetry-grid">' +
+            '<div class="telemetry-card">' +
+              '<div class="telemetry-head">' +
+                '<span class="telemetry-title">Sinkronisasi</span>' +
+                '<span class="status-inline ' + syncTone + '"><span class="status-dot"></span>' + TWBibleView.esc(telemetry.sync.badge) + '</span>' +
+              '</div>' +
+              '<div class="telemetry-value">' + TWBibleView.esc(telemetry.sync.label) + '</div>' +
+              '<p class="telemetry-desc">' + TWBibleView.esc(telemetry.sync.detail) + '</p>' +
+            '</div>' +
+
+            '<div class="telemetry-card">' +
+              '<div class="telemetry-head">' +
+                '<span class="telemetry-title">Remote MCP</span>' +
+                '<span class="status-inline ' + mcpTone + '"><span class="status-dot"></span>' + TWBibleView.esc(telemetry.mcp.badge) + '</span>' +
+              '</div>' +
+              '<div class="telemetry-value">' + TWBibleView.esc(telemetry.mcp.label) + '</div>' +
+              '<p class="telemetry-desc">' + TWBibleView.esc(telemetry.mcp.detail) + '</p>' +
+            '</div>' +
+
+            '<div class="telemetry-card">' +
+              '<div class="telemetry-head">' +
+                '<span class="telemetry-title">AI Provider</span>' +
+                '<span class="status-inline ' + aiTone + '"><span class="status-dot"></span>' + TWBibleView.esc(telemetry.aiProvider.badge) + '</span>' +
+              '</div>' +
+              '<div class="telemetry-value">' + TWBibleView.esc(telemetry.aiProvider.label) + '</div>' +
+              '<p class="telemetry-desc">' + TWBibleView.esc(telemetry.aiProvider.detail) + '</p>' +
+            '</div>' +
+
+            '<div class="telemetry-card">' +
+              '<div class="telemetry-head">' +
+                '<span class="telemetry-title">Temuan Kanon</span>' +
+                '<span class="status-inline ' + (telemetry.audit.totalIssues ? 'tone-rose' : 'tone-emerald') + '"><span class="status-dot"></span>' + telemetry.audit.totalIssues + ' aktif</span>' +
+              '</div>' +
+              '<div class="telemetry-mini-list">' + unresolvedListHtml + '</div>' +
+              '<button type="button" class="btn btn-ghost btn-xs" id="dash-audit-inline" style="margin-top:auto;align-self:flex-start;">Buka Perapian &amp; Audit →</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="section-head"><div><h2>Aktivitas Terakhir</h2><p class="section-sub">Riwayat perubahan naskah dan checkpoint terbaru dari ruang kerja aktif.</p></div></div>' +
+          '<div class="activity-card">' + recentActivityHtml + '</div>' +
+
+          '<div class="section-head"><div><h2>' + telemetry.stats.volumes + ' Volume Kanon &amp; Kendali Sumber</h2><p class="section-sub">Klik kartu volume untuk membuka pembaca dan penyunting Story Bible.</p></div></div>' +
           '<div class="volumes-grid">' + volCards + '</div>' +
 
-          '<div class="section-head"><div><h2>16 Rangkaian Utama (V8.B)</h2><p class="section-sub">Klik rangkaian untuk menyaring kartu bab N001–N550 pada rentang tersebut.</p></div></div>' +
+          '<div class="section-head"><div><h2>' + telemetry.stats.arcs + ' Rangkaian Utama (V8.B)</h2><p class="section-sub">Klik rangkaian untuk menyaring kartu bab N001–N550 pada rentang tersebut.</p></div></div>' +
           '<div class="arcs-grid">' + arcCards + '</div>' +
         '</div>';
 
@@ -926,9 +1131,14 @@
       if (btnRes && lastCard) btnRes.addEventListener('click', function () { app.openInWriter(lastCard.id); });
       var btnAud = container.querySelector('#dash-open-audit');
       if (btnAud) btnAud.addEventListener('click', function () { app.switchView('audit'); });
+      var btnAudInline = container.querySelector('#dash-audit-inline');
+      if (btnAudInline) btnAudInline.addEventListener('click', function () { app.switchView('audit'); });
       var btnBib = container.querySelector('#dash-open-bible');
       if (btnBib) btnBib.addEventListener('click', function () { app.switchView('bible'); });
 
+      container.querySelectorAll('[data-act-chapter]').forEach(function (el) {
+        el.addEventListener('click', function () { app.openInWriter(el.getAttribute('data-act-chapter')); });
+      });
       container.querySelectorAll('[data-dash-vol]').forEach(function (el) {
         el.addEventListener('click', function () { app.openBibleNode(el.getAttribute('data-dash-vol')); });
       });
@@ -1036,29 +1246,79 @@
         });
       });
 
-      document.getElementById('brand-home').addEventListener('click', function () {
+      var brandHome = document.getElementById('brand-home');
+      brandHome.addEventListener('click', function () {
         if (!app.doc) return;
         app.switchView('dashboard');
+      });
+      brandHome.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && app.doc) {
+          e.preventDefault();
+          app.switchView('dashboard');
+        }
       });
 
       document.getElementById('btn-toggle-rail').addEventListener('click', function () {
         document.getElementById('app-shell').classList.toggle('rail-collapsed');
       });
 
-      document.getElementById('btn-toggle-theme').addEventListener('click', function () {
-        var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        app.applyTheme(next);
-        if (app.workspace && app.workspace.settings) {
-          app.workspace.settings.theme = next;
-          app.saveWorkspace();
-        }
+      /* Display Settings Modal */
+      var btnDisp = document.getElementById('btn-display-settings');
+      if (btnDisp) btnDisp.addEventListener('click', function () { app.openDisplayModal(); });
+      var btnDispClose = document.getElementById('display-close');
+      if (btnDispClose) btnDispClose.addEventListener('click', function () { app.closeDisplayModal(); });
+      var dispModal = document.getElementById('display-modal');
+      if (dispModal) dispModal.addEventListener('click', function (e) {
+        if (e.target.id === 'display-modal') app.closeDisplayModal();
+      });
+
+      document.querySelectorAll('[data-theme-choice]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var t = btn.getAttribute('data-theme-choice');
+          app.updateUiPref('theme', t);
+          var info = TWStudioMeta.THEMES.filter(function (x) { return x.id === t; })[0];
+          app.toast('Tema beralih ke ' + (info ? info.label : t) + '.');
+        });
+      });
+
+      var prefUiFont = document.getElementById('pref-ui-font');
+      if (prefUiFont) prefUiFont.addEventListener('change', function () {
+        app.updateUiPref('uiFont', prefUiFont.value);
+      });
+
+      var prefEdFont = document.getElementById('pref-editor-font');
+      if (prefEdFont) prefEdFont.addEventListener('change', function () {
+        app.updateUiPref('editorFont', prefEdFont.value);
+      });
+
+      document.querySelectorAll('[data-mobile-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          app.updateUiPref('mobileNavMode', btn.getAttribute('data-mobile-mode'));
+        });
+      });
+
+      document.querySelectorAll('[data-radial-dock]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          app.updateUiPref('radialSide', btn.getAttribute('data-radial-dock'));
+        });
+      });
+
+      var prefRg = document.getElementById('pref-reduced-glass');
+      if (prefRg) prefRg.addEventListener('change', function () {
+        app.updateUiPref('reducedGlass', prefRg.checked);
+      });
+      var prefHz = document.getElementById('pref-hide-radial-zen');
+      if (prefHz) prefHz.addEventListener('change', function () {
+        app.updateUiPref('hideRadialInZen', prefHz.checked);
       });
 
       document.getElementById('btn-export-md').addEventListener('click', function () {
         if (!app.doc) return;
         var md = TWParser.serialize(app.doc);
-        TWStorage.downloadFile('The-World-Story-Bible-v1.18.md', md, 'text/markdown;charset=utf-8');
-        app.toast('Berkas Story Bible (.md) diunduh.');
+        var canon = TWStudioMeta.extractCanonVersion(app.doc);
+        var verTag = canon.version || 'canon';
+        TWStorage.downloadFile('The-World-Story-Bible-' + verTag + '.md', md, 'text/markdown;charset=utf-8');
+        app.toast('Berkas Story Bible (' + verTag + '.md) diunduh.');
       });
 
       var fileImp = document.getElementById('file-import-md');
@@ -1171,10 +1431,14 @@
           e.preventDefault();
           app.openCmdPalette();
         } else if (e.key === 'Escape') {
+          if (document.body.classList.contains('zen-active') && window.TWWriterView && TWWriterView.setZenMode) {
+            TWWriterView.setZenMode(false);
+          }
           app.closeCmdPalette();
           TWCardsView.closeDrawer();
           document.getElementById('lore-modal').classList.add('hidden');
           app.closeAuthModal();
+          app.closeDisplayModal();
         }
       });
     }
@@ -1184,7 +1448,13 @@
   window.addEventListener('DOMContentLoaded', function () {
     app.init().catch(function (err) {
       console.error(err);
-      alert('Gagal memuat studio: ' + err.message);
+      var msg = 'Gagal memuat studio: ' + (err && err.message ? err.message : 'Kesalahan tidak dikenal.');
+      app.toast(msg);
+      var alertEl = document.getElementById('auth-gate-alert');
+      if (alertEl) {
+        alertEl.textContent = msg;
+        alertEl.classList.remove('hidden');
+      }
     });
   });
 })();

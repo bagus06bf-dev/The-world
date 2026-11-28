@@ -1,0 +1,68 @@
+{
+  "projectId": "TW-UI-AI-001",
+  "repository": "https://github.com/bagus06bf-dev/The-world",
+  "developmentBranch": "feat/tw-ui-ai-001-phase1",
+  "baseCommitMain": "7e58aa4",
+  "mergedToMain": false,
+  "canonSubstanceModified": false,
+  "aiMode": "OFFLINE_SIMULATION_ONLY",
+  "checkpoints": [
+    {
+      "phase": "Tahap 0 — Audit & Plan",
+      "commit": "f1060eb",
+      "tag": null
+    },
+    {
+      "phase": "Tahap 1 — Cyber-Glassmorphism + Refinement",
+      "commit": "a5a2c8d",
+      "tag": "checkpoint-tw-ui-ai-001-phase1",
+      "exportFiles": [
+        "exports/tw-ui-ai-001-phase1.patch",
+        "exports/tw-ui-ai-001-phase1.bundle"
+      ]
+    },
+    {
+      "phase": "Tahap 2 — Professional Writing Workspace",
+      "commit": "9389894",
+      "tag": "checkpoint-tw-ui-ai-001-phase2",
+      "exportFiles": [
+        "exports/tw-ui-ai-001-phase2.patch"
+      ]
+    },
+    {
+      "phase": "Tahap 3 — AI Writing Agent Demo (Mode Simulasi)",
+      "commit": "f96e0b8",
+      "tag": "checkpoint-tw-ui-ai-001-phase3",
+      "exportFiles": [
+        "exports/tw-ui-ai-001-phase3.patch"
+      ]
+    }
+  ],
+  "cumulativeExportFiles": [
+    "exports/tw-ui-ai-001-all-phases.patch",
+    "exports/tw-ui-ai-001-all-phases.bundle"
+  ],
+  "githubImportCommands": {
+    "viaPatch": "git checkout -b feat/tw-ui-ai-001-phase1 main && git am exports/tw-ui-ai-001-all-phases.patch",
+    "viaBundle": "git fetch exports/tw-ui-ai-001-all-phases.bundle feat/tw-ui-ai-001-phase1:feat/tw-ui-ai-001-phase1 && git checkout feat/tw-ui-ai-001-phase1"
+  },
+  "changedFilesFromMain": [
+    "M css/styles.css",
+    "A docs/tw-ui-ai-001-audit-plan.md",
+    "M index.html",
+    "A js/ai-agent-panel.js",
+    "A js/ai-agent-sim.js",
+    "M js/app.js",
+    "A js/radial-nav.js",
+    "M js/storage.js",
+    "A js/studio-meta.js",
+    "A js/writer-engine.js",
+    "M js/writer-view.js",
+    "M package.json",
+    "M server.js",
+    "A tests/phase1-ui.test.mjs",
+    "A tests/phase2-writer.test.mjs",
+    "A tests/phase3-ai-agent.test.mjs",
+    "M worker/worker.js"
+  ]
+}

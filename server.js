@@ -32,9 +32,15 @@ const DEFAULT_WORKSPACE = {
   lastChapter: 'N001',
   settings: {
     hideAuditLogs: true,
-    theme: 'dark',
+    theme: 'cyber-hud',
+    uiFont: 'jakarta',
     editorFont: 'serif',
-    fontSize: 17
+    fontSize: 17,
+    lineHeight: 1.85,
+    radialSide: 'right',
+    mobileNavMode: 'radial',
+    reducedGlass: false,
+    hideRadialInZen: true
   }
 };
 
@@ -43,9 +49,14 @@ const STATIC_FILES = {
   '/index.html': '/index.html',
   '/css/styles.css': '/css/styles.css',
   '/js/parser.js': '/js/parser.js',
+  '/js/studio-meta.js': '/js/studio-meta.js',
   '/js/storage.js': '/js/storage.js',
+  '/js/radial-nav.js': '/js/radial-nav.js',
   '/js/bible-view.js': '/js/bible-view.js',
   '/js/cards-view.js': '/js/cards-view.js',
+  '/js/writer-engine.js': '/js/writer-engine.js',
+  '/js/ai-agent-sim.js': '/js/ai-agent-sim.js',
+  '/js/ai-agent-panel.js': '/js/ai-agent-panel.js',
   '/js/writer-view.js': '/js/writer-view.js',
   '/js/app.js': '/js/app.js'
 };
@@ -315,6 +326,10 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         mode: auth.authRequired ? 'cloud' : 'disk',
+        appVersion: '1.20.0',
+        mcpEnabled: false,
+        mcpToolsCount: 10,
+        aiProviderStatus: 'NOT_CONFIGURED',
         authRequired: auth.authRequired,
         googleConfigured: auth.googleConfigured,
         googleOwnerConfigured: auth.googleOwnerConfigured,
