@@ -44,8 +44,8 @@ Jalankan `npm ci`, `npm test`, dan `CHROME_BIN=/path/to/chrome npm run test:brow
 
 ## Deployment dan diagnostik
 
-1. Verifikasi akun target, status Workers Free dan sisa kuota. Catat Version ID aktif dan Deployment ID melalui dashboard atau `npx wrangler deployments list`. Simpan pasangan ID tersebut untuk rollback.
-2. Gunakan D1 khusus bernama `the-world-auth` di akun terverifikasi. Jika belum ada, buat dengan `npx wrangler d1 create the-world-auth`. Isi `database_id` sebenarnya di binding `AUTH_DB` pada wrangler.jsonc. Penanda REPLACE_WITH_VERIFIED_FREE_DATABASE_ID menunjukkan provisioning tertunda.
+1. Verifikasi akun target, status Workers Free dan sisa kuota. Baseline sebelum rollout pada commit `821f65db12a4c9875b5304fd2088ffecb091e1fb`: Worker **Version ID** `24a19e25-e1f0-4680-b882-60f1a74b60f5` (Version #6) dan **Deployment ID** `ac5e241a-84d1-4733-807a-80f374ce5ab5`. Simpan pasangan ID tersebut untuk rollback.
+2. Gunakan database D1 kosong yang sudah tersedia `the-world-studio` (`e8268c28-0281-414a-bdaa-c046e49364f5`) untuk binding `AUTH_DB` pada `wrangler.jsonc` sesuai konfirmasi pemilik.
 3. Jalankan `npx wrangler d1 migrations apply AUTH_DB --remote` untuk database autentikasi itu. Periksa migration history dan keberadaan tabel auth_records. Siapkan cutover tunggal agar dua versi dengan penyimpanan sesi berbeda tidak melayani alur yang sama.
 4. Bangun dan uji bundle, lalu deploy lewat mekanisme Worker project. Catat SHA yang benar-benar di-deploy, Version ID dan Deployment ID yang dilaporkan Cloudflare. Repositori mendokumentasikan automatic deployment dari main. Selesaikan binding dan migrasi sebelum merge yang memicu deployment.
 5. Untuk jendela validasi, atur variabel `MCP_OAUTH_DIAGNOSTICS=1`. Gunakan Workers Logs dengan filter event `mcp_oauth`. Konfigurasi menonaktifkan invocation logs dan traces. Pastikan sink lain pada akun juga menghindari URL lengkap, query, body, Cookie, Set-Cookie dan Authorization. Hindari ekspor HAR mentah. Setelah pengujian, hapus variabel atau setel ke 0.

@@ -4,9 +4,12 @@
   "compatibility_date": "2025-01-01",
   "workers_dev": true,
   "keep_vars": true,
+  "vars": {
+    "MCP_OAUTH_DIAGNOSTICS": "1"
+  },
   "observability": {
     "enabled": true,
-    "logs": { "invocation_logs": false },
+    "logs": { "enabled": true, "invocation_logs": false },
     "traces": { "enabled": false }
   },
   "routes": [
@@ -22,8 +25,8 @@
   "d1_databases": [
     {
       "binding": "AUTH_DB",
-      "database_name": "the-world-auth",
-      "database_id": "REPLACE_WITH_VERIFIED_FREE_DATABASE_ID",
+      "database_name": "the-world-studio",
+      "database_id": "e8268c28-0281-414a-bdaa-c046e49364f5",
       "migrations_dir": "migrations/auth"
     }
   ],
