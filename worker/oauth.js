@@ -1,3 +1,4 @@
+import { authStore } from './auth-store.js';
 /*
  * THE WORLD STUDIO — OAuth 2.1 Authorization Server & Resource Protection untuk MCP
  * Mendukung:
@@ -9,8 +10,8 @@
  */
 
 const MCP_TX_PREFIX = 'mcp_tx:';
-const MCP_CODE_USED_PREFIX = 'mcp_code_used:';
-const MCP_REVOKED_PREFIX = 'mcp_revoked:';
+const CODE_PREFIX = 'code:';
+const FAMILY_PREFIX = 'family:';
 
 const MCP_TX_COOKIE_SECURE = '__Host-tw_mcp_tx';
 const MCP_TX_COOKIE_DEV = 'tw_mcp_tx';
@@ -152,7 +153,6 @@ async function unsealPayload(env, prefix, token) {
 
 export function oauthCorsHeaders(extra = {}) {
   return {
-    'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id',
     'Access-Control-Expose-Headers': 'WWW-Authenticate, MCP-Protocol-Version, Mcp-Session-Id',
@@ -184,12 +184,30 @@ function oauthError(error, description, status = 400, extraHeaders = {}) {
   );
 }
 
-export function getMcpTxCookieName(isSecure) {
+// A display-only digest can correlate requests, including a negative KV read.
+// It is never accepted as proof of possession.
+export async function flowLabel(id) {
+  return (await sha256Base64Url('oauth-trace/v1/' + id)).slice(0, 16);
+}
+
+export async function oauthTrace(request, env, stage, reason, id, {
+  cookiePresent = null, txMatches = null, storage = 'not_read', expired = null, upstreamState = null
+} = {}) {
+  if (env.MCP_OAUTH_DIAGNOSTICS !== '1') return null;
+  const correlation = id ? await flowLabel(id) : crypto.randomUUID();
+  console.info(JSON.stringify({
+    event: 'mcp_oauth', correlation, stage, reason, cookiePresent, txMatches, storage,
+    expired, colo: request.cf?.colo || null,
+    ...(upstreamState ? { upstreamCorrelation: await flowLabel(upstreamState) } : {})
+  }));
+  return correlation;
+}
+
+function baseTxCookieName(isSecure) {
   return isSecure ? MCP_TX_COOKIE_SECURE : MCP_TX_COOKIE_DEV;
 }
 
-function buildTxCookie(isSecure, value, maxAge = MCP_TX_TTL_SEC) {
-  const name = getMcpTxCookieName(isSecure);
+function buildTxCookie(name, isSecure, value, maxAge = MCP_TX_TTL_SEC) {
   const parts = [
     `${name}=${encodeURIComponent(value)}`,
     'Path=/',
@@ -206,7 +224,7 @@ export function getStaticGeminiClientId(env) {
   return configured || DEFAULT_GEMINI_CLIENT_ID;
 }
 
-function getExtraAllowedRedirectPrefixes(env) {
+function getExtraAllowedRedirectUris(env) {
   const raw = String((env && env.MCP_ALLOWED_REDIRECT_URIS) || '').trim();
   if (!raw) return [];
   return raw.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
@@ -220,7 +238,7 @@ export function isAllowedMcpRedirectUri(uriStr, env) {
   } catch {
     return false;
   }
-  if (parsed.hash) return false;
+  if (parsed.hash || parsed.username || parsed.password) return false;
 
   const host = parsed.hostname.toLowerCase();
 
@@ -238,12 +256,8 @@ export function isAllowedMcpRedirectUri(uriStr, env) {
     return true;
   }
 
-  const extras = getExtraAllowedRedirectPrefixes(env);
-  for (const prefix of extras) {
-    if (uriStr === prefix || uriStr.startsWith(prefix)) return true;
-  }
-
-  return false;
+  const extras = getExtraAllowedRedirectUris(env);
+  return extras.includes(uriStr);
 }
 
 function isValidPkceCodeChallenge(ch) {
@@ -603,7 +617,7 @@ function buildPageCsp(allowedRedirectUri = null) {
   return `default-src 'none'; style-src 'unsafe-inline'; img-src https: data:; ${formAction}; frame-ancestors 'none'; base-uri 'self'`;
 }
 
-function htmlPageResponse(html, status = 200, cookies = [], { allowedRedirectUri = null } = {}) {
+function htmlPageResponse(html, status = 200, cookies = [], { allowedRedirectUri = null, correlation = null } = {}) {
   const headers = new Headers({
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -612,6 +626,7 @@ function htmlPageResponse(html, status = 200, cookies = [], { allowedRedirectUri
     'Referrer-Policy': 'same-origin',
     'Content-Security-Policy': buildPageCsp(allowedRedirectUri)
   });
+  if (correlation) headers.set('X-OAuth-Correlation', correlation);
   for (const c of cookies) headers.append('Set-Cookie', c);
   return new Response(html, { status, headers });
 }
@@ -716,11 +731,13 @@ export async function handleOAuthAuthorize(request, env, url, { getAuthStatus, s
   }
 
   const txId = randomToken(24);
+  const browserProof = randomToken(24);
   const csrfToken = randomToken(24);
   const now = Date.now();
   const txRecord = {
     txId,
     csrfToken,
+    browserProofHash: await sha256Base64Url(browserProof),
     clientId: client.clientId,
     clientName: client.clientName,
     redirectUri,
@@ -733,52 +750,72 @@ export async function handleOAuthAuthorize(request, env, url, { getAuthStatus, s
     expiresAt: new Date(now + MCP_TX_TTL_SEC * 1000).toISOString()
   };
 
-  await env.TW_KV.put(MCP_TX_PREFIX + txId, JSON.stringify(txRecord), {
-    expirationTtl: MCP_TX_TTL_SEC
-  });
+  await authStore(env).create(MCP_TX_PREFIX + txId, txRecord, Math.floor(now / 1000) + MCP_TX_TTL_SEC);
 
-  const txCookie = buildTxCookie(isSecure, txId, MCP_TX_TTL_SEC);
+  const cookieName = baseTxCookieName(isSecure) + '_' + await flowLabel(txId);
+  const txCookie = buildTxCookie(cookieName, isSecure, browserProof);
+  await oauthTrace(request, env, 'authorize', 'tx_created', txId, { storage: 'written' });
   const auth = await getAuthStatus(request, env, isSecure);
 
   if (!auth.unlockedByGoogle || !auth.user) {
-    return await startUpstreamGoogleForMcp(env, url, txId, [txCookie]);
+    return await startUpstreamGoogleForMcp(request, env, url, txId, [txCookie]);
   }
 
-  const redirectHost = new URL(redirectUri).host;
-  return htmlPageResponse(
-    buildConsentHtml({
-      txId,
-      csrfToken,
-      user: auth.user,
-      clientName: client.clientName,
-      redirectHost
-    }),
-    200,
-    [txCookie],
-    { allowedRedirectUri: redirectUri }
-  );
+  return redirectWithParams(url.origin + '/oauth/consent', { tx: txId }, [txCookie]);
+}
+
+// Match the browser proof, the record id, and the id carried by the consent form.
+export async function readBrowserTransaction(request, env, txId, parseCookies, stage) {
+  const secure = new URL(request.url).protocol === 'https:';
+  const base = baseTxCookieName(secure);
+  const cookies = parseCookies(request);
+  const validId = /^[A-Za-z0-9_-]{32}$/.test(txId);
+  const scoped = validId ? base + '_' + await flowLabel(txId) : null;
+  const proof = scoped && cookies[scoped];
+  const cookiePresent = !!proof;
+  const fields = { cookiePresent, txMatches: null, storage: 'not_read', expired: null };
+  let reason;
+  let record;
+  let cookieName;
+  if (!validId) reason = 'invalid_tx_id';
+  else if (!cookiePresent) reason = 'cookie_missing';
+  else {
+    try {
+      const saved = await authStore(env).inspect(MCP_TX_PREFIX + txId);
+      record = saved?.record;
+      fields.expired = saved?.expired ?? null;
+    } catch {
+      await oauthTrace(request, env, stage, 'storage_error', txId, { ...fields, storage: 'error' });
+      throw new Error('OAuth transaction storage unavailable');
+    }
+    fields.storage = record ? 'hit' : 'miss';
+    if (!record) reason = 'tx_missing';
+    else {
+      const matches = await timingSafeEqualStrings(await sha256Base64Url(proof), record.browserProofHash);
+      fields.txMatches = record.txId === txId && matches;
+      if (!fields.txMatches) reason = 'binding_mismatch';
+      else {
+        cookieName = scoped;
+        reason = fields.expired ? 'tx_expired' : 'tx_valid';
+      }
+    }
+  }
+  const correlation = await oauthTrace(request, env, stage, reason, validId ? txId : null, fields);
+  const clearCookie = cookieName ? buildTxCookie(cookieName, secure, '', 0) : null;
+  if (reason === 'tx_valid') return { record, clearCookie, correlation };
+  const storageFailure = reason === 'tx_missing' || reason === 'tx_expired';
+  const message = storageFailure ? 'Permintaan otorisasi tidak ditemukan atau telah kedaluwarsa.' :
+    'Cookie transaksi OAuth tidak cocok atau tidak tersedia.';
+  return { error: htmlPageResponse(buildErrorHtml('Sesi Tidak Valid', message),
+    storageFailure ? 400 : 403, clearCookie ? [clearCookie] : [], { correlation }) };
 }
 
 export async function handleOAuthConsentGet(request, env, url, { getAuthStatus, parseCookies }) {
   const isSecure = url.protocol === 'https:';
   const txId = (url.searchParams.get('tx') || '').trim();
-  const cookies = parseCookies(request);
-  const cookieTx = cookies[getMcpTxCookieName(isSecure)] || '';
-
-  if (!txId || !cookieTx || !(await timingSafeEqualStrings(txId, cookieTx))) {
-    return htmlPageResponse(
-      buildErrorHtml('Sesi Otorisasi Kedaluwarsa', 'Sesi persetujuan OAuth tidak ditemukan atau telah berakhir. Silakan ulangi proses koneksi dari Gemini.'),
-      400
-    );
-  }
-
-  const txRecord = await env.TW_KV.get(MCP_TX_PREFIX + txId, 'json');
-  if (!txRecord || Date.parse(txRecord.expiresAt || '') <= Date.now()) {
-    return htmlPageResponse(
-      buildErrorHtml('Sesi Otorisasi Kedaluwarsa', 'Permintaan otorisasi telah kedaluwarsa. Silakan ulangi koneksi dari Gemini.'),
-      400
-    );
-  }
+  const result = await readBrowserTransaction(request, env, txId, parseCookies, 'consent_get');
+  if (result.error) return result.error;
+  const txRecord = result.record;
 
   if (!txRecord.redirectUri || !isAllowedMcpRedirectUri(txRecord.redirectUri, env)) {
     return htmlPageResponse(
@@ -809,6 +846,7 @@ export async function handleOAuthConsentGet(request, env, url, { getAuthStatus, 
 
   const auth = await getAuthStatus(request, env, isSecure);
   if (!auth.unlockedByGoogle || !auth.user) {
+    await oauthTrace(request, env, 'consent_get', 'session_unavailable', txId);
     return htmlPageResponse(
       buildErrorHtml(
         'Autentikasi Google Diperlukan',
@@ -824,15 +862,19 @@ export async function handleOAuthConsentGet(request, env, url, { getAuthStatus, 
   return htmlPageResponse(
     buildConsentHtml({
       txId,
-      csrfToken: txRecord.csrfToken,
+      csrfToken: await consentProof(txRecord, auth.user.email),
       user: auth.user,
       clientName: txRecord.clientName,
       redirectHost
     }),
     200,
     [],
-    { allowedRedirectUri: txRecord.redirectUri }
+    { allowedRedirectUri: txRecord.redirectUri, correlation: result.correlation }
   );
+}
+
+function consentProof(record, email) {
+  return sha256Base64Url(record.csrfToken + ':' + email);
 }
 
 export function validateConsentPostOrigin(request, url) {
@@ -892,6 +934,7 @@ export async function handleOAuthConsentPost(request, env, url, { getAuthStatus,
   const isSecure = url.protocol === 'https:';
   const originCheck = validateConsentPostOrigin(request, url);
   if (!originCheck.ok) {
+    await oauthTrace(request, env, 'consent_post', 'origin_rejected', null);
     return htmlPageResponse(buildErrorHtml('Permintaan Ditolak', 'Origin permintaan tidak valid.'), 403);
   }
 
@@ -911,45 +954,9 @@ export async function handleOAuthConsentPost(request, env, url, { getAuthStatus,
   const csrf = (form.get('csrf') || '').trim();
   const action = (form.get('action') || '').trim();
 
-  const cookies = parseCookies(request);
-  const cookieTx = cookies[getMcpTxCookieName(isSecure)] || '';
-
-  if (!txId || !cookieTx || !(await timingSafeEqualStrings(txId, cookieTx))) {
-    return htmlPageResponse(buildErrorHtml('Sesi Tidak Valid', 'Cookie transaksi OAuth tidak cocok atau telah kedaluwarsa.'), 403);
-  }
-
-  const txKey = MCP_TX_PREFIX + txId;
-  const txRecord = await env.TW_KV.get(txKey, 'json');
-  const clearTxCookie = buildTxCookie(isSecure, '', 0);
-
-  if (!txRecord) {
-    return htmlPageResponse(
-      buildErrorHtml('Sesi Kedaluwarsa', 'Permintaan otorisasi sudah pernah diproses atau telah kedaluwarsa.'),
-      400,
-      [clearTxCookie]
-    );
-  }
-
-  if (Date.parse(txRecord.expiresAt || '') <= Date.now()) {
-    await env.TW_KV.delete(txKey);
-    return htmlPageResponse(
-      buildErrorHtml('Sesi Kedaluwarsa', 'Permintaan otorisasi telah kedaluwarsa. Silakan ulangi koneksi dari Gemini.'),
-      400,
-      [clearTxCookie]
-    );
-  }
-
-  if (!csrf || !(await timingSafeEqualStrings(csrf, txRecord.csrfToken))) {
-    await env.TW_KV.delete(txKey);
-    return htmlPageResponse(
-      buildErrorHtml('Permintaan Ditolak', 'Token keamanan CSRF tidak valid.'),
-      403,
-      [clearTxCookie]
-    );
-  }
-
-  // Konsumsi transaksi satu-kali-pakai untuk mencegah replay request
-  await env.TW_KV.delete(txKey);
+  const result = await readBrowserTransaction(request, env, txId, parseCookies, 'consent_post');
+  if (result.error) return result.error;
+  const { record: txRecord, clearCookie: clearTxCookie } = result;
 
   if (!txRecord.redirectUri || !isAllowedMcpRedirectUri(txRecord.redirectUri, env)) {
     return htmlPageResponse(
@@ -965,14 +972,24 @@ export async function handleOAuthConsentPost(request, env, url, { getAuthStatus,
     !auth.user ||
     (typeof isEmailAllowed === 'function' && !(await isEmailAllowed(auth.user.email, env)))
   ) {
+    await oauthTrace(request, env, 'consent_post', 'session_or_whitelist_denied', txId);
     return htmlPageResponse(
       buildErrorHtml('Akses Ditolak', 'Akun Google Anda tidak memiliki izin untuk mengotorisasi MCP Server ini.'),
-      403,
-      [clearTxCookie]
+      403
     );
   }
 
+  if (!csrf || !(await timingSafeEqualStrings(csrf, await consentProof(txRecord, auth.user.email)))) {
+    await oauthTrace(request, env, 'consent_post', 'csrf_or_account_mismatch', txId);
+    return htmlPageResponse(buildErrorHtml('Permintaan Ditolak', 'Token keamanan CSRF tidak valid.'), 403);
+  }
+
+  const txKey = MCP_TX_PREFIX + txId;
+  const usedResponse = () => htmlPageResponse(buildErrorHtml('Sesi Kedaluwarsa',
+    'Persetujuan telah diproses atau kedaluwarsa.'), 400, [clearTxCookie]);
   if (action !== 'approve') {
+    if (!(await authStore(env).consume(txKey))) return usedResponse();
+    await oauthTrace(request, env, 'consent_post', 'denied', txId);
     return redirectWithParams(
       txRecord.redirectUri,
       {
@@ -985,10 +1002,12 @@ export async function handleOAuthConsentPost(request, env, url, { getAuthStatus,
   }
 
   const nowSec = Math.floor(Date.now() / 1000);
-  const code = await sealPayload(env, 'tw_code_', {
-    v: 1,
+  const jti = randomToken(18);
+  const code = await sealPayload(env, 'tw2_code_', {
+    v: 2,
     typ: 'code',
-    jti: randomToken(18),
+    txId,
+    jti,
     cid: txRecord.clientId,
     ruri: txRecord.redirectUri,
     cc: txRecord.codeChallenge,
@@ -1001,6 +1020,11 @@ export async function handleOAuthConsentPost(request, env, url, { getAuthStatus,
     exp: nowSec + AUTH_CODE_TTL_SEC
   });
 
+  if (!(await authStore(env).replace(txKey, CODE_PREFIX + jti, true, nowSec + AUTH_CODE_TTL_SEC))) {
+    await oauthTrace(request, env, 'consent_post', 'already_consumed_or_expired', txId);
+    return usedResponse();
+  }
+  await oauthTrace(request, env, 'consent_post', 'approved', txId);
   // Penting untuk Google Account Linking relay (oauth-redirect.googleusercontent.com):
   // Kembalikan hanya parameter `code` dan `state` asli tanpa modifikasi!
   return redirectWithParams(
@@ -1056,7 +1080,7 @@ export async function handleOAuthToken(request, env, url, { isEmailAllowed }) {
       return oauthError('invalid_request', 'Parameter code wajib disertakan.', 400);
     }
 
-    const codeData = await unsealPayload(env, 'tw_code_', code);
+    const codeData = await unsealPayload(env, 'tw2_code_', code);
     const nowSec = Math.floor(Date.now() / 1000);
     if (!codeData || codeData.typ !== 'code' || typeof codeData.exp !== 'number' || codeData.exp <= nowSec) {
       return oauthError('invalid_grant', 'Authorization code tidak valid atau telah kedaluwarsa.', 400);
@@ -1080,132 +1104,61 @@ export async function handleOAuthToken(request, env, url, { isEmailAllowed }) {
     }
 
     if (!isValidPkceCodeVerifier(codeVerifier)) {
+      await oauthTrace(request, env, 'token', 'invalid_verifier', codeData.txId);
       return oauthError('invalid_grant', 'PKCE code_verifier wajib disertakan dan harus valid.', 400);
     }
     const computedChallenge = await sha256Base64Url(codeVerifier);
     if (!(await timingSafeEqualStrings(computedChallenge, codeData.cc))) {
+      await oauthTrace(request, env, 'token', 'pkce_mismatch', codeData.txId);
       return oauthError('invalid_grant', 'Verifikasi PKCE S256 gagal.', 400);
     }
 
-    // Cegah penggunaan ulang authorization code (one-time use)
-    const usedKey = MCP_CODE_USED_PREFIX + codeData.jti;
-    const alreadyUsed = await env.TW_KV.get(usedKey, 'text');
-    if (alreadyUsed) {
-      return oauthError('invalid_grant', 'Authorization code sudah pernah digunakan.', 400);
+    if (codeData.res !== url.origin + '/mcp' || codeData.v !== 2 || !(await isEmailAllowed(codeData.email, env))) {
+      return oauthError('invalid_grant', 'Izin atau resource tidak valid.', 400);
     }
-    await env.TW_KV.put(usedKey, '1', { expirationTtl: AUTH_CODE_TTL_SEC + 300 });
-
-    if (!(await isEmailAllowed(codeData.email, env))) {
-      return oauthError('invalid_grant', 'Email pengguna tidak lagi terdaftar dalam GOOGLE_ALLOWED_EMAILS.', 400);
-    }
-
-    const aud = `${url.origin}/mcp`;
-    const accessToken = await sealPayload(env, 'tw_at_', {
-      v: 1,
-      typ: 'access',
-      jti: randomToken(16),
-      cid: client.clientId,
-      aud,
-      scp: 'mcp:read',
-      email: codeData.email,
-      name: codeData.name,
-      iat: nowSec,
-      exp: nowSec + ACCESS_TOKEN_TTL_SEC
-    });
-
-    const refreshToken = await sealPayload(env, 'tw_rt_', {
-      v: 1,
-      typ: 'refresh',
-      jti: randomToken(18),
-      cid: client.clientId,
-      aud,
-      scp: 'mcp:read',
-      email: codeData.email,
-      name: codeData.name,
-      iat: nowSec,
-      exp: nowSec + REFRESH_TOKEN_TTL_SEC
-    });
-
-    return oauthJson({
-      access_token: accessToken,
-      token_type: 'Bearer',
-      expires_in: ACCESS_TOKEN_TTL_SEC,
-      refresh_token: refreshToken,
-      scope: 'mcp:read'
-    });
+    return issueTokenPair(request, env, codeData, false, nowSec);
   }
 
   if (grantType === 'refresh_token') {
-    const rawRefresh = (params.get('refresh_token') || '').trim();
-    if (!rawRefresh) {
-      return oauthError('invalid_request', 'Parameter refresh_token wajib disertakan.', 400);
+    const rt = await unsealPayload(env, 'tw2_rt_', params.get('refresh_token') || '');
+    const now = Math.floor(Date.now() / 1000);
+    if (!rt || rt.v !== 2 || rt.typ !== 'refresh' || !rt.family || !(rt.exp > now) ||
+        rt.aud !== url.origin + '/mcp' || (clientId && clientId !== rt.cid)) {
+      return oauthError('invalid_grant', 'Refresh token tidak valid atau kedaluwarsa.', 400);
     }
-
-    const rtData = await unsealPayload(env, 'tw_rt_', rawRefresh);
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (!rtData || rtData.typ !== 'refresh' || typeof rtData.exp !== 'number' || rtData.exp <= nowSec) {
-      return oauthError('invalid_grant', 'Refresh token tidak valid atau telah kedaluwarsa.', 400);
-    }
-
-    const effectiveClientId = clientId || rtData.cid;
-    if (effectiveClientId !== rtData.cid) {
-      return oauthError('invalid_grant', 'client_id tidak cocok dengan refresh token.', 400);
-    }
-
-    const client = await resolveMcpClient(effectiveClientId, env);
-    if (!client || client.forbiddenGoogleLoginClient) {
-      return oauthError('invalid_client', 'Client OAuth tidak valid.', 401);
-    }
+    const client = await resolveMcpClient(rt.cid, env);
     if (!(await verifyClientAuthentication(client, clientSecret))) {
-      return oauthError('invalid_client', 'Autentikasi client_secret gagal.', 401);
+      return oauthError('invalid_client', 'Autentikasi client gagal.', 401);
     }
-
-    const isRevoked = await env.TW_KV.get(MCP_REVOKED_PREFIX + rtData.jti, 'text');
-    if (isRevoked) {
-      return oauthError('invalid_grant', 'Refresh token telah dicabut.', 400);
+    if (!(await isEmailAllowed(rt.email, env))) {
+      return oauthError('invalid_grant', 'Email tidak diizinkan.', 400);
     }
-
-    if (!(await isEmailAllowed(rtData.email, env))) {
-      return oauthError('invalid_grant', 'Email pengguna tidak lagi diizinkan mengakses The World Studio.', 400);
-    }
-
-    const aud = `${url.origin}/mcp`;
-    const nextAccessToken = await sealPayload(env, 'tw_at_', {
-      v: 1,
-      typ: 'access',
-      jti: randomToken(16),
-      cid: client.clientId,
-      aud,
-      scp: 'mcp:read',
-      email: rtData.email,
-      name: rtData.name,
-      iat: nowSec,
-      exp: nowSec + ACCESS_TOKEN_TTL_SEC
-    });
-
-    const nextRefreshToken = await sealPayload(env, 'tw_rt_', {
-      v: 1,
-      typ: 'refresh',
-      jti: randomToken(18),
-      cid: client.clientId,
-      aud,
-      scp: 'mcp:read',
-      email: rtData.email,
-      name: rtData.name,
-      iat: nowSec,
-      exp: nowSec + REFRESH_TOKEN_TTL_SEC
-    });
-
-    return oauthJson({
-      access_token: nextAccessToken,
-      token_type: 'Bearer',
-      expires_in: ACCESS_TOKEN_TTL_SEC,
-      refresh_token: nextRefreshToken,
-      scope: 'mcp:read'
-    });
+    return issueTokenPair(request, env, rt, true, now);
   }
 
   return oauthError('unsupported_grant_type', 'Hanya authorization_code dan refresh_token yang didukung.', 400);
+}
+
+async function issueTokenPair(request, env, grant, refresh, now) {
+  const family = refresh ? grant.family : randomToken(18);
+  const nextId = randomToken(18);
+  const expires = now + REFRESH_TOKEN_TTL_SEC;
+  const claims = { v: 2, family, txId: grant.txId, cid: grant.cid, email: grant.email,
+    name: grant.name, aud: new URL(request.url).origin + '/mcp', scp: 'mcp:read', iat: now };
+  // Seal both responses before committing the one-time storage transition.
+  const [access, next] = await Promise.all([
+    sealPayload(env, 'tw2_at_', { ...claims, typ: 'access', jti: randomToken(18), exp: now + ACCESS_TOKEN_TTL_SEC }),
+    sealPayload(env, 'tw2_rt_', { ...claims, typ: 'refresh', jti: nextId, exp: expires })
+  ]);
+  const key = FAMILY_PREFIX + family;
+  const store = authStore(env);
+  const issued = refresh ? await store.rotate(key, grant.jti, nextId, expires) :
+    await store.replace(CODE_PREFIX + grant.jti, key, nextId, expires);
+  await oauthTrace(request, env, 'token', issued ? (refresh ? 'rotated' : 'code_exchanged') :
+    'already_consumed_or_expired', grant.txId, { storage: issued ? 'written' : 'conflict' });
+  if (!issued) return oauthError('invalid_grant', 'Grant telah diproses, dicabut, atau kedaluwarsa.', 400);
+  return oauthJson({ access_token: access, refresh_token: next, token_type: 'Bearer',
+    expires_in: ACCESS_TOKEN_TTL_SEC, scope: 'mcp:read' });
 }
 
 export async function handleOAuthRevoke(request, env) {
@@ -1215,16 +1168,22 @@ export async function handleOAuthRevoke(request, env) {
   if (request.method.toUpperCase() !== 'POST') {
     return oauthError('invalid_request', 'Gunakan metode POST pada /oauth/revoke.', 405);
   }
+  let params;
   try {
-    const params = await parseTokenRequestParams(request);
-    const token = (params.get('token') || '').trim();
-    const data = (await unsealPayload(env, 'tw_at_', token)) || (await unsealPayload(env, 'tw_rt_', token));
-    if (data && data.jti) {
-      const ttl = Math.max(60, (Number(data.exp) || 0) - Math.floor(Date.now() / 1000));
-      await env.TW_KV.put(MCP_REVOKED_PREFIX + data.jti, '1', { expirationTtl: ttl });
-    }
+    params = await parseTokenRequestParams(request);
   } catch {
-    /* RFC 7009: selalu kembalikan 200 OK */
+    return oauthError('invalid_request', 'Body tidak dapat dibaca.', 400);
+  }
+  const token = params.get('token') || '';
+  const data = (await unsealPayload(env, 'tw2_at_', token)) || (await unsealPayload(env, 'tw2_rt_', token));
+  if (data?.v === 2 && data.family && data.aud === new URL(request.url).origin + '/mcp' &&
+      data.exp > Math.floor(Date.now() / 1000)) {
+    const { clientId, clientSecret } = extractClientCredentials(request, params);
+    const client = await resolveMcpClient(clientId || data.cid, env);
+    if (client?.clientId !== data.cid || !(await verifyClientAuthentication(client, clientSecret))) {
+      return oauthError('invalid_client', 'Autentikasi client gagal.', 401);
+    }
+    await authStore(env).consume(FAMILY_PREFIX + data.family);
   }
   return oauthJson({ ok: true }, 200);
 }
@@ -1237,9 +1196,9 @@ export async function verifyMcpBearerToken(request, env, url, { isEmailAllowed }
   }
 
   const rawToken = match[1];
-  const data = await unsealPayload(env, 'tw_at_', rawToken);
+  const data = await unsealPayload(env, 'tw2_at_', rawToken);
   const nowSec = Math.floor(Date.now() / 1000);
-  if (!data || data.typ !== 'access' || typeof data.exp !== 'number' || data.exp <= nowSec) {
+  if (!data || data.v !== 2 || !data.family || data.typ !== 'access' || typeof data.exp !== 'number' || data.exp <= nowSec) {
     return {
       ok: false,
       response: mcpUnauthorizedResponse(url, 'invalid_token', 'Access token tidak valid atau telah kedaluwarsa.')
@@ -1262,8 +1221,8 @@ export async function verifyMcpBearerToken(request, env, url, { isEmailAllowed }
     };
   }
 
-  const revoked = await env.TW_KV.get(MCP_REVOKED_PREFIX + data.jti, 'text');
-  if (revoked) {
+  const active = await authStore(env).read(FAMILY_PREFIX + data.family);
+  if (!active) {
     return {
       ok: false,
       response: mcpUnauthorizedResponse(url, 'invalid_token', 'Access token telah dicabut.')
@@ -1285,6 +1244,7 @@ export async function verifyMcpBearerToken(request, env, url, { isEmailAllowed }
       scopes,
       expiresAt: data.exp,
       extra: {
+        txId: data.txId,
         email: data.email,
         name: data.name
       }

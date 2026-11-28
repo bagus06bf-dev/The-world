@@ -1,5 +1,8 @@
+import { authStore } from './auth-store.js';
 import {
-  getMcpTxCookieName,
+  flowLabel,
+  oauthTrace,
+  readBrowserTransaction,
   handleDynamicClientRegistration,
   handleOAuthAuthorize,
   handleOAuthConsentGet,
@@ -201,12 +204,6 @@ function clearAllSessionCookies(isSecure) {
   return out;
 }
 
-function clearAllOauthCookies(isSecure) {
-  const out = [clearCookie(OAUTH_STATE_COOKIE_DEV, isSecure)];
-  if (isSecure) out.push(clearCookie(OAUTH_STATE_COOKIE_SECURE, true));
-  return out;
-}
-
 function normalizeEmail(email) {
   return String(email || '')
     .trim()
@@ -349,16 +346,20 @@ async function getGoogleSession(request, env, isSecure) {
   try {
     const tokenHash = await sha256Base64Url(token);
     const kvKey = SESSION_PREFIX + tokenHash;
-    const session = await env.TW_KV.get(kvKey, 'json');
-    if (!session || !session.email) return null;
+    const session = await authStore(env).read(kvKey);
+    if (!session || !session.email) {
+      await oauthTrace(request, env, 'session', 'session_missing_or_expired', null, { storage: 'miss' });
+      return null;
+    }
     const expMs = Date.parse(session.expiresAt || '');
     if (!Number.isFinite(expMs) || expMs <= Date.now()) {
-      await env.TW_KV.delete(kvKey);
+      await authStore(env).consume(kvKey);
       return null;
     }
     return { kvKey, ...session };
   } catch {
-    return null;
+    await oauthTrace(request, env, 'session', 'session_read_failed', null, { storage: 'error' });
+    throw new Error('Session storage unavailable');
   }
 }
 
@@ -388,7 +389,7 @@ async function getAuthStatus(request, env, isSecure) {
         canWrite: true
       };
     } else if (session.kvKey) {
-      await env.TW_KV.delete(session.kvKey);
+      await authStore(env).consume(session.kvKey);
     }
   }
 
@@ -595,7 +596,7 @@ async function verifyGoogleIdTokenClaims(idToken, expectedClientId, expectedNonc
   return claims;
 }
 
-async function startUpstreamGoogleAuth(env, url, mcpTxId = null, extraCookies = []) {
+async function startUpstreamGoogleAuth(request, env, url, mcpTxId = null, extraCookies = []) {
   const isSecure = url.protocol === 'https:';
   if (!isGoogleConfigured(env)) {
     return redirectResponse('/?auth_error=google_not_configured', extraCookies);
@@ -611,19 +612,21 @@ async function startUpstreamGoogleAuth(env, url, mcpTxId = null, extraCookies = 
   const redirectUri = url.origin + '/api/auth/google/callback';
   const now = Date.now();
 
-  await env.TW_KV.put(
+  await authStore(env).create(
     OAUTH_STATE_PREFIX + stateHash,
-    JSON.stringify({
+    {
       codeVerifier,
       nonce,
       redirectUri,
       mcpTxId: mcpTxId || null,
       createdAt: new Date(now).toISOString(),
       expiresAt: new Date(now + OAUTH_STATE_TTL_SEC * 1000).toISOString()
-    }),
-    { expirationTtl: OAUTH_STATE_TTL_SEC }
+    },
+    Math.floor(now / 1000) + OAUTH_STATE_TTL_SEC
   );
 
+  await oauthTrace(request, env, 'google_redirect', 'state_created', mcpTxId || state,
+    { storage: 'written', upstreamState: state });
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   authUrl.searchParams.set('client_id', env.GOOGLE_CLIENT_ID.trim());
   authUrl.searchParams.set('redirect_uri', redirectUri);
@@ -637,27 +640,31 @@ async function startUpstreamGoogleAuth(env, url, mcpTxId = null, extraCookies = 
 
   return redirectResponse(authUrl.toString(), [
     ...extraCookies,
-    buildCookie(getOauthStateCookieName(isSecure), state, { maxAge: OAUTH_STATE_TTL_SEC, secure: isSecure })
+    buildCookie(getOauthStateCookieName(isSecure) + '_' + await flowLabel(state), state, { maxAge: OAUTH_STATE_TTL_SEC, secure: isSecure })
   ]);
 }
 
 async function handleGoogleLogin(request, env, url) {
-  const isSecure = url.protocol === 'https:';
   const requestedMcpTx = (url.searchParams.get('mcp_tx') || '').trim();
   let verifiedMcpTx = null;
   if (requestedMcpTx) {
-    const cookies = parseCookies(request);
-    const cookieTx = cookies[getMcpTxCookieName(isSecure)] || '';
-    if (cookieTx && (await timingSafeEqualStrings(requestedMcpTx, cookieTx))) {
-      verifiedMcpTx = requestedMcpTx;
-    }
+    const tx = await readBrowserTransaction(request, env, requestedMcpTx, parseCookies, 'google_retry');
+    if (tx.error) return tx.error;
+    verifiedMcpTx = requestedMcpTx;
   }
-  return await startUpstreamGoogleAuth(env, url, verifiedMcpTx, []);
+  return await startUpstreamGoogleAuth(request, env, url, verifiedMcpTx, []);
 }
 
 async function handleGoogleCallback(request, env, url) {
   const isSecure = url.protocol === 'https:';
-  const clearStates = clearAllOauthCookies(isSecure);
+  const state = url.searchParams.get('state') || '';
+  const validState = /^[A-Za-z0-9_-]{32}$/.test(state);
+  const base = getOauthStateCookieName(isSecure);
+  const scoped = validState ? base + '_' + await flowLabel(state) : null;
+  const cookies = parseCookies(request);
+  const cookieState = scoped ? cookies[scoped] : '';
+  const stateMatches = validState && !!cookieState && await timingSafeEqualStrings(state, cookieState);
+  const clearStates = stateMatches ? [clearCookie(scoped, isSecure)] : [];
 
   if (!isGoogleConfigured(env)) {
     return redirectResponse('/?auth_error=google_not_configured', clearStates);
@@ -670,40 +677,42 @@ async function handleGoogleCallback(request, env, url) {
   }
 
   const code = url.searchParams.get('code') || '';
-  const state = url.searchParams.get('state') || '';
-  const cookies = parseCookies(request);
-  const cookieState = cookies[getOauthStateCookieName(isSecure)] || '';
-
   if (
     !code ||
     code.length > 2048 ||
-    state.length < 24 ||
-    state.length > 128 ||
-    !cookieState ||
-    !(await timingSafeEqualStrings(state, cookieState))
+    !stateMatches
   ) {
+    await oauthTrace(request, env, 'google_callback', 'invalid_upstream_state', validState ? state : null, { cookiePresent: !!cookieState });
     return redirectResponse('/?auth_error=invalid_state', clearStates);
   }
 
   const stateHash = await sha256Base64Url(state);
   const stateKey = OAUTH_STATE_PREFIX + stateHash;
-  const savedState = await env.TW_KV.get(stateKey, 'json');
-  await env.TW_KV.delete(stateKey);
+  const saved = await authStore(env).inspect(stateKey);
+  const savedState = saved?.record;
 
   const expectedRedirectUri = url.origin + '/api/auth/google/callback';
-  const stateExpMs = savedState ? Date.parse(savedState.expiresAt || '') : 0;
   if (
     !savedState ||
     !savedState.codeVerifier ||
     !savedState.nonce ||
     savedState.redirectUri !== expectedRedirectUri ||
-    !Number.isFinite(stateExpMs) ||
-    stateExpMs <= Date.now()
+    saved.expired
   ) {
+    await oauthTrace(request, env, 'google_callback', 'invalid_state_record', savedState?.mcpTxId || state,
+      { cookiePresent: true, storage: savedState ? 'hit' : 'miss', expired: saved?.expired ?? null });
     return redirectResponse('/?auth_error=invalid_state', clearStates);
   }
 
   const mcpTxId = savedState.mcpTxId || null;
+
+  if (mcpTxId) {
+    const tx = await readBrowserTransaction(request, env, mcpTxId, parseCookies, 'google_callback');
+    if (tx.error) return tx.error;
+  }
+  if (!(await authStore(env).consume(stateKey))) {
+    return redirectResponse('/?auth_error=invalid_state', clearStates);
+  }
 
   const clientId = env.GOOGLE_CLIENT_ID.trim();
   const tokenBody = new URLSearchParams({
@@ -722,17 +731,20 @@ async function handleGoogleCallback(request, env, url) {
   });
 
   if (!tokenRes.ok) {
+    await oauthTrace(request, env, 'google_callback', 'token_exchange_failed', mcpTxId);
     return redirectResponse('/?auth_error=token_exchange_failed', clearStates);
   }
   const tokenJson = await tokenRes.json();
   const accessToken = tokenJson && tokenJson.access_token;
   const idToken = tokenJson && tokenJson.id_token;
   if (!accessToken || !idToken) {
+    await oauthTrace(request, env, 'google_callback', 'token_exchange_failed', mcpTxId);
     return redirectResponse('/?auth_error=token_exchange_failed', clearStates);
   }
 
   const idClaims = await verifyGoogleIdTokenClaims(idToken, clientId, savedState.nonce);
   if (!idClaims) {
+    await oauthTrace(request, env, 'google_callback', 'invalid_token', mcpTxId);
     return redirectResponse('/?auth_error=invalid_token', clearStates);
   }
 
@@ -740,17 +752,20 @@ async function handleGoogleCallback(request, env, url) {
     headers: { Authorization: 'Bearer ' + accessToken }
   });
   if (!userRes.ok) {
+    await oauthTrace(request, env, 'google_callback', 'userinfo_failed', mcpTxId);
     return redirectResponse('/?auth_error=userinfo_failed', clearStates);
   }
 
   const profile = await userRes.json();
   if (!profile || String(profile.sub || '') !== String(idClaims.sub)) {
+    await oauthTrace(request, env, 'google_callback', 'invalid_token', mcpTxId);
     return redirectResponse('/?auth_error=invalid_token', clearStates);
   }
 
   const email = normalizeEmail(profile.email || idClaims.email);
   const emailVerified = profile.email_verified === true && idClaims.email_verified === true;
   if (!isValidEmail(email) || !emailVerified) {
+    await oauthTrace(request, env, 'google_callback', 'unverified_email', mcpTxId);
     return redirectResponse('/?auth_error=unverified_email', clearStates);
   }
 
@@ -759,6 +774,7 @@ async function handleGoogleCallback(request, env, url) {
   const allowedSet = new Set([...envEmails, ...kvEmails]);
 
   if (!allowedSet.has(email)) {
+    await oauthTrace(request, env, 'google_callback', 'email_denied', mcpTxId);
     const clearAll = [...clearStates, ...clearAllSessionCookies(isSecure)];
     if (mcpTxId) {
       return redirectResponse(`/oauth/consent?tx=${encodeURIComponent(mcpTxId)}&denied_reason=unauthorized_email`, clearAll);
@@ -780,9 +796,7 @@ async function handleGoogleCallback(request, env, url) {
     expiresAt: new Date(now + SESSION_TTL_SEC * 1000).toISOString()
   };
 
-  await env.TW_KV.put(SESSION_PREFIX + sessionHash, JSON.stringify(sessionRecord), {
-    expirationTtl: SESSION_TTL_SEC
-  });
+  await authStore(env).create(SESSION_PREFIX + sessionHash, sessionRecord, Math.floor(now / 1000) + SESSION_TTL_SEC);
 
   const sessionCookie = buildCookie(getSessionCookieName(isSecure), sessionToken, {
     maxAge: SESSION_TTL_SEC,
@@ -790,12 +804,33 @@ async function handleGoogleCallback(request, env, url) {
   });
 
   if (mcpTxId) {
+    await oauthTrace(request, env, 'google_callback', 'session_created', mcpTxId, { storage: 'written' });
     return redirectResponse(`/oauth/consent?tx=${encodeURIComponent(mcpTxId)}`, [...clearStates, sessionCookie]);
   }
   return redirectResponse('/?auth_login=google', [...clearStates, sessionCookie]);
 }
 
 export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    let path;
+    try { path = decodeURIComponent(url.pathname); } catch { return jsonResponse({ error: 'invalid_path' }, 400); }
+    const api = path === '/mcp' || path.startsWith('/.well-known/') ||
+      ['/oauth/token', '/oauth/register', '/oauth/revoke'].includes(path);
+    const origin = request.headers.get('Origin');
+    if (api && origin && origin !== url.origin && origin !== 'https://gemini.google.com') {
+      return jsonResponse({ error: 'origin_denied' }, 403);
+    }
+    const response = await routes.fetch(request, env, ctx);
+    if (api && origin) {
+      response.headers.set('Access-Control-Allow-Origin', origin);
+      response.headers.append('Vary', 'Origin');
+    }
+    return response;
+  }
+};
+
+const routes = {
   async fetch(request, env, ctx) {
     try {
       const url = new URL(request.url);
@@ -843,7 +878,7 @@ export default {
       if (pathname === '/mcp') {
         if (method === 'OPTIONS') {
           return await handleMcpHttpRequest(request, env, ctx, null, {
-            loadOrSeedBible,
+            loadBible: () => env.TW_KV.get(BIBLE_KEY, 'text'),
             readWorkspaceFromKv
           });
         }
@@ -851,10 +886,13 @@ export default {
         if (!verified.ok) {
           return verified.response;
         }
-        return await handleMcpHttpRequest(request, env, ctx, verified.authInfo, {
-          loadOrSeedBible,
+        const response = await handleMcpHttpRequest(request, env, ctx, verified.authInfo, {
+          loadBible: () => env.TW_KV.get(BIBLE_KEY, 'text'),
           readWorkspaceFromKv
         });
+        await oauthTrace(request, env, 'mcp', response.ok ? 'authenticated_http_ok' : 'transport_error',
+          verified.authInfo.extra.txId);
+        return response;
       }
 
       /* 4. Website API Status */
@@ -907,8 +945,7 @@ export default {
         for (const t of tokens) {
           if (t.length >= 16 && t.length <= 128) {
             const h = await sha256Base64Url(t);
-            await env.TW_KV.delete(SESSION_PREFIX + h);
-            await env.TW_KV.delete(SESSION_PREFIX + t);
+            await authStore(env).consume(SESSION_PREFIX + h);
           }
         }
         return jsonResponse(
@@ -1199,6 +1236,10 @@ export default {
         headers: withSecurityHeaders({ 'Content-Type': 'text/plain; charset=utf-8' })
       });
     } catch {
+      const path = new URL(request.url).pathname;
+      if (path.startsWith('/oauth/') || path.startsWith('/api/auth/google/') || path === '/mcp') {
+        await oauthTrace(request, env, 'worker', 'request_failed', null, { storage: 'unknown' });
+      }
       return jsonResponse({ ok: false, error: 'Kesalahan internal server.' }, 500);
     }
   }

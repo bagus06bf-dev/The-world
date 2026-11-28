@@ -50,7 +50,7 @@ function fingerprintMarkdown(md) {
 }
 
 async function getParsedCanonDoc(env, helpers) {
-  const md = await helpers.loadOrSeedBible(env);
+  const md = await helpers.loadBible(env);
   if (!md) {
     throw new Error('Story Bible belum tersedia di penyimpanan Cloud KV.');
   }
@@ -1283,7 +1283,7 @@ function withMcpCors(response) {
   for (const [k, v] of Object.entries(cors)) {
     if (!headers.has(k)) headers.set(k, v);
   }
-  headers.set('Access-Control-Allow-Origin', '*');
+  headers.delete('Access-Control-Allow-Origin');
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
