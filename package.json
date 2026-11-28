@@ -5,7 +5,9 @@
   "description": "THE WORLD — Canon & Writing Studio v1.18 + Remote MCP Server (OAuth 2.1 & Streamable HTTP)",
   "scripts": {
     "start": "node server.js",
-    "dev": "npx wrangler dev",
+    "dev": "node server.js",
+    "build": "node --check server.js && node --check js/parser.js && node --check js/storage.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-view.js && node --check js/app.js",
+    "lint": "node --check server.js && node --check js/parser.js && node --check js/storage.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-view.js && node --check js/app.js",
     "deploy": "npx wrangler deploy",
     "test": "node --test tests/oauth.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs"

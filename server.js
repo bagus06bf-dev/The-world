@@ -12,7 +12,8 @@ const BIBLE_PATH = path.join(DATA_DIR, 'bible.md');
 const BACKUP_PATH = path.join(DATA_DIR, 'bible.backup.md');
 const WORKSPACE_PATH = path.join(DATA_DIR, 'workspace.json');
 const OWNERS_PATH = path.join(DATA_DIR, 'auth-owners.json');
-const PORT = Number(process.env.PORT) || 3456;
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 
 const SESSION_COOKIE = 'tw_session';
 const OAUTH_STATE_COOKIE = 'tw_oauth_state';
@@ -59,7 +60,6 @@ const MIME = {
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 };
@@ -276,8 +276,9 @@ function getLocalAuthStatus(req) {
 }
 
 function getRequestOrigin(req) {
-  const host = req.headers.host || `127.0.0.1:${PORT}`;
-  return `http://${host}`;
+  const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim() || 'http';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || `127.0.0.1:${PORT}`;
+  return `${proto}://${host}`;
 }
 
 function verifyIdTokenClaims(idToken, expectedClientId, expectedNonce) {
@@ -629,6 +630,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`THE WORLD Studio server berjalan di http://127.0.0.1:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`THE WORLD Studio server berjalan di http://${HOST}:${PORT}`);
 });
