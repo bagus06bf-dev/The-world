@@ -1,3 +1,19 @@
+import {
+  getMcpTxCookieName,
+  handleDynamicClientRegistration,
+  handleOAuthAuthorize,
+  handleOAuthConsentGet,
+  handleOAuthConsentPost,
+  handleOAuthDiscovery,
+  handleOAuthRevoke,
+  handleOAuthToken,
+  randomToken,
+  sha256Base64Url,
+  timingSafeEqualStrings,
+  verifyMcpBearerToken
+} from './oauth.js';
+import { handleMcpHttpRequest } from './mcp-tools.js';
+
 const BIBLE_KEY = 'bible:main';
 const BIBLE_META_KEY = 'meta:bible';
 const WORKSPACE_KEY = 'workspace:main';
@@ -18,7 +34,7 @@ const ASSET_MEM_TTL_MS = 60 * 1000; // 60 detik
 const PIN_MAX_FAILURES = 5;
 const PIN_LOCKOUT_MS = 15 * 60 * 1000; // 15 menit
 
-const ASSET_VERSION = 'v1.20-private-oauth';
+const ASSET_VERSION = 'v1.21-mcp-oauth';
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/bagus06bf-dev/The-world/main';
 const GITHUB_RAW_BIBLE = GITHUB_RAW_BASE + '/data/bible.md';
 const PBKDF2_ITERATIONS = 100000;
@@ -115,10 +131,6 @@ function toBase64(bytes) {
   return btoa(bin);
 }
 
-function toBase64Url(bytes) {
-  return toBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
-
 function fromBase64(b64) {
   const bin = atob(b64);
   const out = new Uint8Array(bin.length);
@@ -132,31 +144,11 @@ function decodeBase64UrlUtf8(b64url) {
   return new TextDecoder().decode(fromBase64(b64));
 }
 
-function randomToken(byteLen = 32) {
-  return toBase64Url(crypto.getRandomValues(new Uint8Array(byteLen)));
-}
-
-async function sha256Base64Url(str) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str || '')));
-  return toBase64Url(new Uint8Array(digest));
-}
-
 function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
-}
-
-async function timingSafeEqualStrings(a, b) {
-  const enc = new TextEncoder();
-  const [ha, hb] = await Promise.all([
-    crypto.subtle.digest('SHA-256', enc.encode(String(a || ''))),
-    crypto.subtle.digest('SHA-256', enc.encode(String(b || '')))
-  ]);
-  const ua = new Uint8Array(ha);
-  const ub = new Uint8Array(hb);
-  return a.length === b.length && timingSafeEqual(ua, ub);
 }
 
 function parseCookies(request) {
@@ -264,6 +256,15 @@ async function writeKvAllowedEmails(env, emails) {
   const clean = Array.from(set);
   await env.TW_KV.put(GOOGLE_OWNERS_KEY, JSON.stringify(clean));
   return clean;
+}
+
+async function isEmailAllowed(email, env) {
+  const norm = normalizeEmail(email);
+  if (!isValidEmail(norm)) return false;
+  const envEmails = parseEnvAllowedEmails(env);
+  if (envEmails.includes(norm)) return true;
+  const kvEmails = await readKvAllowedEmails(env);
+  return kvEmails.includes(norm);
 }
 
 function isGoogleConfigured(env) {
@@ -387,7 +388,6 @@ async function getAuthStatus(request, env, isSecure) {
         canWrite: true
       };
     } else if (session.kvKey) {
-      // Email dicabut dari daftar izin -> segera hapus sesi dari KV
       await env.TW_KV.delete(session.kvKey);
     }
   }
@@ -595,10 +595,10 @@ async function verifyGoogleIdTokenClaims(idToken, expectedClientId, expectedNonc
   return claims;
 }
 
-async function handleGoogleLogin(request, env, url) {
+async function startUpstreamGoogleAuth(env, url, mcpTxId = null, extraCookies = []) {
   const isSecure = url.protocol === 'https:';
   if (!isGoogleConfigured(env)) {
-    return redirectResponse('/?auth_error=google_not_configured');
+    return redirectResponse('/?auth_error=google_not_configured', extraCookies);
   }
 
   const state = randomToken(24);
@@ -617,6 +617,7 @@ async function handleGoogleLogin(request, env, url) {
       codeVerifier,
       nonce,
       redirectUri,
+      mcpTxId: mcpTxId || null,
       createdAt: new Date(now).toISOString(),
       expiresAt: new Date(now + OAUTH_STATE_TTL_SEC * 1000).toISOString()
     }),
@@ -635,8 +636,23 @@ async function handleGoogleLogin(request, env, url) {
   authUrl.searchParams.set('prompt', 'select_account');
 
   return redirectResponse(authUrl.toString(), [
+    ...extraCookies,
     buildCookie(getOauthStateCookieName(isSecure), state, { maxAge: OAUTH_STATE_TTL_SEC, secure: isSecure })
   ]);
+}
+
+async function handleGoogleLogin(request, env, url) {
+  const isSecure = url.protocol === 'https:';
+  const requestedMcpTx = (url.searchParams.get('mcp_tx') || '').trim();
+  let verifiedMcpTx = null;
+  if (requestedMcpTx) {
+    const cookies = parseCookies(request);
+    const cookieTx = cookies[getMcpTxCookieName(isSecure)] || '';
+    if (cookieTx && (await timingSafeEqualStrings(requestedMcpTx, cookieTx))) {
+      verifiedMcpTx = requestedMcpTx;
+    }
+  }
+  return await startUpstreamGoogleAuth(env, url, verifiedMcpTx, []);
 }
 
 async function handleGoogleCallback(request, env, url) {
@@ -687,6 +703,8 @@ async function handleGoogleCallback(request, env, url) {
     return redirectResponse('/?auth_error=invalid_state', clearStates);
   }
 
+  const mcpTxId = savedState.mcpTxId || null;
+
   const clientId = env.GOOGLE_CLIENT_ID.trim();
   const tokenBody = new URLSearchParams({
     client_id: clientId,
@@ -736,16 +754,16 @@ async function handleGoogleCallback(request, env, url) {
     return redirectResponse('/?auth_error=unverified_email', clearStates);
   }
 
-  // Case-insensitive perbandingan email terhadap GOOGLE_ALLOWED_EMAILS dan daftar KV
   const envEmails = parseEnvAllowedEmails(env);
   const kvEmails = await readKvAllowedEmails(env);
   const allowedSet = new Set([...envEmails, ...kvEmails]);
 
   if (!allowedSet.has(email)) {
-    return redirectResponse('/?auth_error=unauthorized_email', [
-      ...clearStates,
-      ...clearAllSessionCookies(isSecure)
-    ]);
+    const clearAll = [...clearStates, ...clearAllSessionCookies(isSecure)];
+    if (mcpTxId) {
+      return redirectResponse(`/oauth/consent?tx=${encodeURIComponent(mcpTxId)}&denied_reason=unauthorized_email`, clearAll);
+    }
+    return redirectResponse('/?auth_error=unauthorized_email', clearAll);
   }
 
   const sessionToken = randomToken(32);
@@ -771,18 +789,71 @@ async function handleGoogleCallback(request, env, url) {
     secure: isSecure
   });
 
+  if (mcpTxId) {
+    return redirectResponse(`/oauth/consent?tx=${encodeURIComponent(mcpTxId)}`, [...clearStates, sessionCookie]);
+  }
   return redirectResponse('/?auth_login=google', [...clearStates, sessionCookie]);
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     try {
       const url = new URL(request.url);
       const pathname = decodeURIComponent(url.pathname);
       const method = request.method.toUpperCase();
       const isSecure = url.protocol === 'https:';
 
-      /* API Status (Bootstrap publik minimal — tanpa membocorkan konten privat) */
+      /* 1. OAuth 2.1 Discovery Metadata (RFC 9728 & RFC 8414) */
+      if (pathname.startsWith('/.well-known/')) {
+        const discoveryRes = await handleOAuthDiscovery(request, url);
+        if (discoveryRes) return discoveryRes;
+      }
+
+      /* 2. MCP OAuth 2.1 Authorization Server Endpoints (/oauth/*) */
+      if (pathname === '/oauth/register') {
+        return await handleDynamicClientRegistration(request, env);
+      }
+      if (pathname === '/oauth/authorize') {
+        return await handleOAuthAuthorize(request, env, url, {
+          getAuthStatus,
+          startUpstreamGoogleForMcp: startUpstreamGoogleAuth
+        });
+      }
+      if (pathname === '/oauth/consent') {
+        if (method === 'GET') {
+          return await handleOAuthConsentGet(request, env, url, { getAuthStatus, parseCookies });
+        }
+        if (method === 'POST') {
+          return await handleOAuthConsentPost(request, env, url, { getAuthStatus, parseCookies });
+        }
+        return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405);
+      }
+      if (pathname === '/oauth/token') {
+        return await handleOAuthToken(request, env, url, { isEmailAllowed });
+      }
+      if (pathname === '/oauth/revoke') {
+        return await handleOAuthRevoke(request, env);
+      }
+
+      /* 3. Remote MCP Server Endpoint (/mcp — Streamable HTTP + OAuth 2.1 Bearer Auth) */
+      if (pathname === '/mcp') {
+        if (method === 'OPTIONS') {
+          return await handleMcpHttpRequest(request, env, ctx, null, {
+            loadOrSeedBible,
+            readWorkspaceFromKv
+          });
+        }
+        const verified = await verifyMcpBearerToken(request, env, url, { isEmailAllowed });
+        if (!verified.ok) {
+          return verified.response;
+        }
+        return await handleMcpHttpRequest(request, env, ctx, verified.authInfo, {
+          loadOrSeedBible,
+          readWorkspaceFromKv
+        });
+      }
+
+      /* 4. Website API Status */
       if (pathname === '/api/status' && method === 'GET') {
         const auth = await getAuthStatus(request, env, isSecure);
         let meta = null;
@@ -814,7 +885,7 @@ export default {
         });
       }
 
-      /* Google OAuth Endpoints */
+      /* 5. Website Google OAuth Endpoints */
       if (pathname === '/api/auth/google/login' && method === 'GET') {
         return await handleGoogleLogin(request, env, url);
       }
@@ -843,7 +914,7 @@ export default {
         );
       }
 
-      /* Whitelist Email Penulis Management (Privat) */
+      /* 6. Whitelist Email Penulis Management (Privat) */
       if (pathname === '/api/auth/owners') {
         if (method === 'GET') {
           const { denied, status } = await requireAuth(request, env, url, false);
@@ -897,7 +968,7 @@ export default {
         }
       }
 
-      /* PIN Auth Endpoints (Cadangan) */
+      /* 7. PIN Auth Endpoints (Cadangan) */
       if (pathname === '/api/auth/setup' && method === 'POST') {
         if (!checkCsrfRequest(request, url)) {
           return jsonResponse({ ok: false, error: 'Permintaan lintas origin ditolak.' }, 403);
@@ -973,7 +1044,7 @@ export default {
         return jsonResponse({ ok: true, changed: true });
       }
 
-      /* Blokir seluruh akses langsung ke /data/* tanpa autentikasi */
+      /* 8. Blokir seluruh akses langsung ke /data/* tanpa autentikasi */
       if (pathname.startsWith('/data/')) {
         const { denied } = await requireAuth(request, env, url, false);
         if (denied) return denied;
@@ -991,7 +1062,7 @@ export default {
         return jsonResponse({ ok: false, error: 'Berkas privat tidak ditemukan.' }, 404);
       }
 
-      /* Story Bible API (Privat: Baca & Tulis wajib login) */
+      /* 9. Story Bible API (Privat: Baca & Tulis wajib login) */
       if (pathname === '/api/bible') {
         if (method === 'GET') {
           const { denied } = await requireAuth(request, env, url, false);
@@ -1018,7 +1089,7 @@ export default {
         }
       }
 
-      /* Workspace API (Privat: Baca & Tulis wajib login) */
+      /* 10. Workspace API (Privat: Baca & Tulis wajib login) */
       if (pathname === '/api/workspace') {
         if (method === 'GET') {
           const { denied } = await requireAuth(request, env, url, false);
@@ -1039,7 +1110,7 @@ export default {
         }
       }
 
-      /* Chapters API (Privat: Baca & Tulis wajib login) */
+      /* 11. Chapters API (Privat: Baca & Tulis wajib login) */
       const chMatch = /^\/api\/chapters\/(N\d{3})$/.exec(pathname);
       if (chMatch) {
         const id = chMatch[1];
@@ -1095,7 +1166,7 @@ export default {
         return jsonResponse({ ok: false, error: 'Endpoint API tidak ditemukan.' }, 404);
       }
 
-      /* Static Frontend Shell Assets */
+      /* 12. Static Frontend Shell Assets */
       if (method === 'GET' || method === 'HEAD') {
         const asset = STATIC_ASSETS[pathname];
         if (asset) {
