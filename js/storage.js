@@ -8,7 +8,8 @@
   var LS_WS = 'tw_studio_workspace_v1';
   var LS_CH_PREFIX = 'tw_studio_chapter_';
   var LS_WRITER_KEY = 'tw_studio_writer_key';
-  var LS_UI_PREFS = 'tw_studio_ui_prefs_v1';
+  var LS_UI_PREFS_V1 = 'tw_studio_ui_prefs_v1';
+  var LS_UI_PREFS_V2 = 'tw_studio_ui_prefs_v2';
   var IDB_NAME = 'tw_studio_idb';
   var IDB_STORE = 'kv';
 
@@ -19,10 +20,10 @@
     lastChapter: 'N001',
     settings: {
       hideAuditLogs: true,
-      theme: 'cyber-hud',
+      theme: 'light-paper',
       uiFont: 'jakarta',
       editorFont: 'serif',
-      fontSize: 17,
+      fontSize: 18,
       lineHeight: 1.85,
       radialSide: 'right',
       mobileNavMode: 'radial',
@@ -107,26 +108,77 @@
     };
   }
 
-  function loadUiPrefs() {
-    var parsed = null;
-    try {
-      var raw = localStorage.getItem(LS_UI_PREFS);
-      if (raw) parsed = JSON.parse(raw);
-    } catch (e) { /* abaikan */ }
+  function sanitizePrefsObject(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     if (root.TWStudioMeta && typeof root.TWStudioMeta.normalizeUiPrefs === 'function') {
-      return root.TWStudioMeta.normalizeUiPrefs(parsed);
+      return root.TWStudioMeta.normalizeUiPrefs(raw);
     }
-    return Object.assign({}, DEFAULT_WS.settings, parsed || {});
+    return Object.assign({}, DEFAULT_WS.settings, raw);
+  }
+
+  function safeReadJsonStorage(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function loadUiPrefs() {
+    var parsedV2 = safeReadJsonStorage(LS_UI_PREFS_V2);
+    if (parsedV2) {
+      return sanitizePrefsObject(parsedV2);
+    }
+    var parsedV1 = safeReadJsonStorage(LS_UI_PREFS_V1);
+    if (parsedV1) {
+      var migrated = sanitizePrefsObject(parsedV1);
+      try {
+        localStorage.setItem(LS_UI_PREFS_V2, JSON.stringify(migrated));
+      } catch (e) { /* abaikan */ }
+      return migrated;
+    }
+    return sanitizePrefsObject({});
   }
 
   function saveUiPrefs(prefs) {
-    var normalized = (root.TWStudioMeta && typeof root.TWStudioMeta.normalizeUiPrefs === 'function')
-      ? root.TWStudioMeta.normalizeUiPrefs(prefs)
-      : Object.assign({}, DEFAULT_WS.settings, prefs || {});
+    var normalized = sanitizePrefsObject(prefs || {});
     try {
-      localStorage.setItem(LS_UI_PREFS, JSON.stringify(normalized));
+      localStorage.setItem(LS_UI_PREFS_V2, JSON.stringify(normalized));
     } catch (e) { /* abaikan */ }
     return normalized;
+  }
+
+  function resetUiPrefs() {
+    try {
+      localStorage.removeItem(LS_UI_PREFS_V2);
+      localStorage.removeItem(LS_UI_PREFS_V1);
+    } catch (e) { /* abaikan */ }
+    return sanitizePrefsObject({});
+  }
+
+  function buildPrefsSyncContractPayload(prefs) {
+    var clean = sanitizePrefsObject(prefs || loadUiPrefs());
+    return {
+      contract: 'tw-ux-002-ui-prefs-v1',
+      schemaVersion: 2,
+      updatedAt: new Date().toISOString(),
+      preferences: clean
+    };
+  }
+
+  function importUiPrefsJson(rawText) {
+    var parsed = JSON.parse(String(rawText || ''));
+    var candidate = (parsed && parsed.preferences && typeof parsed.preferences === 'object')
+      ? parsed.preferences
+      : parsed;
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+      throw new Error('Format JSON preferensi tidak valid.');
+    }
+    return saveUiPrefs(candidate);
   }
 
   function openIdb() {
@@ -478,6 +530,9 @@
     getServerMeta: getServerMeta,
     loadUiPrefs: loadUiPrefs,
     saveUiPrefs: saveUiPrefs,
+    resetUiPrefs: resetUiPrefs,
+    buildPrefsSyncContractPayload: buildPrefsSyncContractPayload,
+    importUiPrefsJson: importUiPrefsJson,
     getGoogleLoginUrl: getGoogleLoginUrl,
     logoutGoogle: logoutGoogle,
     getAuthOwners: getAuthOwners,
