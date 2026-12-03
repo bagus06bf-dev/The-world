@@ -12,6 +12,11 @@ import {
 import { z } from 'zod';
 import TWParser from '../js/parser.js';
 import { oauthCorsHeaders } from './oauth.js';
+import {
+  auditStructuralIntegrity,
+  resolveCanonReferencesInText,
+  validateCanonVersion
+} from './canon-knowledge-engine.js';
 
 const VOLUME_DESCRIPTIONS = {
   0: 'Aturan kendali sumber, gerbang kerja, status kanon, dan catatan migrasi',
@@ -267,23 +272,16 @@ function errorToolResult(message) {
 }
 
 function resolveCrossRefsInText(doc, text) {
-  const refs = [];
-  const seen = new Set();
-  const re = /\bV(10|[1-9])\.([A-Z])(?:\.(\d+))?\b/g;
-  let m;
-  while ((m = re.exec(String(text || '')))) {
-    const token = m[0];
-    if (seen.has(token)) continue;
-    seen.add(token);
-    const nodeId = TWParser.resolveRef(doc, m[1], m[2], m[3]);
-    const node = nodeId ? doc.nodes[nodeId] : null;
-    refs.push({
-      ref: token,
-      nodeId: nodeId || null,
-      title: node ? node.title : null
-    });
-  }
-  return refs;
+  const scan = resolveCanonReferencesInText(doc, text);
+  return [...scan.resolved, ...scan.broken].map((r) => ({
+    ref: r.ref,
+    resolved: r.resolved,
+    kind: r.kind || null,
+    nodeId: r.nodeId || null,
+    title: r.title || null,
+    expandedFrom: r.expandedFrom || null,
+    reason: r.reason || null
+  }));
 }
 
 export function buildTheWorldMcpServer(env, helpers) {
@@ -324,10 +322,16 @@ export function buildTheWorldMcpServer(env, helpers) {
       }
 
       const health = computeHealthScore(doc.issues);
+      const versionInfo = validateCanonVersion(doc, { sourceKind: 'cloud_kv' });
       return jsonToolResult({
         project: {
           title: doc.title,
           subtitle: doc.subtitle,
+          canonVersion: versionInfo.canonVersion,
+          canonRevisionId: versionInfo.canonRevisionId,
+          checkpointCode: versionInfo.checkpointCode,
+          reconciliationRequired: versionInfo.reconciliationRequired,
+          reconciliationNote: versionInfo.reconciliationNote,
           bibleUpdatedAt: bibleMeta ? bibleMeta.updatedAt : null,
           mode: 'read-only-mcp-v1'
         },
@@ -914,14 +918,19 @@ export function buildTheWorldMcpServer(env, helpers) {
       };
 
       const metrics = extractDraftMetrics(chapter.content || '', card);
+      const hasManuscriptContent = Boolean(chapter.content && chapter.content.trim());
       const result = {
         chapterId: cid,
         canonicalTitle: card ? card.title : chapter.title,
         manuscriptTitle: chapter.title || (card ? card.title : ''),
         timelineNote: chapter.timelineNote || (card ? card.fields.waktu || '' : ''),
         status: meta.status || 'belum',
+        manuscriptStatus: hasManuscriptContent ? (meta.status || 'draf') : 'BELUM_TERSEDIA',
+        manuscriptNotice: hasManuscriptContent
+          ? null
+          : `Naskah bab ${cid} belum tersedia di penyimpanan aktif (0 kata).`,
         updatedAt: chapter.updatedAt || meta.updatedAt || null,
-        hasManuscriptContent: Boolean(chapter.content && chapter.content.trim()),
+        hasManuscriptContent,
         metrics,
         gatesChecklist: EDITORIAL_GATES.map((g) => ({
           code: g.code,
@@ -1137,10 +1146,16 @@ export function buildTheWorldMcpServer(env, helpers) {
         };
       }
 
+      const integrity = auditStructuralIntegrity(doc);
+      const versionInfo = validateCanonVersion(doc, { sourceKind: 'cloud_kv' });
       return jsonToolResult({
+        canonVersion: versionInfo.canonVersion,
+        canonRevisionId: versionInfo.canonRevisionId,
+        reconciliationRequired: versionInfo.reconciliationRequired,
         storyBibleAudit: {
           ...health,
           countsByType: byType,
+          explanation: integrity.explanation,
           returnedIssuesCount: filteredIssues.length,
           issues: filteredIssues
         },

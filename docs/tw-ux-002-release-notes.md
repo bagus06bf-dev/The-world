@@ -1,9 +1,9 @@
 # TW-UX-002 — Release Notes: Personalization & Modern Editorial Workspace
 
-**Release ID:** `TW-UX-002` (UI/UX Layer on `the-world-studio` `v1.20.0`)  
+**Release ID:** `TW-UX-002` (UI/UX Layer on `the-world-studio` `v1.20.0` / `v1.26-phase5a-hardening`)  
 **Target Domain:** `https://theworld.my.id`  
-**Branch:** `feature/tw-ux-002-personalization` (branched from `main` at `51e6cc4`)  
-**Status:** Ready for Project Owner Review & Explicit Deployment Approval  
+**Branch:** `feature/tw-ux-002-personalization` (branched from `51e6cc4`, reconciled cleanly onto `origin/main` `8e08334`)  
+**Status:** Integrated & Verified for Push/Merge on `main` (Cloudflare production deploy awaits explicit Project Owner approval)  
 
 ---
 
@@ -42,30 +42,30 @@ Dapat diakses langsung dari menu profil di bilah atas (`#btn-profile-menu`) maup
 
 ---
 
-## 2. Batasan Arsitektur & Kompatibilitas Produksi
+## 2. Batasan Arsitektur & Rekonsiliasi Phase 5A (`8e08334`)
 
-Tidak ada perubahan dilakukan pada backend, kanon, Story Bible, AI Agent simulation logic, Security Gateway, OAuth, migrasi D1, ataupun konfigurasi Worker/production:
-- Berkas yang tidak dimodifikasi: `data/*`, `server.js`, `worker/*`, `migrations/*`, `wrangler.jsonc`, `js/parser.js`, `js/writer-engine.js`, `js/ai-agent-sim.js`.
-- Seluruh pembaruan ditempatkan pada berkas statis frontend yang sudah tercantum dalam allowlist `STATIC_ASSETS` (`worker/worker.js`) dan `STATIC_FILES` (`server.js`), serta mematuhi `HTML_CSP` (`script-src 'self'; img-src 'self' https://*.googleusercontent.com data: blob:`).
+Tidak ada perubahan sepihak dilakukan pada backend, kanon, Story Bible, logika AI Orchestrator, Security Gateway, OAuth, migrasi D1, ataupun konfigurasi Worker/production:
+- Seluruh pembaruan Codex pada `origin/main` (`8e08334`: `worker/*`, `server.js`, `migrations/ai-control/*`, `js/ai-control-center.js`, `X-TW-Frontend-Version: v1.26-phase5a-hardening`, `#ai-control-modal`, `#wr-ai-control-btn`, `getDraftFingerprint()`, `tests/phase4-*`, `tests/phase5a-*`, `tests/fixture.mjs`) dipertahankan utuh.
+- Pembaruan TW-UX-002 tetap hanya mengubah berkas statis frontend yang terdaftar pada allowlist `STATIC_ASSETS` (`worker/worker.js`) dan `STATIC_FILES` (`server.js`), serta mematuhi `HTML_CSP` (`script-src 'self'; img-src 'self' https://*.googleusercontent.com data: blob:`).
 
 ---
 
-## 3. Matriks Verifikasi
+## 3. Matriks Verifikasi (Terintegrasi dengan Phase 5A)
 
 | Pemeriksaan | Cakupan | Hasil |
 | --- | --- | --- |
-| `npm run build` / `npm run lint` | Pemeriksaan sintaks (`node --check`) seluruh 12 modul JS & server | Lulus |
-| `npm run test:ui` | Regresi Phase 1 UI, Phase 2 Writer Engine, Phase 3 AI Agent UI | Lulus (15/15) |
-| `node --test tests/tw-ux-002.test.mjs` | Unit (6 preset, kontras, i18n, sanitasi) + E2E Browser Desktop (`1280px`/`1440px`), reload persistence, dan Mobile (`390px` & `320px`) zero horizontal overflow | Lulus (4/4) |
-| `npm test` (`tests/oauth.test.mjs`) | Cloudflare Worker OAuth 2.1, DCR, PKCE, sesi & MCP via Miniflare | Lulus (8/8) |
-| Verifikasi Visual Playwright | Pemeriksaan visual & `consoleErrors`/`pageErrors` Desktop (`Ivory` Light & `Forest` Dark) + Mobile (`390x844`) | Lulus (`0` error, `false` overflow) |
-| `npm run test:browser` (`tests/browser.test.mjs`) | Catatan baseline pre-existing | Gagal di baris `213` karena `tests/fixture.mjs` belum mencantumkan 5 skrip Phase 1–3 (`js/studio-meta.js`, `js/radial-nav.js`, `js/writer-engine.js`, `js/ai-agent-sim.js`, `js/ai-agent-panel.js`) yang ditambahkan sejak commit `51e6cc4` (di luar cakupan `TW-UX-002`). |
+| `npm run build` & `npm run lint` | Pemeriksaan sintaks (`node --check`) seluruh modul JS klien, `server.js`, dan `worker/*.js` | Lulus |
+| `npm run test:ui` | Regresi Phase 1 UI, Phase 2 Writer Engine, Phase 3 AI Agent, Phase 4 AI Knowledge Engine, Phase 5A Provider Readiness & Hardening | Lulus (**44/44**) |
+| `node --test tests/tw-ux-002.test.mjs` | Unit (6 preset, kontras, i18n, sanitasi) + E2E Browser Desktop (`1280px`), reload persistence, dan Mobile (`390px` & `320px`) zero horizontal overflow | Lulus (**4/4**) |
+| `npm test` (`tests/oauth.test.mjs`) | Cloudflare Worker OAuth 2.1, DCR, PKCE, sesi & MCP via Miniflare | Lulus (**8/8**) |
+| `npm run test:browser` (`tests/browser.test.mjs`) | OAuth popup paralel, session cookie & seluruh 5 tampilan web via Miniflare + Chromium (third-party cookie restriction false/true) | Lulus (**2/2**) |
+| Verifikasi Interaktif AI Control Center + Playwright Visual | Pembukaan `#wr-ai-control-btn` → `#ai-control-modal`, toggle `#ai-agent-panel`, `0` error & `false` overflow di `390px`/`320px` | Lulus (`errs: []`, `overflow: false`) |
 
 ---
 
 ## 4. Jalur Rilis ke `https://theworld.my.id` & Prosedur Rollback
 
-1. **Review & Merge:** Project Owner meninjau pratinjau interaktif serta hasil tangkapan layar desktop/mobile, lalu menyetujui merge cabang `feature/tw-ux-002-personalization` ke `main`.
-2. **Koordinasi Codex (Opsional / Fase Lanjut):** Codex dapat mengimplementasikan endpoint `GET/PUT /api/preferences` sesuai [`docs/tw-ux-002-codex-integration-contract.md`](file:///home/antigravity/bagus06bf-dev/The-world/docs/tw-ux-002-codex-integration-contract.md) dan menimbang pembaruan daftar aset di `tests/fixture.mjs`.
-3. **Deployment Produksi (Hanya setelah persetujuan Project Owner):** Setelah perubahan disetujui dan berada di cabang rilis/main, jalankan deployment Cloudflare Workers (`npm run deploy` / `npx wrangler deploy`) oleh Project Owner / pipeline resmi; Worker otomatis mengambil aset terbaru dari `main` tanpa perubahan konfigurasi Worker.
-4. **Rollback Cepat:** Karena tidak ada migrasi database D1 ataupun perubahan KV schema, rollback cukup dilakukan dengan `git revert <commit-merge>` ke baseline `51e6cc4` dan deploy ulang Worker.
+1. **Integrasi Cabang:** `feature/tw-ux-002-personalization` (`b66d19a`) telah direkonsiliasi di atas `origin/main` (`8e08334`), di-push ke `origin`, dan digabungkan ke `main`.
+2. **Koordinasi Codex (Opsional / Fase Lanjut):** Codex dapat mengimplementasikan endpoint `GET/PUT /api/preferences` sesuai [`docs/tw-ux-002-codex-integration-contract.md`](file:///home/antigravity/bagus06bf-dev/The-world/docs/tw-ux-002-codex-integration-contract.md) apabila sinkronisasi preferensi UI antarperangkat diperlukan.
+3. **Deployment Produksi (Hanya setelah persetujuan Project Owner):** Jalankan deployment Cloudflare Workers (`npm run deploy` / `npx wrangler deploy`) oleh Project Owner / pipeline resmi; Worker menyajikan aset imutabel `v1.26-phase5a-hardening` selaras dengan frontend.
+4. **Rollback Cepat:** Karena tidak ada migrasi database D1 ataupun perubahan KV schema dari TW-UX-002, rollback UI cukup dilakukan dengan `git revert -m 1 <commit-merge>` ke `8e08334`.

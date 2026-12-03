@@ -6,11 +6,11 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "build": "node --check server.js && node --check js/parser.js && node --check js/studio-meta.js && node --check js/storage.js && node --check js/radial-nav.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-engine.js && node --check js/ai-agent-sim.js && node --check js/ai-agent-panel.js && node --check js/writer-view.js && node --check js/app.js",
-    "lint": "node --check server.js && node --check js/parser.js && node --check js/studio-meta.js && node --check js/storage.js && node --check js/radial-nav.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-engine.js && node --check js/ai-agent-sim.js && node --check js/ai-agent-panel.js && node --check js/writer-view.js && node --check js/app.js",
+    "build": "node --check server.js && node --check js/parser.js && node --check js/studio-meta.js && node --check js/storage.js && node --check js/radial-nav.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-engine.js && node --check js/ai-agent-sim.js && node --check js/ai-control-center.js && node --check js/ai-agent-panel.js && node --check js/writer-view.js && node --check js/app.js && node --check worker/canon-knowledge-engine.js && node --check worker/ai-control-store.js && node --check worker/ai-benchmark.js && node --check worker/ai-providers.js && node --check worker/ai-orchestrator.js && node --check worker/mcp-tools.js && node --check worker/worker.js",
+    "lint": "node --check server.js && node --check js/parser.js && node --check js/studio-meta.js && node --check js/storage.js && node --check js/radial-nav.js && node --check js/bible-view.js && node --check js/cards-view.js && node --check js/writer-engine.js && node --check js/ai-agent-sim.js && node --check js/ai-control-center.js && node --check js/ai-agent-panel.js && node --check js/writer-view.js && node --check js/app.js && node --check worker/canon-knowledge-engine.js && node --check worker/ai-control-store.js && node --check worker/ai-benchmark.js && node --check worker/ai-providers.js && node --check worker/ai-orchestrator.js && node --check worker/mcp-tools.js && node --check worker/worker.js",
     "deploy": "npx wrangler deploy",
     "test": "node --test tests/oauth.test.mjs",
-    "test:ui": "node --test tests/phase1-ui.test.mjs tests/phase2-writer.test.mjs tests/phase3-ai-agent.test.mjs",
+    "test:ui": "node --test tests/phase1-ui.test.mjs tests/phase2-writer.test.mjs tests/phase3-ai-agent.test.mjs tests/phase4-ai-engine.test.mjs tests/phase5a-provider-readiness.test.mjs tests/phase5a-hardening.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs"
   },
   "dependencies": {

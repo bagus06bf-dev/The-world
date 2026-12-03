@@ -21,7 +21,15 @@ export function authorizeUrl(origin) {
   return url;
 }
 
-export async function fixture() {
+export const TEST_ASSET_SHA = '1111111111111111111111111111111111111111';
+
+export async function fixture(options = {}) {
+  const {
+    includeAiControlDb = true,
+    frontendAssetSha = TEST_ASSET_SHA,
+    extraBindings = {},
+    seedBible = true
+  } = options;
   const codes = new Map();
   const profiles = new Map();
   const { outputFiles } = await build({
@@ -31,6 +39,16 @@ export async function fixture() {
     format: 'esm',
     write: false,
   });
+  const d1Databases = includeAiControlDb ? ['AUTH_DB', 'AI_CONTROL_DB'] : ['AUTH_DB'];
+  const bindings = {
+    GOOGLE_CLIENT_ID: 'local.apps.googleusercontent.com',
+    GOOGLE_CLIENT_SECRET: 'test-only',
+    GOOGLE_ALLOWED_EMAILS: 'author@example.test',
+    MCP_ALLOWED_REDIRECT_URIS: redirect,
+    MCP_OAUTH_DIAGNOSTICS: '0',
+    ...(frontendAssetSha ? { FRONTEND_ASSET_SHA: frontendAssetSha } : {}),
+    ...extraBindings,
+  };
   const mf = new Miniflare({
     modules: true,
     script: outputFiles[0].text,
@@ -39,13 +57,8 @@ export async function fixture() {
     cf: false,
     log: new Log(LogLevel.ERROR),
     kvNamespaces: ['TW_KV'],
-    d1Databases: ['AUTH_DB'],
-    bindings: {
-      GOOGLE_CLIENT_ID: 'local.apps.googleusercontent.com',
-      GOOGLE_CLIENT_SECRET: 'test-only',
-      GOOGLE_ALLOWED_EMAILS: 'author@example.test',
-      MCP_ALLOWED_REDIRECT_URIS: redirect,
-    },
+    d1Databases,
+    bindings,
     outboundService: async (req) => {
       const url = new URL(req.url);
       if (url.origin === 'https://oauth2.googleapis.com' && url.pathname === '/token') {
@@ -73,8 +86,10 @@ export async function fixture() {
       if (url.origin === 'https://openidconnect.googleapis.com') {
         return Response.json(profiles.get(req.headers.get('Authorization').slice(7)));
       }
-      if (url.origin === 'https://raw.githubusercontent.com') {
-        const asset = url.pathname.split('/main/')[1];
+      if (url.origin === 'https://raw.githubusercontent.com' && frontendAssetSha) {
+        const prefix = `/${frontendAssetSha}/`;
+        const idx = url.pathname.indexOf(prefix);
+        const asset = idx !== -1 ? url.pathname.slice(idx + prefix.length) : null;
         if (
           [
             'index.html',
@@ -82,8 +97,14 @@ export async function fixture() {
             'js/app.js',
             'js/storage.js',
             'js/parser.js',
+            'js/studio-meta.js',
+            'js/radial-nav.js',
             'js/bible-view.js',
             'js/cards-view.js',
+            'js/writer-engine.js',
+            'js/ai-agent-sim.js',
+            'js/ai-control-center.js',
+            'js/ai-agent-panel.js',
             'js/writer-view.js',
           ].includes(asset)
         ) {
@@ -100,12 +121,25 @@ export async function fixture() {
       .filter((s) => s.trim())) {
       await db.prepare(sql).run();
     }
+    let aiControlDb = null;
+    if (includeAiControlDb) {
+      aiControlDb = await mf.getD1Database('AI_CONTROL_DB');
+      const aiSql = (await readFile('migrations/ai-control/0001_ai_control.sql', 'utf8'))
+        .replace(/--[^\n]*/g, '');
+      for (const sql of aiSql.split(';').map((s) => s.trim()).filter(Boolean)) {
+        await aiControlDb.prepare(sql).run();
+      }
+    }
     const kv = await mf.getKVNamespace('TW_KV');
-    await kv.put('bible:main', '# Fixture\n\nA local regression fixture for the MCP read-only tools.');
+    if (seedBible) {
+      await kv.put('bible:main', '# Fixture\n\nA local regression fixture for the MCP read-only tools.');
+    }
     return {
       mf,
       db,
+      aiControlDb,
       kv,
+      assetSha: frontendAssetSha,
       origin: (await mf.ready).origin,
       callback(location, email = 'author@example.test') {
         const params = new URL(location).searchParams;

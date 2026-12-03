@@ -1,20 +1,68 @@
 /*
- * THE WORLD STUDIO — AI Writing Agent Demo Panel (Tahap 3 · UI Preferences Aware)
+ * THE WORLD STUDIO — AI Writing Agent Panel (Tahap 4/5A Knowledge Engine & UI Preferences Aware)
  * Desktop: Panel samping kolapsibel (posisi kanan/kiri, ukuran compact/medium/wide).
- * Mobile: Bottom Sheet 3 posisi (collapsed, 65% layar, expanded) + mode On-Demand.
- * SELALU berjalan dalam MODE SIMULASI OFFLINE (BUKAN AI PRODUKSI).
+ * Mobile: Bottom Sheet 3 posisi (collapsed, 65% layar, expanded) + drag handle + mode On-Demand.
+ *
+ * Tahap 5A:
+ * - Terhubung ke POST /api/ai-agent (backend mengambil & memvalidasi kanon mandiri).
+ * - Mendukung 5 agent logis & 9 workflow (multi-stage trace untuk workflow besar).
+ * - Menampilkan CANON BLOCKED jujur bila V1.H (FLKR) hilang pada fixture lokal v1.18,
+ *   serta menyediakan saklar eksplisit "Fixture Uji FLKR v1.19-Mock" khusus Demo Mode.
+ * - Menerapkan Optimistic Concurrency saat tombol Terima Usulan ditekan.
  */
 (function (root) {
   'use strict';
+
+  var WORKFLOWS = [
+    { id: 'new_chapter', label: 'Penulisan Bab Baru (4 Tahap)', role: 'director', multi: true },
+    { id: 'continue_paragraph', label: 'Melanjutkan Paragraf (2 Tahap)', role: 'author', multi: true },
+    { id: 'edit_dialogue', label: 'Penyuntingan Dialog (Editor)', role: 'editor', multi: false },
+    { id: 'substantive_revision', label: 'Revisi Substantif (3 Tahap)', role: 'editor', multi: true },
+    { id: 'audit_canon', label: 'Audit Canon (Guardian)', role: 'guardian', multi: false },
+    { id: 'audit_pov', label: 'Audit POV (Guardian)', role: 'guardian', multi: false },
+    { id: 'audit_flkr', label: 'Audit FLKR V1.H (Guardian)', role: 'guardian', multi: false },
+    { id: 'audit_continuity', label: 'Audit Kesinambungan (Auditor)', role: 'auditor', multi: false },
+    { id: 'audit_v9k', label: 'Audit 5 Gerbang V9.K (Auditor)', role: 'auditor', multi: false }
+  ];
+
+  var ROLE_DEFAULT_WORKFLOW = {
+    director: 'new_chapter',
+    guardian: 'audit_canon',
+    author: 'continue_paragraph',
+    editor: 'edit_dialogue',
+    auditor: 'audit_v9k'
+  };
+
+  var QA_TO_WORKFLOW = {
+    'dir-outline': 'new_chapter',
+    'dir-pacing': 'substantive_revision',
+    'dir-hook': 'new_chapter',
+    'gua-fact': 'audit_canon',
+    'gua-pov': 'audit_pov',
+    'gua-date': 'audit_flkr',
+    'aut-continue': 'continue_paragraph',
+    'aut-sensory': 'continue_paragraph',
+    'aut-opening': 'new_chapter',
+    'edt-diction': 'substantive_revision',
+    'edt-dialog': 'edit_dialogue',
+    'edt-tighten': 'substantive_revision',
+    'aud-handover': 'audit_continuity',
+    'aud-gates': 'audit_v9k',
+    'aud-anchor': 'audit_continuity'
+  };
 
   var state = {
     app: null,
     slotEl: null,
     context: null,
     roleId: 'director',
+    workflowId: 'new_chapter',
+    useDemoV119Fixture: false,
+    busy: false,
+    abortCtrl: null,
     desktopOpen: false,
     mobileSnap: 'collapsed', // 'collapsed' | 'half' | 'expanded'
-    statusText: 'SIAGA · SIMULASI',
+    statusText: 'SIAGA · KNOWLEDGE ENGINE MOCK',
     enabledContext: ['chapter', 'card', 'audit', 'pins', 'continuity'],
     messages: [],
     dragStartY: null,
@@ -47,21 +95,34 @@
     return typeof window !== 'undefined' && window.innerWidth <= 880;
   }
 
+  function getRoleMeta(roleId) {
+    if (root.TWAiAgentSim && typeof root.TWAiAgentSim.getRole === 'function') {
+      return root.TWAiAgentSim.getRole(roleId);
+    }
+    return { id: roleId || 'director', name: 'AI Director', shortName: 'Director', color: '#06B6D4', colorRgb: '6, 182, 212', tagline: '', quickActions: [] };
+  }
+
+  function getWorkflowLabel(wfId) {
+    for (var i = 0; i < WORKFLOWS.length; i++) {
+      if (WORKFLOWS[i].id === wfId) return WORKFLOWS[i].label;
+    }
+    return wfId || 'Workflow AI';
+  }
+
   function ensureWelcomeMessage() {
-    if (state.messages.length > 0 || !root.TWAiAgentSim) return;
+    if (state.messages.length > 0) return;
     var chId = (state.context && state.context.chapterId) || 'N001';
     state.messages.push({
-      id: 'sim_welcome',
-      isSimulation: true,
-      simulationNotice: root.TWAiAgentSim.SIMULATION_NOTICE,
+      id: 'p5a_welcome',
+      kind: 'welcome',
       roleId: 'director',
-      roleName: 'AI Director',
+      roleName: 'AI Knowledge Engine · Tahap 5A',
       roleColor: '#06B6D4',
       userPrompt: '',
       text: isEn()
-        ? ('AI Writing Agent runs in OFFLINE SIMULATION MODE (local demo without paid AI APIs). Pick one of 5 roles or run a quick action to preview revisions & diff for ' + chId + '.')
-        : ('Panel AI Writing Agent berjalan dalam MODE SIMULASI OFFLINE (demo lokal tanpa API AI berbayar). Pilih salah satu dari 5 peran agent atau jalankan aksi cepat untuk menguji pratinjau revisi & diff pada ' + chId + '.'),
-      usedContext: [chId, 'Kartu Bab V8'],
+        ? ('Connected to /api/ai-agent in PHASE 5A READY MODE (all live feature flags default OFF · zero paid API calls). The backend retrieves canon context independently via the same internal source as the 10 MCP tools. On the v1.18 local fixture, missing V1.H (FLKR) triggers CANON BLOCKED — enable the FLKR v1.19-Mock Test Fixture switch (local preview only) to test full flow on ' + chId + '.')
+        : ('Terhubung ke /api/ai-agent dalam MODE READY TAHAP 5A (seluruh live feature flag default OFF · tanpa panggilan berbayar). Backend mengambil konteks kanon secara mandiri dari sumber internal yang sama dengan 10 MCP tools. Pada fixture lokal v1.18, ketiadaan V1.H (FLKR) memicu CANON BLOCKED — aktifkan saklar Fixture Uji FLKR v1.19-Mock (khusus preview lokal) bila ingin menguji alur penuh pada ' + chId + '.'),
+      usedContext: [chId, 'Backend Knowledge Engine', 'Live Flags Default OFF'],
       proposal: null,
       createdAt: new Date().toISOString()
     });
@@ -69,7 +130,7 @@
 
   function renderDiffHtml(diff) {
     if (!diff || !Array.isArray(diff.chunks)) return '';
-    var previewChunks = diff.chunks.slice(0, 40);
+    var previewChunks = diff.chunks.slice(0, 48);
     return (
       '<div class="ai-prop-diff">' +
         previewChunks.map(function (c) {
@@ -79,7 +140,86 @@
             '<span>' + esc(c.text || ' ') + '</span>' +
           '</div>';
         }).join('') +
-        (diff.chunks.length > 40 ? '<div class="section-sub" style="padding:4px 8px;">… +' + (diff.chunks.length - 40) + ' lines</div>' : '') +
+        (diff.chunks.length > 48 ? '<div class="section-sub" style="padding:4px 8px;">… +' + (diff.chunks.length - 48) + ' ' + (isEn() ? 'more lines' : 'baris lainnya') + '</div>' : '') +
+      '</div>'
+    );
+  }
+
+  function renderStagesHtml(stages) {
+    if (!Array.isArray(stages) || !stages.length) return '';
+    return (
+      '<div class="ai-stages-list">' +
+        stages.map(function (st) {
+          var r = getRoleMeta(st.agentId);
+          return (
+            '<div class="ai-stage-card" style="--stage-color:' + esc(r.color) + ';">' +
+              '<div class="ai-stage-head">' +
+                '<span class="mono ai-stage-step">Tahap ' + Number(st.step || 1) + '</span>' +
+                '<strong style="color:' + esc(r.color) + ';">' + esc(st.agentName || r.name) + '</strong>' +
+                '<span class="mono section-sub">' + esc(st.modelUsed || 'demo-mock') + '</span>' +
+              '</div>' +
+              '<div class="ai-stage-summary">' + esc(st.summary || '') + '</div>' +
+              (st.contextSourcesUsed && st.contextSourcesUsed.length
+                ? '<div class="ai-stage-src mono">Sumber: ' + esc(st.contextSourcesUsed.join(' · ')) + '</div>'
+                : '') +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function renderAuditFindingsHtml(findings) {
+    if (!Array.isArray(findings) || !findings.length) return '';
+    return (
+      '<div class="ai-findings-box">' +
+        '<div class="ai-findings-title mono">Temuan Audit (' + findings.length + ')</div>' +
+        findings.slice(0, 8).map(function (f) {
+          var sev = f.severity === 'high' ? 'sev-warn' : (f.severity === 'warn' ? 'sev-warn' : 'sev-info');
+          return '<div class="ai-finding-row">' +
+            '<span class="mono sev-dot ' + sev + '">' + esc(f.code || 'AUD') + '</span>' +
+            '<span>' + esc(f.message || '') + '</span>' +
+          '</div>';
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function renderBlockedCardHtml(msg) {
+    var b = msg.blocked;
+    if (!b) return '';
+    var en = isEn();
+    var isFlkrMissing = b.flkrStatus === 'MISSING';
+    var isControlCenterCode = [
+      'EMERGENCY_STOP_ACTIVE',
+      'SPEND_LIMIT_EXCEEDED',
+      'REQUEST_COST_LIMIT_EXCEEDED',
+      'WORKFLOW_CALL_LIMIT_EXCEEDED',
+      'LIVE_FEATURE_FLAG_DISABLED',
+      'NOT_CONFIGURED',
+      'PRIVACY_POLICY_VIOLATION'
+    ].indexOf(b.code) !== -1;
+    var targetTab = b.code === 'PRIVACY_POLICY_VIOLATION' ? 'privacy' : 'provider';
+    return (
+      '<div class="ai-blocked-card" role="alert">' +
+        '<div class="ai-blocked-head">' +
+          '<strong class="mono">' + esc(b.code || 'CANON_BLOCKED') + '</strong>' +
+          '<span class="mono">' + esc(b.canonVersion || '') + '</span>' +
+        '</div>' +
+        '<div class="ai-blocked-msg">' + esc(b.error || '') + '</div>' +
+        (Array.isArray(b.reasons) && b.reasons.length
+          ? '<ul class="ai-blocked-list">' + b.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>'
+          : '') +
+        (isFlkrMissing && !state.useDemoV119Fixture
+          ? '<div class="ai-blocked-actions">' +
+              '<button type="button" class="btn btn-primary btn-xs" data-enable-demo-flkr="' + esc(msg.id) + '">' + (en ? 'Enable FLKR v1.19-Mock &amp; Retry' : 'Aktifkan Fixture Uji FLKR v1.19-Mock &amp; Ulangi') + '</button>' +
+              '<button type="button" class="btn btn-ghost btn-xs" data-open-aicc-tab="integrity">' + (en ? 'View Integrity Report' : 'Lihat Laporan Integritas') + '</button>' +
+            '</div>'
+          : (isControlCenterCode
+              ? '<div class="ai-blocked-actions">' +
+                  '<button type="button" class="btn btn-primary btn-xs" data-open-aicc-tab="' + targetTab + '">' + (en ? 'Open AI Control Center' : 'Buka AI Control Center') + '</button>' +
+                '</div>'
+              : '')) +
       '</div>'
     );
   }
@@ -92,10 +232,12 @@
     var expandDiff = prefs.aiAutoExpandDiff !== false;
     var deltaSign = p.diff && p.diff.deltaWords > 0 ? '+' : '';
     var statusBadge = p.status === 'accepted'
-      ? '<span class="ai-prop-status accepted">' + (en ? 'Accepted & Applied' : 'Diterima &amp; Diterapkan') + '</span>'
+      ? '<span class="ai-prop-status accepted">' + (en ? 'Accepted &amp; Applied' : 'Diterima &amp; Diterapkan') + '</span>'
       : (p.status === 'rejected'
           ? '<span class="ai-prop-status rejected">' + (en ? 'Rejected' : 'Ditolak') + '</span>'
-          : '<span class="ai-prop-status pending">' + (en ? 'Pending Author Review' : 'Menunggu Persetujuan Penulis') + '</span>');
+          : (p.status === 'conflict'
+              ? '<span class="ai-prop-status conflict">' + (en ? 'REVISION CONFLICT' : 'KONFLIK REVISI') + '</span>'
+              : '<span class="ai-prop-status pending">' + (en ? 'Proposal · Unsaved' : 'Usulan · Belum Disimpan') + '</span>'));
 
     return (
       '<div class="ai-proposal-card" data-proposal-msg="' + esc(msg.id) + '">' +
@@ -103,20 +245,29 @@
           '<strong>' + esc(p.title) + '</strong>' +
           statusBadge +
         '</div>' +
-        '<div class="section-sub">' + esc(p.summary) + '</div>' +
+        '<div class="ai-prop-meta mono">' +
+          '<span>' + (en ? 'Ch ' : 'Bab ') + esc(p.chapterId || '') + '</span>' +
+          '<span>' + (en ? 'Canon ' : 'Kanon ') + esc(p.canonVersion || '') + '</span>' +
+          '<span>Rev ' + esc((p.draftRevisionId || '').slice(0, 14)) + '</span>' +
+        '</div>' +
+        (p.conflictMessage
+          ? '<div class="ai-conflict-alert" role="alert">' +
+              '<strong>' + (en ? 'REVISION CONFLICT:' : 'KONFLIK REVISI TERDETEKSI:') + '</strong> ' + esc(p.conflictMessage) +
+            '</div>'
+          : '') +
         '<div class="ai-prop-metrics mono">' +
-          '<span class="diff-stat-add">+' + (p.diff ? p.diff.addedLines : 0) + '</span>' +
-          '<span class="diff-stat-del">−' + (p.diff ? p.diff.removedLines : 0) + '</span>' +
+          '<span class="diff-stat-add">+' + (p.diff ? p.diff.addedLines : 0) + ' ' + (en ? 'lines' : 'baris') + '</span>' +
+          '<span class="diff-stat-del">−' + (p.diff ? p.diff.removedLines : 0) + ' ' + (en ? 'lines' : 'baris') + '</span>' +
           '<span>' + deltaSign + (p.diff ? p.diff.deltaWords : 0) + ' ' + esc(tr('cards.wordsUnit', 'kata')) + '</span>' +
         '</div>' +
         '<details class="ai-prop-details"' + (expandDiff ? ' open' : '') + '>' +
-          '<summary>' + (en ? 'Preview &amp; Line Diff' : 'Pratinjau &amp; Diff Perubahan') + '</summary>' +
+          '<summary>' + (en ? 'Preview &amp; Line Diff (proposalOnly · no auto-save)' : 'Pratinjau &amp; Diff Perubahan (proposalOnly · tidak auto-save)') + '</summary>' +
           renderDiffHtml(p.diff) +
         '</details>' +
         (p.status === 'pending'
           ? '<div class="ai-prop-actions">' +
               '<button type="button" class="btn btn-emerald btn-xs" data-prop-accept="' + esc(msg.id) + '">' + (en ? 'Accept Proposal' : 'Terima Usulan') + '</button>' +
-              '<button type="button" class="btn btn-rose btn-xs" data-prop-reject="' + esc(msg.id) + '">' + (en ? 'Reject' : 'Tolak Usulan') + '</button>' +
+              '<button type="button" class="btn btn-rose btn-xs" data-prop-reject="' + esc(msg.id) + '">' + (en ? 'Reject Proposal' : 'Tolak Usulan') + '</button>' +
             '</div>'
           : '') +
       '</div>'
@@ -124,11 +275,11 @@
   }
 
   function render() {
-    if (!state.slotEl || !root.TWAiAgentSim) return;
+    if (!state.slotEl) return;
     ensureWelcomeMessage();
 
     var sim = root.TWAiAgentSim;
-    var role = sim.getRole(state.roleId);
+    var role = getRoleMeta(state.roleId);
     var chId = (state.context && state.context.chapterId) || 'N001';
     var prefs = getPrefs();
     var en = isEn();
@@ -139,7 +290,7 @@
     var responseStyle = prefs.aiResponseStyle === 'detailed' ? 'detailed' : 'concise';
     var onDemand = prefs.onDemandAiPanel !== false;
 
-    var roleTabsHtml = sim.ROLES.map(function (r) {
+    var roleTabsHtml = (sim && Array.isArray(sim.ROLES) ? sim.ROLES : []).map(function (r) {
       var active = r.id === state.roleId;
       return '<button type="button" class="ai-role-btn' + (active ? ' active' : '') + '" data-ai-role="' + r.id + '" ' +
         'style="--role-color:' + r.color + ';--role-rgb:' + r.colorRgb + ';" aria-pressed="' + (active ? 'true' : 'false') + '">' +
@@ -148,34 +299,36 @@
       '</button>';
     }).join('');
 
-    var contextPillsHtml = showContextTags
-      ? sim.DEFAULT_CONTEXT_PILLS.map(function (p) {
-          var active = state.enabledContext.indexOf(p.id) !== -1;
-          var lbl = p.id === 'chapter' ? chId : p.label;
-          return '<button type="button" class="ai-ctx-pill' + (active ? ' active' : '') + '" data-ai-ctx="' + p.id + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
-            (active ? '✓ ' : '') + esc(lbl) +
-          '</button>';
-        }).join('')
-      : '';
+    var workflowOptsHtml = WORKFLOWS.map(function (w) {
+      return '<option value="' + esc(w.id) + '"' + (w.id === state.workflowId ? ' selected' : '') + '>' + esc(w.label) + '</option>';
+    }).join('');
 
-    var quickActionsHtml = role.quickActions.map(function (qa) {
-      return '<button type="button" class="btn btn-ghost btn-xs ai-qa-btn" data-ai-qa="' + esc(qa.id) + '">' + esc(qa.label) + '</button>';
+    var quickActionsHtml = (role.quickActions || []).map(function (qa) {
+      return '<button type="button" class="btn btn-ghost btn-xs ai-qa-btn" data-ai-qa="' + esc(qa.id) + '"' + (state.busy ? ' disabled' : '') + '>' + esc(qa.label) + '</button>';
     }).join('');
 
     var messagesHtml = state.messages.map(function (m) {
+      var minBadge = (showContextTags && m.contextMinimization)
+        ? '<span class="mono ai-min-pill" title="Minimalisasi konteks kanon">' + esc((m.contextMinimization.reductionPercent || 0) + '% lebih ringkas · ' + (m.contextMinimization.packagedTokens || 0) + ' tok') + '</span>'
+        : '';
+      var injBadge = m.promptInjection && m.promptInjection.detected
+        ? '<div class="ai-sec-alert mono">PERISAI INJEKSI: ' + Number(m.promptInjection.count) + ' pola prompt injection dinetralkan sebagai data teks tak tepercaya.</div>'
+        : '';
       return (
         '<div class="ai-msg-block">' +
-          (m.userPrompt
-            ? '<div class="ai-msg-user">' + esc(m.userPrompt) + '</div>'
-            : '') +
-          '<div class="ai-msg-agent" style="--role-color:' + esc(m.roleColor) + ';">' +
+          (m.userPrompt ? '<div class="ai-msg-user">' + esc(m.userPrompt) + '</div>' : '') +
+          '<div class="ai-msg-agent" style="--role-color:' + esc(m.roleColor || '#06B6D4') + ';">' +
             '<div class="ai-msg-agent-head">' +
-              '<strong style="color:' + esc(m.roleColor) + ';">' + esc(m.roleName) + '</strong>' +
-              '<span class="mono ai-sim-tag">' + esc(tr('ai.demoBadge', 'SIMULASI')) + '</span>' +
+              '<strong style="color:' + esc(m.roleColor || '#06B6D4') + ';">' + esc(m.roleName) + '</strong>' +
+              '<span class="mono ai-sim-tag">' + esc(m.tagLabel || 'TAHAP 4 · MOCK') + '</span>' +
             '</div>' +
-            '<div class="ai-msg-text">' + esc(m.text).replace(/\n/g, '<br />') + '</div>' +
+            (m.text ? '<div class="ai-msg-text">' + esc(m.text).replace(/\n/g, '<br />') + '</div>' : '') +
+            injBadge +
+            renderBlockedCardHtml(m) +
+            renderStagesHtml(m.stages) +
+            renderAuditFindingsHtml(m.auditFindings) +
             (showContextTags && m.usedContext && m.usedContext.length
-              ? '<div class="ai-msg-ctx mono">' + (en ? 'Context: ' : 'Konteks: ') + esc(m.usedContext.join(' · ')) + '</div>'
+              ? '<div class="ai-msg-ctx mono">' + (en ? 'Canon Sources: ' : 'Sumber Kanon: ') + esc(m.usedContext.join(' · ')) + ' ' + minBadge + '</div>'
               : '') +
             renderProposalHtml(m) +
           '</div>' +
@@ -201,7 +354,7 @@
     }
 
     state.slotEl.innerHTML =
-      '<aside class="' + panelCls + '" id="ai-agent-panel" data-snap="' + state.mobileSnap + '" aria-label="Panel AI Writing Agent Demo">' +
+      '<aside class="' + panelCls + '" id="ai-agent-panel" data-snap="' + state.mobileSnap + '" aria-label="Panel AI Writing Agent Tahap 4">' +
         /* Mobile Drag Handle & 3-Snap Header */
         '<div class="ai-sheet-handle-bar" id="ai-sheet-handle">' +
           '<div class="ai-sheet-grab" aria-hidden="true"></div>' +
@@ -209,10 +362,11 @@
             '<div class="ai-sheet-bar-title">' +
               '<span class="ai-live-dot" style="background:' + role.color + ';"></span>' +
               '<strong>' + esc(tr('ai.title', 'AI Agent')) + '</strong>' +
-              '<span class="sim-chip">' + esc(tr('ai.demoBadge', 'SIMULASI')) + '</span>' +
+              '<span class="sim-chip">T5A · READY</span>' +
               '<span class="mono section-sub ai-agent-status-mini">' + esc(role.shortName) + '</span>' +
             '</div>' +
             '<div class="ai-sheet-snaps" role="group" aria-label="Ukuran Panel Mobile">' +
+              '<button type="button" class="btn btn-ghost btn-xs" data-open-aicc-tab="provider" title="Buka AI Control Center">Kontrol</button>' +
               '<button type="button" class="btn btn-ghost btn-xs' + (state.mobileSnap === 'collapsed' ? ' active-snap' : '') + '" data-ai-snap="collapsed">' + esc(tr('ai.snapClose', 'Tutup')) + '</button>' +
               '<button type="button" class="btn btn-ghost btn-xs' + (state.mobileSnap === 'half' ? ' active-snap' : '') + '" data-ai-snap="half">' + esc(tr('ai.snapHalf', '65%')) + '</button>' +
               '<button type="button" class="btn btn-ghost btn-xs' + (state.mobileSnap === 'expanded' ? ' active-snap' : '') + '" data-ai-snap="expanded">' + esc(tr('ai.snapFull', 'Penuh')) + '</button>' +
@@ -222,21 +376,24 @@
 
         /* Desktop Header */
         '<div class="ai-panel-header">' +
-          '<div>' +
+          '<div style="min-width:0;">' +
             '<div class="ai-panel-title-row">' +
-              '<strong>' + esc(tr('ai.title', 'AI Writing Agent')) + '</strong>' +
-              '<span class="sim-chip">' + esc(tr('ai.demoBadge', 'MODE SIMULASI')) + '</span>' +
+              '<strong>' + esc(tr('ai.title', 'AI Agent')) + '</strong>' +
+              '<span class="sim-chip">T5A · READY</span>' +
             '</div>' +
             '<div class="mono ai-status-line" id="ai-agent-status">' + esc(state.statusText) + '</div>' +
           '</div>' +
-          '<button type="button" class="icon-btn" id="ai-desktop-close" aria-label="' + esc(tr('ai.collapse', 'Ciutkan')) + '" title="' + esc(tr('ai.collapse', 'Ciutkan')) + '">✕</button>' +
+          '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">' +
+            '<button type="button" class="btn btn-ghost btn-xs" id="ai-open-control-center" title="Buka AI Control Center">Kontrol AI</button>' +
+            '<button type="button" class="icon-btn" id="ai-desktop-close" aria-label="' + esc(tr('ai.collapse', 'Ciutkan')) + '" title="' + esc(tr('ai.collapse', 'Ciutkan')) + '">✕</button>' +
+          '</div>' +
         '</div>' +
 
         /* Explicit Non-Production Simulation Banner */
         '<div class="ai-sim-banner" role="note">' +
-          '<strong>' + esc(sim.SIMULATION_NOTICE) + '</strong>' +
+          '<strong>TAHAP 5A · KNOWLEDGE ENGINE &amp; LIVE READINESS (LIVE FLAGS DEFAULT OFF)</strong>' +
           (responseStyle === 'detailed'
-            ? '<span>' + (en ? 'Offline deterministic simulation for workflow preview; zero external API inference.' : 'Simulasi lokal deterministik untuk pratinjau alur kerja; tanpa panggilan API AI eksternal.') + '</span>'
+            ? '<span>Konteks kanon diambil mandiri oleh server <code>/api/ai-agent</code>. Seluruh provider live nonaktif secara default; usulan tidak pernah auto-save atau mengubah kanon.</span>'
             : '') +
         '</div>' +
 
@@ -244,11 +401,18 @@
         '<div class="ai-role-strip" role="tablist" aria-label="Pilih 5 Peran AI Agent">' +
           roleTabsHtml +
         '</div>' +
-        (responseStyle === 'detailed' ? '<div class="ai-role-tagline">' + esc(role.tagline) + '</div>' : '') +
+        (responseStyle === 'detailed' && role.tagline ? '<div class="ai-role-tagline">' + esc(role.tagline) + '</div>' : '') +
 
-        /* Context Pills & Quick Actions */
+        /* Workflow Router + Demo v1.19 FLKR Fixture Switch */
         '<div class="ai-controls-block">' +
-          (contextPillsHtml ? '<div class="ai-ctx-strip" aria-label="Context Pills">' + contextPillsHtml + '</div>' : '') +
+          '<div class="ai-wf-row">' +
+            '<select id="ai-workflow-select" class="select" aria-label="Pilih Workflow AI">' + workflowOptsHtml + '</select>' +
+            '<button type="button" class="btn btn-primary btn-xs" id="ai-run-workflow-btn"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? (en ? 'Running…' : 'Berjalan…') : (en ? 'Run' : 'Jalankan')) + '</button>' +
+          '</div>' +
+          '<label class="ai-demo-fixture-toggle" title="Khusus Demo Mode pada fixture lokal v1.18 agar dapat menguji alur penuh tanpa mengubah data/bible.md">' +
+            '<input type="checkbox" id="ai-demo-v119-toggle"' + (state.useDemoV119Fixture ? ' checked' : '') + ' />' +
+            '<span>Fixture Uji FLKR v1.19-Mock (Demo Lokal · ' + esc(chId) + ')</span>' +
+          '</label>' +
           '<div class="ai-qa-strip" aria-label="Aksi Cepat Agent">' + quickActionsHtml + '</div>' +
         '</div>' +
 
@@ -259,8 +423,10 @@
 
         /* Chat Input */
         '<form class="ai-chat-form" id="ai-chat-form">' +
-          '<input type="text" id="ai-chat-input" class="input" placeholder="' + (en ? ('Send simulation prompt to ' + esc(role.name) + '…') : ('Kirim instruksi simulasi ke ' + esc(role.name) + '…')) + '" autocomplete="off" />' +
-          '<button type="submit" class="btn btn-primary btn-sm" id="ai-chat-send">' + esc(tr('ai.send', 'Kirim')) + '</button>' +
+          '<input type="text" id="ai-chat-input" class="input" placeholder="' + (en ? ('Instruction for ' + esc(role.name) + ' on ' + esc(chId) + '…') : ('Instruksi untuk ' + esc(role.name) + ' pada ' + esc(chId) + '…')) + '" autocomplete="off"' + (state.busy ? ' disabled' : '') + ' />' +
+          (state.busy
+            ? '<button type="button" class="btn btn-rose btn-sm" id="ai-chat-cancel">' + (en ? 'Cancel' : 'Batal') + '</button>'
+            : '<button type="submit" class="btn btn-primary btn-sm" id="ai-chat-send">' + esc(tr('ai.send', 'Kirim')) + '</button>') +
         '</form>' +
       '</aside>';
 
@@ -269,33 +435,128 @@
     if (stream) stream.scrollTop = stream.scrollHeight;
   }
 
-  function runSimulation(promptText, actionId) {
-    if (!root.TWAiAgentSim) return;
-    state.statusText = 'MEMINDAI KANON (' + ((state.context && state.context.chapterId) || 'N001') + ')…';
-    var stEl = document.getElementById('ai-agent-status');
-    if (stEl) stEl.textContent = state.statusText;
-
+  async function executeWorkflow(promptText, workflowOverride) {
+    if (state.busy) return;
     var freshCtx = (root.TWWriterView && root.TWWriterView.getActiveContext)
       ? root.TWWriterView.getActiveContext()
       : state.context;
     state.context = freshCtx;
 
-    var turn = root.TWAiAgentSim.simulateAgentTurn({
-      roleId: state.roleId,
-      prompt: promptText,
-      actionId: actionId,
-      context: freshCtx,
-      enabledContext: state.enabledContext
-    });
+    var chId = (freshCtx && freshCtx.chapterId) || 'N001';
+    var wfId = workflowOverride || state.workflowId;
+    var role = getRoleMeta(state.roleId);
+    var sentFingerprint = (root.TWWriterView && typeof root.TWWriterView.getDraftFingerprint === 'function')
+      ? root.TWWriterView.getDraftFingerprint()
+      : String((freshCtx && freshCtx.chapter && freshCtx.chapter.content) || '').length;
 
-    state.messages.push(turn);
-    if (state.messages.length > 24) state.messages = state.messages.slice(-24);
-    state.statusText = turn.proposal ? 'USULAN REVISI SIAP · SIMULASI' : 'SIAGA · SIMULASI';
-
+    state.busy = true;
+    state.abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    state.statusText = 'MEMUAT KANON DI SERVER (' + chId + ')…';
     if (isMobileViewport() && state.mobileSnap === 'collapsed') {
       state.mobileSnap = 'half';
     }
     render();
+
+    try {
+      var res = await TWStorage.runAiAgent({
+        chapterId: chId,
+        workflow: wfId,
+        roleId: state.roleId,
+        prompt: promptText || getWorkflowLabel(wfId),
+        workingDraftText: (freshCtx && freshCtx.chapter && freshCtx.chapter.content) || '',
+        useDemoV119Fixture: Boolean(state.useDemoV119Fixture),
+        bypassDedup: true
+      }, state.abortCtrl ? state.abortCtrl.signal : undefined);
+
+      var data = res.data || {};
+      var formattedSources = Array.isArray(data.sources)
+        ? data.sources.slice(0, 8).map(function (s) {
+            return typeof s === 'string' ? s : ((s.code || s.id || '') + (s.tier ? ' (' + s.tier + ')' : ''));
+          })
+        : [];
+      if (!res.ok || !data.ok) {
+        state.messages.push({
+          id: 'ai_err_' + Date.now(),
+          roleId: state.roleId,
+          roleName: role.name + ' · ' + getWorkflowLabel(wfId),
+          roleColor: '#F43F5E',
+          tagLabel: data.code || ('HTTP ' + res.status),
+          userPrompt: promptText || getWorkflowLabel(wfId),
+          text: '',
+          blocked: {
+            code: data.code || 'CANON_BLOCKED',
+            error: data.error || 'Permintaan AI diblokir oleh backend.',
+            reasons: data.blockedReasons || data.violations || [],
+            canonVersion: data.canonVersion || '',
+            flkrStatus: data.flkrStatus || ''
+          },
+          retryMeta: { prompt: promptText, workflow: wfId },
+          usedContext: formattedSources,
+          proposal: null,
+          createdAt: new Date().toISOString()
+        });
+        state.statusText = (data.code || 'BLOCKED') + ' · ' + chId;
+      } else {
+        var proposalObj = data.proposedText !== null && data.proposedText !== undefined
+          ? {
+              title: 'Usulan ' + (data.workflow && data.workflow.label ? data.workflow.label : wfId),
+              chapterId: data.chapterId,
+              canonVersion: data.canonVersion,
+              draftRevisionId: data.draftRevisionId,
+              clientFingerprintAtRequest: sentFingerprint,
+              afterText: data.proposedText,
+              diff: data.diff,
+              status: 'pending',
+              conflictMessage: ''
+            }
+          : null;
+
+        var summaryText = (data.workflow && data.workflow.multiStage)
+          ? ('Alur ' + data.workflow.label + ' selesai dalam ' + (data.stages ? data.stages.length : 1) + ' tahap agent pada ' + data.chapterId + ' (' + data.canonVersion + ').')
+          : ((data.stages && data.stages[0] && data.stages[0].summary) || 'Analisis selesai.');
+
+        state.messages.push({
+          id: 'ai_ok_' + Date.now(),
+          roleId: state.roleId,
+          roleName: (data.workflow && data.workflow.label) || role.name,
+          roleColor: role.color,
+          tagLabel: (data.providerId || 'demo').toUpperCase() + ' · ' + (data.canonVersion || ''),
+          userPrompt: promptText || getWorkflowLabel(wfId),
+          text: summaryText + (data.manuscriptStatus === 'BELUM_TERSEDIA' ? '\nCatatan: ' + data.manuscriptNotice : ''),
+          stages: data.stages || [],
+          auditFindings: data.auditFindings || [],
+          promptInjection: data.promptInjection || null,
+          contextMinimization: data.contextMinimization || null,
+          usedContext: formattedSources.length ? formattedSources : [chId],
+          proposal: proposalObj,
+          createdAt: new Date().toISOString()
+        });
+        state.statusText = proposalObj ? 'USULAN SIAP (BELUM DISIMPAN)' : 'AUDIT SELESAI · MOCK';
+      }
+    } catch (err) {
+      if (state.app && state.app.handleCloudAuthError && state.app.handleCloudAuthError(err)) {
+        state.busy = false;
+        return;
+      }
+      var cancelled = err && err.name === 'AbortError';
+      state.messages.push({
+        id: 'ai_net_' + Date.now(),
+        roleId: state.roleId,
+        roleName: role.name,
+        roleColor: '#F43F5E',
+        tagLabel: cancelled ? 'DIBATALKAN' : 'GALAT',
+        userPrompt: promptText || getWorkflowLabel(wfId),
+        text: cancelled ? 'Permintaan AI dibatalkan oleh pengarang.' : ('Gagal menghubungi /api/ai-agent: ' + ((err && err.message) || 'kesalahan jaringan.')),
+        proposal: null,
+        createdAt: new Date().toISOString()
+      });
+      state.statusText = cancelled ? 'DIBATALKAN' : 'GALAT KONEKSI';
+    } finally {
+      state.busy = false;
+      state.abortCtrl = null;
+      if (state.messages.length > 24) state.messages = state.messages.slice(-24);
+      render();
+    }
   }
 
   function handleProposalDecision(msgId, decision) {
@@ -306,23 +567,44 @@
     if (!target || !target.proposal || target.proposal.status !== 'pending') return;
 
     if (decision === 'accept') {
+      /* Optimistic Concurrency Check — blokir penerapan otomatis jika bab atau isi naskah telah berubah */
+      var curCtx = (root.TWWriterView && root.TWWriterView.getActiveContext) ? root.TWWriterView.getActiveContext() : null;
+      var curChId = curCtx && curCtx.chapterId;
+      var curFingerprint = (root.TWWriterView && typeof root.TWWriterView.getDraftFingerprint === 'function')
+        ? root.TWWriterView.getDraftFingerprint()
+        : null;
+
+      if (curChId && target.proposal.chapterId && curChId !== target.proposal.chapterId) {
+        target.proposal.status = 'conflict';
+        target.proposal.conflictMessage = 'Bab aktif sekarang (' + curChId + ') berbeda dengan bab asal usulan (' + target.proposal.chapterId + '). Buka kembali ' + target.proposal.chapterId + ' atau jalankan ulang permintaan.';
+        state.statusText = 'KONFLIK BAB · DIBLOKIR';
+        if (state.app) state.app.toast('Penerapan diblokir: bab aktif berubah sejak usulan dibuat.');
+        render();
+        return;
+      }
+
+      if (curFingerprint !== null && target.proposal.clientFingerprintAtRequest !== undefined && curFingerprint !== target.proposal.clientFingerprintAtRequest) {
+        target.proposal.status = 'conflict';
+        target.proposal.conflictMessage = 'Naskah pada ' + target.proposal.chapterId + ' telah disunting sejak usulan dibuat (optimistic concurrency). Jalankan ulang permintaan AI agar tidak menimpa suntingan terbaru Anda.';
+        state.statusText = 'KONFLIK REVISI · DIBLOKIR';
+        if (state.app) state.app.toast('Konflik revisi terdeteksi: usulan diblokir agar suntingan terbaru tidak tertimpa.');
+        render();
+        return;
+      }
+
       if (root.TWWriterView && typeof root.TWWriterView.applyExternalRevision === 'function') {
         root.TWWriterView.applyExternalRevision(
           target.proposal.afterText,
-          'Sebelum ' + target.roleName + ' (Simulasi)'
+          'Sebelum ' + target.roleName + ' (Usulan AI Tahap 4)'
         );
       }
       target.proposal.status = 'accepted';
-      state.statusText = 'USULAN DITERIMA · SIMULASI';
-      if (state.app) state.app.toast(isEn()
-        ? ('Simulation proposal from ' + target.roleName + ' applied (Undo supported).')
-        : ('Usulan simulasi ' + target.roleName + ' diterapkan ke naskah (dapat di-Undo).'));
+      state.statusText = 'USULAN DITERAPKAN (DAPAT DI-UNDO)';
+      if (state.app) state.app.toast('Usulan diterapkan ke editor ' + target.proposal.chapterId + ' (snapshot cadangan tersimpan).');
     } else {
       target.proposal.status = 'rejected';
-      state.statusText = 'USULAN DITOLAK · SIMULASI';
-      if (state.app) state.app.toast(isEn()
-        ? 'Simulation proposal rejected; manuscript unchanged.'
-        : 'Usulan simulasi ditolak; naskah tetap utuh.');
+      state.statusText = 'USULAN DITOLAK';
+      if (state.app) state.app.toast('Usulan AI ditolak; naskah tetap utuh.');
     }
     render();
   }
@@ -355,6 +637,20 @@
       });
     }
 
+    var ctrlBtn = panel.querySelector('#ai-open-control-center');
+    if (ctrlBtn) {
+      ctrlBtn.addEventListener('click', function () {
+        if (root.TWAiControlCenter) root.TWAiControlCenter.open('provider');
+      });
+    }
+
+    panel.querySelectorAll('[data-open-aicc-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (root.TWAiControlCenter) root.TWAiControlCenter.open(btn.getAttribute('data-open-aicc-tab'));
+      });
+    });
+
     panel.querySelectorAll('[data-ai-snap]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -384,9 +680,9 @@
           }
           return;
         }
-        if (dy < -30) {
+        if (dy < -30 && root.TWAiAgentSim) {
           setMobileSnap(root.TWAiAgentSim.nextSheetSnap(state.mobileSnap, 'up'));
-        } else if (dy > 30) {
+        } else if (dy > 30 && root.TWAiAgentSim) {
           setMobileSnap(root.TWAiAgentSim.nextSheetSnap(state.mobileSnap, 'down'));
         }
       });
@@ -395,24 +691,65 @@
     panel.querySelectorAll('[data-ai-role]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.roleId = btn.getAttribute('data-ai-role');
-        state.statusText = 'SIAGA · SIMULASI';
+        if (ROLE_DEFAULT_WORKFLOW[state.roleId]) {
+          state.workflowId = ROLE_DEFAULT_WORKFLOW[state.roleId];
+        }
+        state.statusText = 'SIAGA · ' + getRoleMeta(state.roleId).shortName.toUpperCase();
         render();
       });
     });
 
-    panel.querySelectorAll('[data-ai-ctx]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-ai-ctx');
-        var idx = state.enabledContext.indexOf(id);
-        if (idx === -1) state.enabledContext.push(id);
-        else if (state.enabledContext.length > 1) state.enabledContext.splice(idx, 1);
+    var wfSel = panel.querySelector('#ai-workflow-select');
+    if (wfSel) {
+      wfSel.addEventListener('change', function () {
+        state.workflowId = wfSel.value;
+        for (var i = 0; i < WORKFLOWS.length; i++) {
+          if (WORKFLOWS[i].id === state.workflowId) {
+            state.roleId = WORKFLOWS[i].role;
+            break;
+          }
+        }
         render();
+      });
+    }
+
+    var runWfBtn = panel.querySelector('#ai-run-workflow-btn');
+    if (runWfBtn) {
+      runWfBtn.addEventListener('click', function () {
+        executeWorkflow(getWorkflowLabel(state.workflowId), state.workflowId);
+      });
+    }
+
+    var demoToggle = panel.querySelector('#ai-demo-v119-toggle');
+    if (demoToggle) {
+      demoToggle.addEventListener('change', function () {
+        state.useDemoV119Fixture = demoToggle.checked;
+        state.statusText = state.useDemoV119Fixture ? 'FIXTURE UJI v1.19-MOCK AKTIF' : 'MODE KETAT v1.18 (CANON BLOCKED)';
+        render();
+      });
+    }
+
+    panel.querySelectorAll('[data-enable-demo-flkr]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mid = btn.getAttribute('data-enable-demo-flkr');
+        var retry = null;
+        for (var i = 0; i < state.messages.length; i++) {
+          if (state.messages[i].id === mid && state.messages[i].retryMeta) {
+            retry = state.messages[i].retryMeta;
+            break;
+          }
+        }
+        state.useDemoV119Fixture = true;
+        executeWorkflow(retry ? retry.prompt : getWorkflowLabel(state.workflowId), retry ? retry.workflow : state.workflowId);
       });
     });
 
     panel.querySelectorAll('[data-ai-qa]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        runSimulation(btn.textContent, btn.getAttribute('data-ai-qa'));
+        var qaId = btn.getAttribute('data-ai-qa');
+        var mappedWf = QA_TO_WORKFLOW[qaId] || state.workflowId;
+        state.workflowId = mappedWf;
+        executeWorkflow(btn.textContent, mappedWf);
       });
     });
 
@@ -427,6 +764,13 @@
       });
     });
 
+    var cancelBtn = panel.querySelector('#ai-chat-cancel');
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function () {
+        if (state.abortCtrl) state.abortCtrl.abort();
+      });
+    }
+
     var form = panel.querySelector('#ai-chat-form');
     if (form) {
       form.addEventListener('submit', function (e) {
@@ -435,7 +779,7 @@
         var val = inp ? inp.value.trim() : '';
         if (!val) return;
         inp.value = '';
-        runSimulation(val, '');
+        executeWorkflow(val, state.workflowId);
       });
     }
   }

@@ -56,6 +56,7 @@ const STATIC_FILES = {
   '/js/cards-view.js': '/js/cards-view.js',
   '/js/writer-engine.js': '/js/writer-engine.js',
   '/js/ai-agent-sim.js': '/js/ai-agent-sim.js',
+  '/js/ai-control-center.js': '/js/ai-control-center.js',
   '/js/ai-agent-panel.js': '/js/ai-agent-panel.js',
   '/js/writer-view.js': '/js/writer-view.js',
   '/js/app.js': '/js/app.js'
@@ -75,7 +76,52 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 };
 
+const BACKEND_APP_VERSION = process.env.BACKEND_APP_VERSION || 'v1.26-phase5a-hardening';
 let backupCreatedThisSession = false;
+let cachedAiRuntimePromise = null;
+let cachedParsedBible = { mtimeMs: 0, md: '', doc: null };
+
+async function getAiRuntime() {
+  if (!cachedAiRuntimePromise) {
+    cachedAiRuntimePromise = (async () => {
+      const TWParser = require('./js/parser.js');
+      const [engine, providers, orch] = await Promise.all([
+        import('./worker/canon-knowledge-engine.js'),
+        import('./worker/ai-providers.js'),
+        import('./worker/ai-orchestrator.js')
+      ]);
+      return {
+        TWParser,
+        engine,
+        providers,
+        service: orch.createAiAgentService({ requireDistributedStoreForLive: true })
+      };
+    })();
+  }
+  return cachedAiRuntimePromise;
+}
+
+function loadLocalBibleParsed(TWParser) {
+  if (!fs.existsSync(BIBLE_PATH)) return { md: '', doc: null };
+  const stat = fs.statSync(BIBLE_PATH);
+  if (cachedParsedBible.doc && cachedParsedBible.mtimeMs === stat.mtimeMs) {
+    return { md: cachedParsedBible.md, doc: cachedParsedBible.doc };
+  }
+  const md = fs.readFileSync(BIBLE_PATH, 'utf8');
+  const doc = TWParser.parse(md);
+  cachedParsedBible = { mtimeMs: stat.mtimeMs, md, doc };
+  return { md, doc };
+}
+
+function readLocalChapter(cid) {
+  const file = path.join(CHAPTERS_DIR, `${cid}.json`);
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
 
 function sendJson(res, status, obj, extraHeaders = null) {
   const payload = JSON.stringify(obj);
@@ -327,6 +373,12 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         mode: auth.authRequired ? 'cloud' : 'disk',
         appVersion: '1.20.0',
+        backendVersion: BACKEND_APP_VERSION,
+        assetDeliveryMode: 'local_disk',
+        frontendAssetRef: 'local-workspace',
+        immutableAssetsConfigured: false,
+        aiControlDbBound: false,
+        oauthDiagnosticsEnabled: process.env.MCP_OAUTH_DIAGNOSTICS === '1',
         mcpEnabled: false,
         mcpToolsCount: 10,
         aiProviderStatus: 'NOT_CONFIGURED',
@@ -339,7 +391,7 @@ const server = http.createServer(async (req, res) => {
         user: auth.user,
         hasBible,
         updatedAt
-      });
+      }, { 'X-TW-Backend-Version': BACKEND_APP_VERSION });
     }
 
     if (pathname === '/api/auth/google/login' && req.method === 'GET') {
@@ -620,6 +672,184 @@ const server = http.createServer(async (req, res) => {
           savedAt: chapter.updatedAt
         });
       }
+    }
+
+    if (pathname.startsWith('/api/ai-agent')) {
+      const clientVersion = String(req.headers['x-tw-frontend-version'] || '').trim();
+      if (clientVersion && clientVersion !== BACKEND_APP_VERSION) {
+        return sendJson(res, 426, {
+          ok: false,
+          code: 'VERSION_MISMATCH',
+          error: `Versi frontend (${clientVersion}) tidak sinkron dengan backend (${BACKEND_APP_VERSION}).`,
+          expectedBackendVersion: BACKEND_APP_VERSION,
+          receivedFrontendVersion: clientVersion
+        }, { 'X-TW-Backend-Version': BACKEND_APP_VERSION });
+      }
+    }
+
+    if (pathname === '/api/ai-agent/config') {
+      const auth = getLocalAuthStatus(req);
+      if (!auth.unlocked) {
+        return sendJson(res, 401, { ok: false, code: 'AUTH_REQUIRED', error: 'Autentikasi diperlukan.' });
+      }
+      const rt = await getAiRuntime();
+      if (req.method === 'GET') {
+        const ws = readWorkspace();
+        const summary = await rt.service.getConfigSummary(ws, process.env);
+        return sendJson(res, 200, summary, { 'X-TW-Backend-Version': BACKEND_APP_VERSION });
+      }
+      if (req.method === 'PUT') {
+        if (auth.authRequired && !checkCsrfRequest(req, origin)) {
+          return sendJson(res, 403, { ok: false, error: 'Permintaan lintas origin ditolak.' });
+        }
+        const raw = await readBody(req, 256 * 1024);
+        const body = JSON.parse(raw || '{}');
+        const ws = readWorkspace();
+        ws.aiConfig = rt.providers.sanitizeAiConfig(body, ws.aiConfig);
+        writeWorkspace(ws);
+        const summary = await rt.service.getConfigSummary(ws, process.env);
+        return sendJson(res, 200, {
+          ...summary,
+          savedAt: new Date().toISOString()
+        }, { 'X-TW-Backend-Version': BACKEND_APP_VERSION });
+      }
+      return sendJson(res, 405, { ok: false, error: 'Method Not Allowed' });
+    }
+
+    if (pathname === '/api/ai-agent/history' && req.method === 'GET') {
+      const auth = getLocalAuthStatus(req);
+      if (!auth.unlocked) {
+        return sendJson(res, 401, { ok: false, code: 'AUTH_REQUIRED', error: 'Autentikasi diperlukan.' });
+      }
+      const rt = await getAiRuntime();
+      const hist = await rt.service.getActivityHistory({ env: process.env });
+      return sendJson(res, 200, hist, { 'X-TW-Backend-Version': BACKEND_APP_VERSION });
+    }
+
+    if (pathname === '/api/ai-agent/audit-report' && req.method === 'GET') {
+      const auth = getLocalAuthStatus(req);
+      if (!auth.unlocked) {
+        return sendJson(res, 401, { ok: false, code: 'AUTH_REQUIRED', error: 'Autentikasi diperlukan.' });
+      }
+      const rt = await getAiRuntime();
+      const { md, doc } = loadLocalBibleParsed(rt.TWParser);
+      if (!doc) return sendJson(res, 404, { ok: false, error: 'Story Bible lokal belum ditemukan.' });
+      return sendJson(res, 200, {
+        ok: true,
+        version: rt.engine.validateCanonVersion(doc, { sourceKind: 'local_fixture', rawMarkdown: md }),
+        integrity: rt.engine.auditStructuralIntegrity(doc)
+      });
+    }
+
+    if (pathname === '/api/ai-agent/emergency-stop' && req.method === 'POST') {
+      const auth = getLocalAuthStatus(req);
+      if (!auth.unlocked) {
+        return sendJson(res, 401, { ok: false, code: 'AUTH_REQUIRED', error: 'Autentikasi diperlukan.' });
+      }
+      if (auth.authRequired && !checkCsrfRequest(req, origin)) {
+        return sendJson(res, 403, { ok: false, error: 'Permintaan lintas origin ditolak.' });
+      }
+      const rt = await getAiRuntime();
+      const raw = await readBody(req, 64 * 1024);
+      const body = JSON.parse(raw || '{}');
+      const active = Boolean(body && body.active);
+      const ws = readWorkspace();
+      ws.aiConfig = rt.providers.sanitizeAiConfig({ ...(ws.aiConfig || {}), emergencyStop: active }, ws.aiConfig);
+      writeWorkspace(ws);
+      const stopRes = await rt.service.setEmergencyStop(active, {
+        updatedBy: (auth.user && auth.user.email) || 'local',
+        env: process.env
+      });
+      const summary = await rt.service.getConfigSummary(ws, process.env);
+      return sendJson(res, 200, { ...stopRes, summary }, { 'X-TW-Backend-Version': BACKEND_APP_VERSION });
+    }
+
+    if (pathname === '/api/ai-agent/test-connection' && req.method === 'POST') {
+      const auth = getLocalAuthStatus(req);
+      if (!auth.unlocked) {
+        return sendJson(res, 401, { ok: false, code: 'AUTH_REQUIRED', error: 'Autentikasi diperlukan.' });
+      }
+      if (auth.authRequired && !checkCsrfRequest(req, origin)) {
+        return sendJson(res, 403, { ok: false, error: 'Permintaan lintas origin ditolak.' });
+      }
+      const rt = await getAiRuntime();
+      const raw = await readBody(req, 64 * 1024);
+      const body = JSON.parse(raw || '{}');
+      const ws = readWorkspace();
+      const result = await rt.service.testConnection({
+        providerId: body && typeof body.providerId === 'string' ? body.providerId : undefined,
+        explicitConsent: Boolean(body && body.explicitConsent === true),
+        workspace: ws,
+        env: process.env
+      });
+      return sendJson(res, result.status, result.payload);
+    }
+
+    if (pathname === '/api/ai-agent/models' && req.method === 'GET') {
+      const auth = getLocalAuthStatus(req);
+      if (!auth.unlocked) {
+        return sendJson(res, 401, { ok: false, code: 'AUTH_REQUIRED', error: 'Autentikasi diperlukan.' });
+      }
+      const rt = await getAiRuntime();
+      const ws = readWorkspace();
+      const providerId = reqUrl.searchParams.get('provider') || undefined;
+      const result = await rt.service.discoverModels({
+        providerId,
+        workspace: ws,
+        env: process.env
+      });
+      return sendJson(res, result.status, result.payload);
+    }
+
+    if (pathname === '/api/ai-agent/benchmark' && req.method === 'POST') {
+      const auth = getLocalAuthStatus(req);
+      if (!auth.unlocked) {
+        return sendJson(res, 401, { ok: false, code: 'AUTH_REQUIRED', error: 'Autentikasi diperlukan.' });
+      }
+      if (auth.authRequired && !checkCsrfRequest(req, origin)) {
+        return sendJson(res, 403, { ok: false, error: 'Permintaan lintas origin ditolak.' });
+      }
+      const rt = await getAiRuntime();
+      const raw = await readBody(req, 64 * 1024);
+      const body = JSON.parse(raw || '{}');
+      const result = await rt.service.runBenchmark({
+        candidates: body && Array.isArray(body.candidates) ? body.candidates : null
+      });
+      return sendJson(res, result.status, result.payload);
+    }
+
+    if (pathname === '/api/ai-agent' && req.method === 'POST') {
+      const auth = getLocalAuthStatus(req);
+      if (!auth.unlocked) {
+        return sendJson(res, 401, { ok: false, code: 'AUTH_REQUIRED', error: 'Autentikasi diperlukan.' });
+      }
+      if (auth.authRequired && !checkCsrfRequest(req, origin)) {
+        return sendJson(res, 403, { ok: false, error: 'Permintaan lintas origin ditolak.' });
+      }
+      const rt = await getAiRuntime();
+      const raw = await readBody(req, 512 * 1024);
+      let body = null;
+      try { body = JSON.parse(raw || '{}'); } catch { body = null; }
+      const { md, doc } = loadLocalBibleParsed(rt.TWParser);
+      const ws = readWorkspace();
+      const actorKey = (auth.user && auth.user.email) || req.socket.remoteAddress || 'local';
+      const controller = new AbortController();
+      req.on('close', () => {
+        if (!res.writableEnded) controller.abort();
+      });
+
+      const result = await rt.service.handleAgentRequest({
+        body,
+        actorKey,
+        doc,
+        rawMarkdown: md,
+        sourceKind: 'local_fixture',
+        workspace: ws,
+        loadChapter: async (cid) => readLocalChapter(cid),
+        env: process.env,
+        signal: controller.signal
+      });
+      return sendJson(res, result.status, result.payload);
     }
 
     /* Static frontend files (Allowlist ketat — mencegah kebocoran berkas internal) */

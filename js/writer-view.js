@@ -343,6 +343,16 @@
     renderWriterView();
   }
 
+  function getDraftFingerprint() {
+    var txt = String(state.activeId || '') + '\n' + String((state.chapter && state.chapter.content) || '');
+    var h = 2166136261;
+    for (var i = 0; i < txt.length; i++) {
+      h ^= txt.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'fp_' + (h >>> 0).toString(16).padStart(8, '0') + '_' + txt.length;
+  }
+
   function getActiveContext() {
     var doc = state.app && state.app.doc;
     var card = doc && doc.cardMap ? (doc.cardMap[state.activeId] || doc.cards[0]) : null;
@@ -355,6 +365,7 @@
       meta: meta,
       doc: doc,
       prevHandover: state.prevHandover,
+      draftFingerprint: getDraftFingerprint(),
       dictionFindings: analyzeDiction(ch.content || ''),
       stats: computeDraftStats(ch.content || '', card),
       gates: GATES,
@@ -628,7 +639,6 @@
             '<button type="button" class="btn btn-ghost btn-sm" id="wr-next-ch" ' + (nextCard ? '' : 'disabled') + ' aria-label="' + esc(tr('writer.nextCh', 'Bab berikutnya')) + '">' + (nextCard ? ('<span class="btn-label-hide-sm">' + nextCard.id + '</span> ') : '') + '→</button>' +
             '<select id="wr-status-select" class="select wr-status-select" aria-label="Status penulisan bab">' + statusOpts + '</select>' +
           '</div>' +
-
           '<div class="writer-header-group wr-actions-group">' +
             '<div class="canvas-mode-switch" role="tablist" aria-label="Mode Kanvas Naskah">' +
               '<button type="button" class="btn ' + (state.canvasMode === 'edit' ? 'btn-primary' : 'btn-ghost') + ' btn-xs" data-canvas-mode="edit">' + esc(tr('writer.modeEdit', 'Tulis')) + '</button>' +
@@ -641,8 +651,9 @@
             inlineSecondaryHtml +
             toolsPopoverHtml +
             '<button type="button" class="btn ' + (state.zenMode ? 'btn-primary' : 'btn-ghost') + ' btn-sm" id="wr-zen-btn">' + esc(state.zenMode ? tr('writer.focusExit', 'Keluar Fokus') : tr('writer.focusEnter', 'Fokus')) + '</button>' +
-            '<button type="button" class="btn ' + (agentOpen ? 'btn-primary' : 'btn-ai-toggle') + ' btn-sm" id="wr-ai-toggle-btn" title="AI Writing Agent (Simulasi)">' +
-              '<span>AI</span><span class="sim-chip">' + esc(tr('ai.demoBadge', 'DEMO')) + '</span>' +
+            '<button type="button" class="btn btn-ghost btn-xs" id="wr-ai-control-btn" title="Buka AI Control Center (Provider, Model, Privasi ZDR &amp; Integritas Kanon)">Kontrol AI</button>' +
+            '<button type="button" class="btn ' + (agentOpen ? 'btn-primary' : 'btn-ai-toggle') + ' btn-sm" id="wr-ai-toggle-btn" title="Buka/Tutup Panel AI Writing Agent (Tahap 5A)">' +
+              '<span>AI</span><span class="sim-chip">MOCK</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
@@ -1198,6 +1209,13 @@
       renderWriterView();
     });
 
+    var aiControlBtn = container.querySelector('#wr-ai-control-btn');
+    if (aiControlBtn) aiControlBtn.addEventListener('click', function () {
+      if (root.TWAiControlCenter && typeof root.TWAiControlCenter.open === 'function') {
+        root.TWAiControlCenter.open('provider');
+      }
+    });
+
     var aiToggle = container.querySelector('#wr-ai-toggle-btn');
     if (aiToggle) aiToggle.addEventListener('click', function () {
       if (root.TWAiAgentPanel && typeof root.TWAiAgentPanel.toggle === 'function') {
@@ -1449,6 +1467,7 @@
     render: renderWriterView,
     openChapter: openChapter,
     getActiveContext: getActiveContext,
+    getDraftFingerprint: getDraftFingerprint,
     applyExternalRevision: applyExternalRevision,
     setZenMode: setZenMode,
     GATES: GATES

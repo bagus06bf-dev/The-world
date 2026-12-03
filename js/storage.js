@@ -32,10 +32,15 @@
     }
   };
 
+  var FRONTEND_APP_VERSION = 'v1.26-phase5a-hardening';
   var serverMode = null;
   var serverMeta = {
     mode: 'local',
     appVersion: '1.20.0',
+    backendVersion: FRONTEND_APP_VERSION,
+    assetDeliveryMode: 'local',
+    frontendAssetRef: null,
+    aiControlDbBound: false,
     mcpEnabled: false,
     mcpToolsCount: 10,
     aiProviderStatus: 'NOT_CONFIGURED',
@@ -71,7 +76,7 @@
   }
 
   function authHeaders(extra, isMutation) {
-    var h = Object.assign({}, extra || {});
+    var h = Object.assign({ 'X-TW-Frontend-Version': FRONTEND_APP_VERSION }, extra || {});
     if (isMutation) h['X-Requested-With'] = 'TWStudio';
     var key = getWriterKey();
     if (key) h['X-Writer-Key'] = key;
@@ -90,6 +95,10 @@
     serverMeta = {
       mode: mode,
       appVersion: (json && json.appVersion) || '1.20.0',
+      backendVersion: (json && json.backendVersion) || FRONTEND_APP_VERSION,
+      assetDeliveryMode: (json && json.assetDeliveryMode) || mode,
+      frontendAssetRef: (json && json.frontendAssetRef) || null,
+      aiControlDbBound: !!(json && json.aiControlDbBound),
       mcpEnabled: !!(json && json.mcpEnabled),
       mcpToolsCount: Number(json && json.mcpToolsCount) || 10,
       aiProviderStatus: (json && json.aiProviderStatus) || 'NOT_CONFIGURED',
@@ -520,6 +529,119 @@
     });
   }
 
+  /* ---------- Phase 4: AI Knowledge Engine & Control Center API ---------- */
+
+  async function getAiConfig() {
+    return await remoteGet('api/ai-agent/config', false, 'Gagal memuat konfigurasi AI Control Center.');
+  }
+
+  async function saveAiConfig(cfg) {
+    return await remotePut(
+      'api/ai-agent/config',
+      JSON.stringify(cfg || {}),
+      'application/json; charset=utf-8',
+      'Gagal menyimpan konfigurasi AI.'
+    );
+  }
+
+  async function getAiHistory() {
+    return await remoteGet('api/ai-agent/history', false, 'Gagal memuat riwayat aktivitas AI.');
+  }
+
+  async function getAiAuditReport() {
+    return await remoteGet('api/ai-agent/audit-report', false, 'Gagal memuat laporan integritas kanon.');
+  }
+
+  async function runAiAgent(payload, signal) {
+    var res = await fetch('api/ai-agent', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: authHeaders({ 'Content-Type': 'application/json; charset=utf-8' }, true),
+      body: JSON.stringify(payload || {}),
+      signal: signal
+    });
+    if (res.status === 401) {
+      var unauthData = null;
+      try { unauthData = await res.json(); } catch (e) { /* abaikan */ }
+      throw handleUnauthorizedPayload(unauthData);
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* abaikan */ }
+    return {
+      ok: res.ok,
+      status: res.status,
+      data: data || { ok: false, code: 'INVALID_RESPONSE', error: 'Respons server AI tidak valid.' }
+    };
+  }
+
+  async function setAiEmergencyStop(active) {
+    var res = await fetch('api/ai-agent/emergency-stop', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: authHeaders({ 'Content-Type': 'application/json; charset=utf-8' }, true),
+      body: JSON.stringify({ active: Boolean(active) })
+    });
+    if (res.status === 401) {
+      var unauthData = null;
+      try { unauthData = await res.json(); } catch (e) { /* abaikan */ }
+      throw handleUnauthorizedPayload(unauthData);
+    }
+    var data = await res.json();
+    if (!res.ok) throw new Error((data && data.error) || 'Gagal mengubah status Emergency Stop.');
+    return data;
+  }
+
+  async function testAiConnection(providerId, explicitConsent) {
+    var res = await fetch('api/ai-agent/test-connection', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: authHeaders({ 'Content-Type': 'application/json; charset=utf-8' }, true),
+      body: JSON.stringify({ providerId: providerId, explicitConsent: explicitConsent === true })
+    });
+    if (res.status === 401) {
+      var unauthData = null;
+      try { unauthData = await res.json(); } catch (e) { /* abaikan */ }
+      throw handleUnauthorizedPayload(unauthData);
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* abaikan */ }
+    return { ok: res.ok, status: res.status, data: data || { ok: false, error: 'Respons uji koneksi tidak valid.' } };
+  }
+
+  async function discoverAiModels(providerId) {
+    var url = 'api/ai-agent/models' + (providerId ? ('?provider=' + encodeURIComponent(providerId)) : '');
+    var res = await fetch(url, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: authHeaders({}, false)
+    });
+    if (res.status === 401) {
+      var unauthData = null;
+      try { unauthData = await res.json(); } catch (e) { /* abaikan */ }
+      throw handleUnauthorizedPayload(unauthData);
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* abaikan */ }
+    return { ok: res.ok, status: res.status, data: data || { ok: false, models: [] } };
+  }
+
+  async function runAiBenchmark(candidates) {
+    var res = await fetch('api/ai-agent/benchmark', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: authHeaders({ 'Content-Type': 'application/json; charset=utf-8' }, true),
+      body: JSON.stringify({ candidates: Array.isArray(candidates) ? candidates : undefined })
+    });
+    if (res.status === 401) {
+      var unauthData = null;
+      try { unauthData = await res.json(); } catch (e) { /* abaikan */ }
+      throw handleUnauthorizedPayload(unauthData);
+    }
+    var data = await res.json();
+    if (!res.ok) throw new Error((data && data.error) || 'Gagal menjalankan benchmark sintetis.');
+    return data;
+  }
+
   root.TWStorage = {
     detectMode: detectMode,
     refreshAuthState: refreshAuthState,
@@ -549,6 +671,15 @@
     saveWorkspace: saveWorkspace,
     loadChapter: loadChapter,
     saveChapter: saveChapter,
+    getAiConfig: getAiConfig,
+    saveAiConfig: saveAiConfig,
+    getAiHistory: getAiHistory,
+    getAiAuditReport: getAiAuditReport,
+    runAiAgent: runAiAgent,
+    setAiEmergencyStop: setAiEmergencyStop,
+    testAiConnection: testAiConnection,
+    discoverAiModels: discoverAiModels,
+    runAiBenchmark: runAiBenchmark,
     downloadFile: downloadFile,
     readUploadedFile: readUploadedFile
   };
