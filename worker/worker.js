@@ -16,6 +16,18 @@ import {
   verifyMcpBearerToken
 } from './oauth.js';
 import { handleMcpHttpRequest } from './mcp-tools.js';
+import TWParser from '../js/parser.js';
+import { auditStructuralIntegrity, validateCanonVersion } from './canon-knowledge-engine.js';
+import { createDefaultAiConfig, sanitizeAiConfig } from './ai-providers.js';
+import { createAiAgentService } from './ai-orchestrator.js';
+import { createD1AiControlStore } from './ai-control-store.js';
+
+const BACKEND_APP_VERSION = 'v1.26-phase5a-hardening';
+const AI_AGENT_SERVICE = createAiAgentService({ requireDistributedStoreForLive: true });
+
+function getRequestAiControlStore(env) {
+  return env && env.AI_CONTROL_DB ? createD1AiControlStore(env.AI_CONTROL_DB) : null;
+}
 
 const BIBLE_KEY = 'bible:main';
 const BIBLE_META_KEY = 'meta:bible';
@@ -37,9 +49,7 @@ const ASSET_MEM_TTL_MS = 60 * 1000; // 60 detik
 const PIN_MAX_FAILURES = 5;
 const PIN_LOCKOUT_MS = 15 * 60 * 1000; // 15 menit
 
-const ASSET_VERSION = 'v1.23-ui-phase3';
-const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/bagus06bf-dev/The-world/main';
-const GITHUB_RAW_BIBLE = GITHUB_RAW_BASE + '/data/bible.md';
+const GITHUB_RAW_REPO = 'https://raw.githubusercontent.com/bagus06bf-dev/The-world';
 const PBKDF2_ITERATIONS = 100000;
 
 const MEMORY_ASSETS = new Map();
@@ -94,6 +104,7 @@ const STATIC_ASSETS = {
   '/js/cards-view.js': { file: '/js/cards-view.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/writer-engine.js': { file: '/js/writer-engine.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/ai-agent-sim.js': { file: '/js/ai-agent-sim.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
+  '/js/ai-control-center.js': { file: '/js/ai-control-center.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/ai-agent-panel.js': { file: '/js/ai-agent-panel.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/writer-view.js': { file: '/js/writer-view.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' },
   '/js/app.js': { file: '/js/app.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }
@@ -496,7 +507,8 @@ function mergeWorkspace(parsed) {
     chapterMeta: obj.chapterMeta && typeof obj.chapterMeta === 'object' ? obj.chapterMeta : {},
     pinnedRefs: Array.isArray(obj.pinnedRefs) ? obj.pinnedRefs : DEFAULT_WORKSPACE.pinnedRefs.slice(),
     recentChapters: Array.isArray(obj.recentChapters) ? obj.recentChapters : [],
-    settings: { ...DEFAULT_WORKSPACE.settings, ...(obj.settings || {}) }
+    settings: { ...DEFAULT_WORKSPACE.settings, ...(obj.settings || {}) },
+    aiConfig: sanitizeAiConfig(obj.aiConfig, createDefaultAiConfig())
   };
 }
 
@@ -518,11 +530,70 @@ async function saveBibleToKv(env, md) {
   return { bytes, updatedAt };
 }
 
+function resolveStaticAssetConfig(env) {
+  if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
+    return {
+      mode: 'cloudflare_static_assets',
+      immutable: true,
+      ref: 'cloudflare-assets-bundle',
+      baseUrl: null
+    };
+  }
+  const sha = env && typeof env.FRONTEND_ASSET_SHA === 'string' ? env.FRONTEND_ASSET_SHA.trim() : '';
+  if (/^[0-9a-f]{40}$/i.test(sha)) {
+    const cleanSha = sha.toLowerCase();
+    return {
+      mode: 'pinned_commit_sha',
+      immutable: true,
+      ref: cleanSha,
+      baseUrl: `${GITHUB_RAW_REPO}/${cleanSha}`
+    };
+  }
+  // SEC-06: Tolak pengambilan aset dari branch mutable "main" secara fail-closed!
+  return {
+    mode: 'unconfigured_fail_closed',
+    immutable: false,
+    ref: null,
+    baseUrl: null
+  };
+}
+
+function getEffectiveBackendVersion(env) {
+  const v = env && typeof env.BACKEND_APP_VERSION === 'string' ? env.BACKEND_APP_VERSION.trim() : '';
+  return v || BACKEND_APP_VERSION;
+}
+
+function checkFrontendVersionSync(request, env) {
+  const clientVersion = String(request.headers.get('X-TW-Frontend-Version') || '').trim();
+  if (!clientVersion) return null;
+  const expected = getEffectiveBackendVersion(env);
+  if (clientVersion !== expected) {
+    return jsonResponse(
+      {
+        ok: false,
+        code: 'VERSION_MISMATCH',
+        error: `Versi frontend (${clientVersion}) tidak sinkron dengan backend (${expected}). Muat ulang halaman agar aset imutabel selaras dengan server.`,
+        expectedBackendVersion: expected,
+        receivedFrontendVersion: clientVersion
+      },
+      426,
+      { 'X-TW-Backend-Version': expected }
+    );
+  }
+  return null;
+}
+
 async function loadOrSeedBible(env) {
   const cached = await env.TW_KV.get(BIBLE_KEY, 'text');
   if (cached && cached.length >= 20) return cached;
 
-  const ghRes = await fetch(GITHUB_RAW_BIBLE, { cf: { cacheTtl: 60 } });
+  // SEC-06 & CAN-01: Jangan pernah menimpa Cloud KV Story Bible dari branch mutable "main".
+  // Seeding hanya diizinkan bila ALLOW_BIBLE_SEED="1" DAN FRONTEND_ASSET_SHA berupa 40-char commit SHA imutabel.
+  if (!env || env.ALLOW_BIBLE_SEED !== '1') return null;
+  const assetCfg = resolveStaticAssetConfig(env);
+  if (assetCfg.mode !== 'pinned_commit_sha' || !assetCfg.baseUrl) return null;
+
+  const ghRes = await fetch(assetCfg.baseUrl + '/data/bible.md', { cf: { cacheTtl: 60 } });
   if (!ghRes.ok) return null;
   const md = await ghRes.text();
   if (!md || md.trim().length < 20) return null;
@@ -531,23 +602,52 @@ async function loadOrSeedBible(env) {
   return md;
 }
 
-async function loadStaticAsset(assetMeta) {
-  const memKey = ASSET_VERSION + ':' + assetMeta.file;
+async function loadStaticAsset(assetMeta, request, env) {
+  const cfg = resolveStaticAssetConfig(env);
+  if (cfg.mode === 'cloudflare_static_assets') {
+    try {
+      const assetUrl = new URL(assetMeta.file, request.url);
+      const res = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: 'GET' }));
+      if (!res.ok) return { ok: false, status: res.status, ref: cfg.ref, mode: cfg.mode, body: null };
+      return { ok: true, status: 200, ref: cfg.ref, mode: cfg.mode, body: await res.text() };
+    } catch {
+      return { ok: false, status: 502, ref: cfg.ref, mode: cfg.mode, body: null };
+    }
+  }
+
+  if (cfg.mode !== 'pinned_commit_sha' || !cfg.baseUrl) {
+    return {
+      ok: false,
+      status: 503,
+      code: 'IMMUTABLE_ASSET_REF_REQUIRED',
+      ref: null,
+      mode: cfg.mode,
+      body: null
+    };
+  }
+
+  const memKey = cfg.ref + ':' + assetMeta.file;
   const cached = MEMORY_ASSETS.get(memKey);
   const now = Date.now();
   if (cached && cached.expiresAt > now) {
-    return cached.body;
+    return { ok: true, status: 200, ref: cfg.ref, mode: cfg.mode, body: cached.body };
   }
 
-  const ghRes = await fetch(GITHUB_RAW_BASE + assetMeta.file, { cf: { cacheTtl: 60 } });
+  const ghRes = await fetch(cfg.baseUrl + assetMeta.file, { cf: { cacheTtl: 3600 } });
   if (!ghRes.ok) {
-    return cached ? cached.body : null;
+    return cached
+      ? { ok: true, status: 200, ref: cfg.ref, mode: cfg.mode, body: cached.body }
+      : { ok: false, status: 502, ref: cfg.ref, mode: cfg.mode, body: null };
   }
   const body = await ghRes.text();
-  if (!body) return cached ? cached.body : null;
+  if (!body) {
+    return cached
+      ? { ok: true, status: 200, ref: cfg.ref, mode: cfg.mode, body: cached.body }
+      : { ok: false, status: 502, ref: cfg.ref, mode: cfg.mode, body: null };
+  }
 
   MEMORY_ASSETS.set(memKey, { body, expiresAt: now + ASSET_MEM_TTL_MS });
-  return body;
+  return { ok: true, status: 200, ref: cfg.ref, mode: cfg.mode, body };
 }
 
 async function parseJsonBody(request) {
@@ -932,23 +1032,38 @@ const routes = {
             }
           }
         }
-        return jsonResponse({
-          ok: true,
-          mode: 'cloud',
-          appVersion: '1.20.0',
-          mcpEnabled: true,
-          mcpToolsCount: 10,
-          aiProviderStatus: 'NOT_CONFIGURED',
-          authRequired: true,
-          googleConfigured: auth.googleConfigured,
-          googleOwnerConfigured: auth.googleOwnerConfigured,
-          pinConfigured: auth.pinConfigured,
-          unlocked: auth.unlocked,
-          authMethod: auth.authMethod,
-          user: auth.unlocked ? auth.user : null,
-          hasBible: auth.unlocked ? Boolean(meta && meta.hasBible) : false,
-          updatedAt: auth.unlocked && meta ? meta.updatedAt : null
-        });
+        const assetCfg = resolveStaticAssetConfig(env);
+        const backendVersion = getEffectiveBackendVersion(env);
+        return jsonResponse(
+          {
+            ok: true,
+            mode: 'cloud',
+            appVersion: '1.20.0',
+            backendVersion,
+            assetDeliveryMode: assetCfg.mode,
+            frontendAssetRef: assetCfg.ref,
+            immutableAssetsConfigured: assetCfg.immutable,
+            aiControlDbBound: Boolean(env && env.AI_CONTROL_DB),
+            oauthDiagnosticsEnabled: env && env.MCP_OAUTH_DIAGNOSTICS === '1',
+            mcpEnabled: true,
+            mcpToolsCount: 10,
+            aiProviderStatus: 'NOT_CONFIGURED',
+            authRequired: true,
+            googleConfigured: auth.googleConfigured,
+            googleOwnerConfigured: auth.googleOwnerConfigured,
+            pinConfigured: auth.pinConfigured,
+            unlocked: auth.unlocked,
+            authMethod: auth.authMethod,
+            user: auth.unlocked ? auth.user : null,
+            hasBible: auth.unlocked ? Boolean(meta && meta.hasBible) : false,
+            updatedAt: auth.unlocked && meta ? meta.updatedAt : null
+          },
+          200,
+          {
+            'X-TW-Backend-Version': backendVersion,
+            ...(assetCfg.ref ? { 'X-TW-Asset-Ref': assetCfg.ref } : {})
+          }
+        );
       }
 
       /* 5. Website Google OAuth Endpoints */
@@ -1227,27 +1342,182 @@ const routes = {
         }
       }
 
+      /* 11b. Phase 5A Hardening AI Knowledge Engine & Multi-Provider API (Privat, wajib login + CSRF + version sync + AI_CONTROL_DB) */
+      if (pathname.startsWith('/api/ai-agent')) {
+        const versionMismatch = checkFrontendVersionSync(request, env);
+        if (versionMismatch) return versionMismatch;
+      }
+
+      if (pathname === '/api/ai-agent/config') {
+        const controlStore = getRequestAiControlStore(env);
+        if (method === 'GET') {
+          const { denied } = await requireAuth(request, env, url, false);
+          if (denied) return denied;
+          const ws = await readWorkspaceFromKv(env);
+          const summary = await AI_AGENT_SERVICE.getConfigSummary(ws, env, { controlStore });
+          return jsonResponse(summary, 200, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+        }
+        if (method === 'PUT') {
+          const { denied } = await requireAuth(request, env, url, true);
+          if (denied) return denied;
+          const body = await parseJsonBody(request);
+          if (!body || typeof body !== 'object') {
+            return jsonResponse({ ok: false, error: 'Payload konfigurasi AI tidak valid.' }, 400);
+          }
+          const ws = await readWorkspaceFromKv(env);
+          ws.aiConfig = sanitizeAiConfig(body, ws.aiConfig);
+          await env.TW_KV.put(WORKSPACE_KEY, JSON.stringify(ws));
+          const summary = await AI_AGENT_SERVICE.getConfigSummary(ws, env, { controlStore });
+          return jsonResponse(
+            { ...summary, savedAt: new Date().toISOString() },
+            200,
+            { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) }
+          );
+        }
+        return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405);
+      }
+
+      if (pathname === '/api/ai-agent/history' && method === 'GET') {
+        const { denied } = await requireAuth(request, env, url, false);
+        if (denied) return denied;
+        const controlStore = getRequestAiControlStore(env);
+        const hist = await AI_AGENT_SERVICE.getActivityHistory({ controlStore, env });
+        return jsonResponse(hist, 200, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+      }
+
+      if (pathname === '/api/ai-agent/audit-report' && method === 'GET') {
+        const { denied } = await requireAuth(request, env, url, false);
+        if (denied) return denied;
+        const md = await loadOrSeedBible(env);
+        if (!md) return jsonResponse({ ok: false, error: 'Story Bible belum tersedia.' }, 404);
+        const doc = TWParser.parse(md);
+        return jsonResponse({
+          ok: true,
+          version: validateCanonVersion(doc, { sourceKind: 'cloud_kv', rawMarkdown: md }),
+          integrity: auditStructuralIntegrity(doc)
+        });
+      }
+
+      if (pathname === '/api/ai-agent/emergency-stop' && method === 'POST') {
+        const { denied, status: authStatus } = await requireAuth(request, env, url, true);
+        if (denied) return denied;
+        const body = await parseJsonBody(request);
+        const active = Boolean(body && body.active);
+        const controlStore = getRequestAiControlStore(env);
+        const updatedBy = (authStatus && authStatus.user && authStatus.user.email) || getClientIp(request);
+        const ws = await readWorkspaceFromKv(env);
+        ws.aiConfig = sanitizeAiConfig({ ...(ws.aiConfig || {}), emergencyStop: active }, ws.aiConfig);
+        await env.TW_KV.put(WORKSPACE_KEY, JSON.stringify(ws));
+        const res = await AI_AGENT_SERVICE.setEmergencyStop(active, { controlStore, updatedBy, env });
+        const summary = await AI_AGENT_SERVICE.getConfigSummary(ws, env, { controlStore });
+        return jsonResponse({ ...res, summary }, 200, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+      }
+
+      if (pathname === '/api/ai-agent/test-connection' && method === 'POST') {
+        const { denied } = await requireAuth(request, env, url, true);
+        if (denied) return denied;
+        const body = await parseJsonBody(request);
+        const ws = await readWorkspaceFromKv(env);
+        const controlStore = getRequestAiControlStore(env);
+        const result = await AI_AGENT_SERVICE.testConnection({
+          providerId: body && typeof body.providerId === 'string' ? body.providerId : undefined,
+          explicitConsent: Boolean(body && body.explicitConsent === true),
+          workspace: ws,
+          env,
+          signal: request.signal,
+          controlStore
+        });
+        return jsonResponse(result.payload, result.status, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+      }
+
+      if (pathname === '/api/ai-agent/models' && method === 'GET') {
+        const { denied } = await requireAuth(request, env, url, false);
+        if (denied) return denied;
+        const ws = await readWorkspaceFromKv(env);
+        const controlStore = getRequestAiControlStore(env);
+        const providerId = url.searchParams.get('provider') || undefined;
+        const result = await AI_AGENT_SERVICE.discoverModels({
+          providerId,
+          workspace: ws,
+          env,
+          signal: request.signal,
+          controlStore
+        });
+        return jsonResponse(result.payload, result.status, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+      }
+
+      if (pathname === '/api/ai-agent/benchmark' && method === 'POST') {
+        const { denied } = await requireAuth(request, env, url, true);
+        if (denied) return denied;
+        const body = await parseJsonBody(request);
+        const controlStore = getRequestAiControlStore(env);
+        const result = await AI_AGENT_SERVICE.runBenchmark({
+          candidates: body && Array.isArray(body.candidates) ? body.candidates : null,
+          controlStore,
+          env
+        });
+        return jsonResponse(result.payload, result.status, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+      }
+
+      if (pathname === '/api/ai-agent' && method === 'POST') {
+        const { denied, status: authStatus } = await requireAuth(request, env, url, true);
+        if (denied) return denied;
+        const body = await parseJsonBody(request);
+        const md = await loadOrSeedBible(env);
+        const doc = md ? TWParser.parse(md) : null;
+        const ws = await readWorkspaceFromKv(env);
+        const actorKey = (authStatus && authStatus.user && authStatus.user.email) || getClientIp(request);
+        const controlStore = getRequestAiControlStore(env);
+
+        const result = await AI_AGENT_SERVICE.handleAgentRequest({
+          body,
+          actorKey,
+          doc,
+          rawMarkdown: md || '',
+          sourceKind: 'cloud_kv',
+          workspace: ws,
+          loadChapter: async (cid) => await env.TW_KV.get(CHAPTER_PREFIX + cid, 'json'),
+          env,
+          signal: request.signal,
+          controlStore
+        });
+        return jsonResponse(result.payload, result.status, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+      }
+
       if (pathname.startsWith('/api/')) {
         return jsonResponse({ ok: false, error: 'Endpoint API tidak ditemukan.' }, 404);
       }
 
-      /* 12. Static Frontend Shell Assets */
+      /* 12. Static Frontend Shell Assets (Immutable ASSETS / Commit SHA Pinning Only) */
       if (method === 'GET' || method === 'HEAD') {
         const asset = STATIC_ASSETS[pathname];
         if (asset) {
-          const body = await loadStaticAsset(asset);
-          if (!body) {
+          const loaded = await loadStaticAsset(asset, request, env);
+          if (!loaded.ok || !loaded.body) {
+            if (loaded.code === 'IMMUTABLE_ASSET_REF_REQUIRED') {
+              return jsonResponse(
+                {
+                  ok: false,
+                  code: 'IMMUTABLE_ASSET_REF_REQUIRED',
+                  error: 'Aset frontend imutabel belum dikonfigurasi (pasang Cloudflare Static Assets binding ASSETS atau FRONTEND_ASSET_SHA commit SHA 40-karakter). Branch mutable main ditolak.'
+                },
+                503
+              );
+            }
             return new Response('Gagal memuat aset aplikasi.', {
-              status: 502,
+              status: loaded.status || 502,
               headers: withSecurityHeaders({ 'Content-Type': 'text/plain; charset=utf-8' })
             });
           }
-          return new Response(method === 'HEAD' ? null : body, {
+          const backendVersion = getEffectiveBackendVersion(env);
+          return new Response(method === 'HEAD' ? null : loaded.body, {
             status: 200,
             headers: withSecurityHeaders(
               {
                 'Content-Type': asset.type,
-                'Cache-Control': asset.cache
+                'Cache-Control': asset.cache,
+                'X-TW-Backend-Version': backendVersion,
+                ...(loaded.ref ? { 'X-TW-Asset-Ref': loaded.ref } : {})
               },
               Boolean(asset.isHtml)
             )

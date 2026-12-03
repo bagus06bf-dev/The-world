@@ -327,6 +327,28 @@
     </div>
   </div>
 
+  <!-- Phase 5A: AI Control Center Modal -->
+  <div class="modal-backdrop hidden" id="ai-control-modal" role="dialog" aria-modal="true" aria-label="AI Control Center">
+    <div class="lore-dialog aicc-dialog">
+      <div class="lore-header">
+        <div>
+          <span class="mono badge-chip">TW-UI-AI-001 · TAHAP 5A · LIVE READINESS</span>
+          <h3>AI Control Center</h3>
+        </div>
+        <button class="icon-btn" id="ai-control-close" type="button" aria-label="Tutup AI Control Center">✕</button>
+      </div>
+      <div class="aicc-tabs" role="tablist" aria-label="Tab AI Control Center">
+        <button type="button" class="aicc-tab active" data-aicc-tab="provider" role="tab" aria-selected="true">Provider &amp; Model</button>
+        <button type="button" class="aicc-tab" data-aicc-tab="privacy" role="tab" aria-selected="false">Privasi &amp; OpenRouter</button>
+        <button type="button" class="aicc-tab" data-aicc-tab="benchmark" role="tab" aria-selected="false">Benchmark Model</button>
+        <button type="button" class="aicc-tab" data-aicc-tab="history" role="tab" aria-selected="false">Riwayat Aktivitas</button>
+        <button type="button" class="aicc-tab" data-aicc-tab="integrity" role="tab" aria-selected="false">Integritas Kanon</button>
+      </div>
+      <div class="lore-body aicc-body" id="ai-control-body"></div>
+      <div class="drawer-footer aicc-footer" id="ai-control-footer"></div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script src="js/parser.js"></script>
@@ -337,6 +359,7 @@
   <script src="js/cards-view.js"></script>
   <script src="js/writer-engine.js"></script>
   <script src="js/ai-agent-sim.js"></script>
+  <script src="js/ai-control-center.js"></script>
   <script src="js/ai-agent-panel.js"></script>
   <script src="js/writer-view.js"></script>
   <script src="js/app.js"></script>

@@ -5,7 +5,11 @@
   "workers_dev": true,
   "keep_vars": true,
   "vars": {
-    "MCP_OAUTH_DIAGNOSTICS": "1"
+    "MCP_OAUTH_DIAGNOSTICS": "0",
+    "BACKEND_APP_VERSION": "v1.26-phase5a-hardening",
+    "AI_EXPERIMENT_KEY": "exp_phase5"
+    // SEC-06: Untuk produksi, gunakan Cloudflare Static Assets ("assets": { "directory": ".", "binding": "ASSETS" })
+    // atau set FRONTEND_ASSET_SHA ke 40-char commit SHA imutabel. Jangan mengambil aset dari branch mutable "main".
   },
   "observability": {
     "enabled": true,
@@ -29,6 +33,15 @@
       "database_id": "e8268c28-0281-414a-bdaa-c046e49364f5",
       "migrations_dir": "migrations/auth"
     }
+    // SEC-01 & SEC-02: Binding D1 terpisah untuk kontrol anggaran atomik & Global Emergency Stop.
+    // Provisioning production D1 DITUNDA hingga persetujuan eksplisit Tahap 5B.
+    // Untuk uji lokal: `wrangler d1 migrations apply the-world-ai-control --local`
+    // {
+    //   "binding": "AI_CONTROL_DB",
+    //   "database_name": "the-world-ai-control",
+    //   "database_id": "<PROVISION_ON_PHASE_5B_APPROVAL>",
+    //   "migrations_dir": "migrations/ai-control"
+    // }
   ],
   "kv_namespaces": [
     {

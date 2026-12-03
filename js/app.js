@@ -46,6 +46,7 @@
       TWBibleView.init(this);
       TWCardsView.init(this);
       TWWriterView.init(this);
+      if (window.TWAiControlCenter) TWAiControlCenter.init(this);
       if (window.TWAiAgentPanel) TWAiAgentPanel.init(this);
       if (window.TWRadialNav) TWRadialNav.init(this, this.uiPrefs);
       this.bindGlobalUi();
@@ -217,6 +218,7 @@
       this.closeCmdPalette();
       this.closeAuthModal();
       this.closeDisplayModal();
+      if (window.TWAiControlCenter) TWAiControlCenter.close();
       if (window.TWRadialNav) TWRadialNav.close(false);
       TWCardsView.closeDrawer();
       var loreModal = document.getElementById('lore-modal');
@@ -1439,6 +1441,7 @@
           document.getElementById('lore-modal').classList.add('hidden');
           app.closeAuthModal();
           app.closeDisplayModal();
+          if (window.TWAiControlCenter) TWAiControlCenter.close();
         }
       });
     }

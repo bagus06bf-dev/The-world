@@ -317,6 +317,16 @@
     renderWriterView();
   }
 
+  function getDraftFingerprint() {
+    var txt = String(state.activeId || '') + '\n' + String((state.chapter && state.chapter.content) || '');
+    var h = 2166136261;
+    for (var i = 0; i < txt.length; i++) {
+      h ^= txt.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'fp_' + (h >>> 0).toString(16).padStart(8, '0') + '_' + txt.length;
+  }
+
   function getActiveContext() {
     var doc = state.app && state.app.doc;
     var card = doc && doc.cardMap ? (doc.cardMap[state.activeId] || doc.cards[0]) : null;
@@ -329,6 +339,7 @@
       meta: meta,
       doc: doc,
       prevHandover: state.prevHandover,
+      draftFingerprint: getDraftFingerprint(),
       dictionFindings: analyzeDiction(ch.content || ''),
       stats: computeDraftStats(ch.content || '', card),
       gates: GATES,
@@ -521,8 +532,9 @@
             '<button type="button" class="btn ' + (state.zenMode ? 'btn-primary' : 'btn-ghost') + ' btn-sm" id="wr-zen-btn">' + (state.zenMode ? 'Keluar Fokus' : 'Mode Fokus') + '</button>' +
             '<button type="button" class="btn btn-emerald btn-sm" id="wr-snap-btn">Snapshot</button>' +
             '<button type="button" class="btn btn-ghost btn-sm" id="wr-export-btn">Ekspor .md</button>' +
-            '<button type="button" class="btn ' + (agentOpen ? 'btn-primary' : 'btn-ai-toggle') + ' btn-sm" id="wr-ai-toggle-btn" title="Buka/Tutup Panel AI Writing Agent (Mode Simulasi)">' +
-              '<span>AI Agent</span><span class="sim-chip">DEMO</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="wr-ai-control-btn" title="Buka AI Control Center (Provider, Model, Privasi ZDR &amp; Integritas Kanon)">Kontrol AI</button>' +
+            '<button type="button" class="btn ' + (agentOpen ? 'btn-primary' : 'btn-ai-toggle') + ' btn-sm" id="wr-ai-toggle-btn" title="Buka/Tutup Panel AI Writing Agent (Tahap 4 Mock)">' +
+              '<span>AI Agent</span><span class="sim-chip">MOCK</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
@@ -1016,6 +1028,13 @@
       renderWriterView();
     });
 
+    var aiControlBtn = container.querySelector('#wr-ai-control-btn');
+    if (aiControlBtn) aiControlBtn.addEventListener('click', function () {
+      if (root.TWAiControlCenter && typeof root.TWAiControlCenter.open === 'function') {
+        root.TWAiControlCenter.open('provider');
+      }
+    });
+
     var aiToggle = container.querySelector('#wr-ai-toggle-btn');
     if (aiToggle) aiToggle.addEventListener('click', function () {
       if (root.TWAiAgentPanel && typeof root.TWAiAgentPanel.toggle === 'function') {
@@ -1254,6 +1273,7 @@
     render: renderWriterView,
     openChapter: openChapter,
     getActiveContext: getActiveContext,
+    getDraftFingerprint: getDraftFingerprint,
     applyExternalRevision: applyExternalRevision,
     setZenMode: setZenMode,
     GATES: GATES
