@@ -1,9 +1,9 @@
 /*
- * THE WORLD STUDIO — AI Writing Agent Panel (Tahap 3 + Tahap 4 Knowledge Engine & Orchestrator)
- * Desktop: Panel samping yang dapat diciutkan.
- * Mobile: Bottom Sheet dengan 3 posisi (collapsed, 65% layar, expanded) + drag handle.
+ * THE WORLD STUDIO — AI Writing Agent Panel (Tahap 4/5A Knowledge Engine & UI Preferences Aware)
+ * Desktop: Panel samping kolapsibel (posisi kanan/kiri, ukuran compact/medium/wide).
+ * Mobile: Bottom Sheet 3 posisi (collapsed, 65% layar, expanded) + drag handle + mode On-Demand.
  *
- * Tahap 4:
+ * Tahap 5A:
  * - Terhubung ke POST /api/ai-agent (backend mengambil & memvalidasi kanon mandiri).
  * - Mendukung 5 agent logis & 9 workflow (multi-stage trace untuk workflow besar).
  * - Menampilkan CANON BLOCKED jujur bila V1.H (FLKR) hilang pada fixture lokal v1.18,
@@ -66,11 +66,29 @@
     enabledContext: ['chapter', 'card', 'audit', 'pins', 'continuity'],
     messages: [],
     dragStartY: null,
-    dragDeltaY: 0
+    dragDeltaY: 0,
+    initializedDefaultOpen: false
   };
 
   function esc(s) {
     return root.TWBibleView ? root.TWBibleView.esc(s) : String(s || '');
+  }
+
+  function getPrefs() {
+    return (state.app && state.app.uiPrefs) || {};
+  }
+
+  function isEn() {
+    return getPrefs().uiLanguage === 'en';
+  }
+
+  function tr(key, fallback) {
+    var lang = getPrefs().uiLanguage || 'id';
+    if (root.TWStudioMeta && typeof root.TWStudioMeta.t === 'function') {
+      var v = root.TWStudioMeta.t(key, null, lang);
+      if (v && v !== key) return v;
+    }
+    return fallback || key;
   }
 
   function isMobileViewport() {
@@ -101,7 +119,9 @@
       roleName: 'AI Knowledge Engine · Tahap 5A',
       roleColor: '#06B6D4',
       userPrompt: '',
-      text: 'Terhubung ke /api/ai-agent dalam MODE READY TAHAP 5A (seluruh live feature flag default OFF · tanpa panggilan berbayar). Backend mengambil konteks kanon secara mandiri dari sumber internal yang sama dengan 10 MCP tools. Pada fixture lokal v1.18, ketiadaan V1.H (FLKR) memicu CANON BLOCKED — aktifkan saklar Fixture Uji FLKR v1.19-Mock (khusus preview lokal) bila ingin menguji alur penuh pada ' + chId + '.',
+      text: isEn()
+        ? ('Connected to /api/ai-agent in PHASE 5A READY MODE (all live feature flags default OFF · zero paid API calls). The backend retrieves canon context independently via the same internal source as the 10 MCP tools. On the v1.18 local fixture, missing V1.H (FLKR) triggers CANON BLOCKED — enable the FLKR v1.19-Mock Test Fixture switch (local preview only) to test full flow on ' + chId + '.')
+        : ('Terhubung ke /api/ai-agent dalam MODE READY TAHAP 5A (seluruh live feature flag default OFF · tanpa panggilan berbayar). Backend mengambil konteks kanon secara mandiri dari sumber internal yang sama dengan 10 MCP tools. Pada fixture lokal v1.18, ketiadaan V1.H (FLKR) memicu CANON BLOCKED — aktifkan saklar Fixture Uji FLKR v1.19-Mock (khusus preview lokal) bila ingin menguji alur penuh pada ' + chId + '.'),
       usedContext: [chId, 'Backend Knowledge Engine', 'Live Flags Default OFF'],
       proposal: null,
       createdAt: new Date().toISOString()
@@ -120,7 +140,7 @@
             '<span>' + esc(c.text || ' ') + '</span>' +
           '</div>';
         }).join('') +
-        (diff.chunks.length > 48 ? '<div class="section-sub" style="padding:4px 8px;">… +' + (diff.chunks.length - 48) + ' baris lainnya</div>' : '') +
+        (diff.chunks.length > 48 ? '<div class="section-sub" style="padding:4px 8px;">… +' + (diff.chunks.length - 48) + ' ' + (isEn() ? 'more lines' : 'baris lainnya') + '</div>' : '') +
       '</div>'
     );
   }
@@ -168,6 +188,7 @@
   function renderBlockedCardHtml(msg) {
     var b = msg.blocked;
     if (!b) return '';
+    var en = isEn();
     var isFlkrMissing = b.flkrStatus === 'MISSING';
     var isControlCenterCode = [
       'EMERGENCY_STOP_ACTIVE',
@@ -191,12 +212,12 @@
           : '') +
         (isFlkrMissing && !state.useDemoV119Fixture
           ? '<div class="ai-blocked-actions">' +
-              '<button type="button" class="btn btn-primary btn-xs" data-enable-demo-flkr="' + esc(msg.id) + '">Aktifkan Fixture Uji FLKR v1.19-Mock &amp; Ulangi</button>' +
-              '<button type="button" class="btn btn-ghost btn-xs" data-open-aicc-tab="integrity">Lihat Laporan Integritas</button>' +
+              '<button type="button" class="btn btn-primary btn-xs" data-enable-demo-flkr="' + esc(msg.id) + '">' + (en ? 'Enable FLKR v1.19-Mock &amp; Retry' : 'Aktifkan Fixture Uji FLKR v1.19-Mock &amp; Ulangi') + '</button>' +
+              '<button type="button" class="btn btn-ghost btn-xs" data-open-aicc-tab="integrity">' + (en ? 'View Integrity Report' : 'Lihat Laporan Integritas') + '</button>' +
             '</div>'
           : (isControlCenterCode
               ? '<div class="ai-blocked-actions">' +
-                  '<button type="button" class="btn btn-primary btn-xs" data-open-aicc-tab="' + targetTab + '">Buka AI Control Center</button>' +
+                  '<button type="button" class="btn btn-primary btn-xs" data-open-aicc-tab="' + targetTab + '">' + (en ? 'Open AI Control Center' : 'Buka AI Control Center') + '</button>' +
                 '</div>'
               : '')) +
       '</div>'
@@ -206,14 +227,17 @@
   function renderProposalHtml(msg) {
     var p = msg.proposal;
     if (!p) return '';
+    var en = isEn();
+    var prefs = getPrefs();
+    var expandDiff = prefs.aiAutoExpandDiff !== false;
     var deltaSign = p.diff && p.diff.deltaWords > 0 ? '+' : '';
     var statusBadge = p.status === 'accepted'
-      ? '<span class="ai-prop-status accepted">Diterima &amp; Diterapkan</span>'
+      ? '<span class="ai-prop-status accepted">' + (en ? 'Accepted &amp; Applied' : 'Diterima &amp; Diterapkan') + '</span>'
       : (p.status === 'rejected'
-          ? '<span class="ai-prop-status rejected">Ditolak</span>'
+          ? '<span class="ai-prop-status rejected">' + (en ? 'Rejected' : 'Ditolak') + '</span>'
           : (p.status === 'conflict'
-              ? '<span class="ai-prop-status conflict">KONFLIK REVISI</span>'
-              : '<span class="ai-prop-status pending">Usulan · Belum Disimpan</span>'));
+              ? '<span class="ai-prop-status conflict">' + (en ? 'REVISION CONFLICT' : 'KONFLIK REVISI') + '</span>'
+              : '<span class="ai-prop-status pending">' + (en ? 'Proposal · Unsaved' : 'Usulan · Belum Disimpan') + '</span>'));
 
     return (
       '<div class="ai-proposal-card" data-proposal-msg="' + esc(msg.id) + '">' +
@@ -222,28 +246,28 @@
           statusBadge +
         '</div>' +
         '<div class="ai-prop-meta mono">' +
-          '<span>Bab ' + esc(p.chapterId || '') + '</span>' +
-          '<span>Kanon ' + esc(p.canonVersion || '') + '</span>' +
+          '<span>' + (en ? 'Ch ' : 'Bab ') + esc(p.chapterId || '') + '</span>' +
+          '<span>' + (en ? 'Canon ' : 'Kanon ') + esc(p.canonVersion || '') + '</span>' +
           '<span>Rev ' + esc((p.draftRevisionId || '').slice(0, 14)) + '</span>' +
         '</div>' +
         (p.conflictMessage
           ? '<div class="ai-conflict-alert" role="alert">' +
-              '<strong>KONFLIK REVISI TERDETEKSI:</strong> ' + esc(p.conflictMessage) +
+              '<strong>' + (en ? 'REVISION CONFLICT:' : 'KONFLIK REVISI TERDETEKSI:') + '</strong> ' + esc(p.conflictMessage) +
             '</div>'
           : '') +
         '<div class="ai-prop-metrics mono">' +
-          '<span class="diff-stat-add">+' + (p.diff ? p.diff.addedLines : 0) + ' baris</span>' +
-          '<span class="diff-stat-del">−' + (p.diff ? p.diff.removedLines : 0) + ' baris</span>' +
-          '<span>' + deltaSign + (p.diff ? p.diff.deltaWords : 0) + ' kata</span>' +
+          '<span class="diff-stat-add">+' + (p.diff ? p.diff.addedLines : 0) + ' ' + (en ? 'lines' : 'baris') + '</span>' +
+          '<span class="diff-stat-del">−' + (p.diff ? p.diff.removedLines : 0) + ' ' + (en ? 'lines' : 'baris') + '</span>' +
+          '<span>' + deltaSign + (p.diff ? p.diff.deltaWords : 0) + ' ' + esc(tr('cards.wordsUnit', 'kata')) + '</span>' +
         '</div>' +
-        '<details class="ai-prop-details" open>' +
-          '<summary>Pratinjau &amp; Diff Perubahan (proposalOnly · tidak auto-save)</summary>' +
+        '<details class="ai-prop-details"' + (expandDiff ? ' open' : '') + '>' +
+          '<summary>' + (en ? 'Preview &amp; Line Diff (proposalOnly · no auto-save)' : 'Pratinjau &amp; Diff Perubahan (proposalOnly · tidak auto-save)') + '</summary>' +
           renderDiffHtml(p.diff) +
         '</details>' +
         (p.status === 'pending'
           ? '<div class="ai-prop-actions">' +
-              '<button type="button" class="btn btn-emerald btn-xs" data-prop-accept="' + esc(msg.id) + '">Terima Usulan</button>' +
-              '<button type="button" class="btn btn-rose btn-xs" data-prop-reject="' + esc(msg.id) + '">Tolak Usulan</button>' +
+              '<button type="button" class="btn btn-emerald btn-xs" data-prop-accept="' + esc(msg.id) + '">' + (en ? 'Accept Proposal' : 'Terima Usulan') + '</button>' +
+              '<button type="button" class="btn btn-rose btn-xs" data-prop-reject="' + esc(msg.id) + '">' + (en ? 'Reject Proposal' : 'Tolak Usulan') + '</button>' +
             '</div>'
           : '') +
       '</div>'
@@ -257,6 +281,14 @@
     var sim = root.TWAiAgentSim;
     var role = getRoleMeta(state.roleId);
     var chId = (state.context && state.context.chapterId) || 'N001';
+    var prefs = getPrefs();
+    var en = isEn();
+
+    var aiPos = prefs.aiPanelPosition === 'left' ? 'left' : 'right';
+    var aiSize = (prefs.aiPanelSize === 'compact' || prefs.aiPanelSize === 'wide') ? prefs.aiPanelSize : 'medium';
+    var showContextTags = prefs.aiShowContextTags !== false;
+    var responseStyle = prefs.aiResponseStyle === 'detailed' ? 'detailed' : 'concise';
+    var onDemand = prefs.onDemandAiPanel !== false;
 
     var roleTabsHtml = (sim && Array.isArray(sim.ROLES) ? sim.ROLES : []).map(function (r) {
       var active = r.id === state.roleId;
@@ -276,7 +308,7 @@
     }).join('');
 
     var messagesHtml = state.messages.map(function (m) {
-      var minBadge = m.contextMinimization
+      var minBadge = (showContextTags && m.contextMinimization)
         ? '<span class="mono ai-min-pill" title="Minimalisasi konteks kanon">' + esc((m.contextMinimization.reductionPercent || 0) + '% lebih ringkas · ' + (m.contextMinimization.packagedTokens || 0) + ' tok') + '</span>'
         : '';
       var injBadge = m.promptInjection && m.promptInjection.detected
@@ -295,8 +327,8 @@
             renderBlockedCardHtml(m) +
             renderStagesHtml(m.stages) +
             renderAuditFindingsHtml(m.auditFindings) +
-            (m.usedContext && m.usedContext.length
-              ? '<div class="ai-msg-ctx mono">Sumber Kanon: ' + esc(m.usedContext.join(' · ')) + ' ' + minBadge + '</div>'
+            (showContextTags && m.usedContext && m.usedContext.length
+              ? '<div class="ai-msg-ctx mono">' + (en ? 'Canon Sources: ' : 'Sumber Kanon: ') + esc(m.usedContext.join(' · ')) + ' ' + minBadge + '</div>'
               : '') +
             renderProposalHtml(m) +
           '</div>' +
@@ -306,12 +338,20 @@
 
     var panelCls = 'ai-agent-panel' +
       (state.desktopOpen ? ' desktop-open' : ' desktop-collapsed') +
-      ' snap-' + state.mobileSnap;
+      ' snap-' + state.mobileSnap +
+      ' ai-size-' + aiSize +
+      ' ai-style-' + responseStyle +
+      (onDemand && state.mobileSnap === 'collapsed' ? ' mobile-ondemand-hidden' : '');
 
+    state.slotEl.setAttribute('data-ai-pos', aiPos);
+    state.slotEl.classList.toggle('ai-pos-left', aiPos === 'left');
     state.slotEl.classList.toggle('sheet-active', state.mobileSnap !== 'collapsed');
     document.body.classList.toggle('ai-sheet-open', isMobileViewport() && state.mobileSnap !== 'collapsed');
     var wsRow = state.slotEl.closest ? state.slotEl.closest('.writer-workspace-row') : null;
-    if (wsRow) wsRow.classList.toggle('ai-dock-open', !!state.desktopOpen);
+    if (wsRow) {
+      wsRow.classList.toggle('ai-dock-open', !!state.desktopOpen);
+      wsRow.classList.toggle('ai-dock-left', aiPos === 'left');
+    }
 
     state.slotEl.innerHTML =
       '<aside class="' + panelCls + '" id="ai-agent-panel" data-snap="' + state.mobileSnap + '" aria-label="Panel AI Writing Agent Tahap 4">' +
@@ -321,15 +361,15 @@
           '<div class="ai-sheet-bar-row">' +
             '<div class="ai-sheet-bar-title">' +
               '<span class="ai-live-dot" style="background:' + role.color + ';"></span>' +
-              '<strong>AI Agent</strong>' +
+              '<strong>' + esc(tr('ai.title', 'AI Agent')) + '</strong>' +
               '<span class="sim-chip">T5A · READY</span>' +
               '<span class="mono section-sub ai-agent-status-mini">' + esc(role.shortName) + '</span>' +
             '</div>' +
             '<div class="ai-sheet-snaps" role="group" aria-label="Ukuran Panel Mobile">' +
               '<button type="button" class="btn btn-ghost btn-xs" data-open-aicc-tab="provider" title="Buka AI Control Center">Kontrol</button>' +
-              '<button type="button" class="btn btn-ghost btn-xs' + (state.mobileSnap === 'collapsed' ? ' active-snap' : '') + '" data-ai-snap="collapsed">Tutup</button>' +
-              '<button type="button" class="btn btn-ghost btn-xs' + (state.mobileSnap === 'half' ? ' active-snap' : '') + '" data-ai-snap="half">65%</button>' +
-              '<button type="button" class="btn btn-ghost btn-xs' + (state.mobileSnap === 'expanded' ? ' active-snap' : '') + '" data-ai-snap="expanded">Penuh</button>' +
+              '<button type="button" class="btn btn-ghost btn-xs' + (state.mobileSnap === 'collapsed' ? ' active-snap' : '') + '" data-ai-snap="collapsed">' + esc(tr('ai.snapClose', 'Tutup')) + '</button>' +
+              '<button type="button" class="btn btn-ghost btn-xs' + (state.mobileSnap === 'half' ? ' active-snap' : '') + '" data-ai-snap="half">' + esc(tr('ai.snapHalf', '65%')) + '</button>' +
+              '<button type="button" class="btn btn-ghost btn-xs' + (state.mobileSnap === 'expanded' ? ' active-snap' : '') + '" data-ai-snap="expanded">' + esc(tr('ai.snapFull', 'Penuh')) + '</button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -338,33 +378,36 @@
         '<div class="ai-panel-header">' +
           '<div style="min-width:0;">' +
             '<div class="ai-panel-title-row">' +
-              '<strong>AI Agent</strong>' +
+              '<strong>' + esc(tr('ai.title', 'AI Agent')) + '</strong>' +
               '<span class="sim-chip">T5A · READY</span>' +
             '</div>' +
             '<div class="mono ai-status-line" id="ai-agent-status">' + esc(state.statusText) + '</div>' +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">' +
             '<button type="button" class="btn btn-ghost btn-xs" id="ai-open-control-center" title="Buka AI Control Center">Kontrol AI</button>' +
-            '<button type="button" class="icon-btn" id="ai-desktop-close" aria-label="Ciutkan panel AI Agent" title="Ciutkan panel">✕</button>' +
+            '<button type="button" class="icon-btn" id="ai-desktop-close" aria-label="' + esc(tr('ai.collapse', 'Ciutkan')) + '" title="' + esc(tr('ai.collapse', 'Ciutkan')) + '">✕</button>' +
           '</div>' +
         '</div>' +
 
         /* Explicit Non-Production Simulation Banner */
         '<div class="ai-sim-banner" role="note">' +
           '<strong>TAHAP 5A · KNOWLEDGE ENGINE &amp; LIVE READINESS (LIVE FLAGS DEFAULT OFF)</strong>' +
-          '<span>Konteks kanon diambil mandiri oleh server <code>/api/ai-agent</code>. Seluruh provider live nonaktif secara default; usulan tidak pernah auto-save atau mengubah kanon.</span>' +
+          (responseStyle === 'detailed'
+            ? '<span>Konteks kanon diambil mandiri oleh server <code>/api/ai-agent</code>. Seluruh provider live nonaktif secara default; usulan tidak pernah auto-save atau mengubah kanon.</span>'
+            : '') +
         '</div>' +
 
         /* 5 Agent Role Selector */
         '<div class="ai-role-strip" role="tablist" aria-label="Pilih 5 Peran AI Agent">' +
           roleTabsHtml +
         '</div>' +
+        (responseStyle === 'detailed' && role.tagline ? '<div class="ai-role-tagline">' + esc(role.tagline) + '</div>' : '') +
 
         /* Workflow Router + Demo v1.19 FLKR Fixture Switch */
         '<div class="ai-controls-block">' +
           '<div class="ai-wf-row">' +
             '<select id="ai-workflow-select" class="select" aria-label="Pilih Workflow AI">' + workflowOptsHtml + '</select>' +
-            '<button type="button" class="btn btn-primary btn-xs" id="ai-run-workflow-btn"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Berjalan…' : 'Jalankan') + '</button>' +
+            '<button type="button" class="btn btn-primary btn-xs" id="ai-run-workflow-btn"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? (en ? 'Running…' : 'Berjalan…') : (en ? 'Run' : 'Jalankan')) + '</button>' +
           '</div>' +
           '<label class="ai-demo-fixture-toggle" title="Khusus Demo Mode pada fixture lokal v1.18 agar dapat menguji alur penuh tanpa mengubah data/bible.md">' +
             '<input type="checkbox" id="ai-demo-v119-toggle"' + (state.useDemoV119Fixture ? ' checked' : '') + ' />' +
@@ -380,10 +423,10 @@
 
         /* Chat Input */
         '<form class="ai-chat-form" id="ai-chat-form">' +
-          '<input type="text" id="ai-chat-input" class="input" placeholder="Instruksi untuk ' + esc(role.name) + ' pada ' + esc(chId) + '…" autocomplete="off"' + (state.busy ? ' disabled' : '') + ' />' +
+          '<input type="text" id="ai-chat-input" class="input" placeholder="' + (en ? ('Instruction for ' + esc(role.name) + ' on ' + esc(chId) + '…') : ('Instruksi untuk ' + esc(role.name) + ' pada ' + esc(chId) + '…')) + '" autocomplete="off"' + (state.busy ? ' disabled' : '') + ' />' +
           (state.busy
-            ? '<button type="button" class="btn btn-rose btn-sm" id="ai-chat-cancel">Batal</button>'
-            : '<button type="submit" class="btn btn-primary btn-sm" id="ai-chat-send">Kirim</button>') +
+            ? '<button type="button" class="btn btn-rose btn-sm" id="ai-chat-cancel">' + (en ? 'Cancel' : 'Batal') + '</button>'
+            : '<button type="submit" class="btn btn-primary btn-sm" id="ai-chat-send">' + esc(tr('ai.send', 'Kirim')) + '</button>') +
         '</form>' +
       '</aside>';
 
@@ -749,6 +792,10 @@
   root.TWAiAgentPanel = {
     init: function (app) {
       state.app = app;
+      if (!state.initializedDefaultOpen && app && app.uiPrefs) {
+        state.desktopOpen = Boolean(app.uiPrefs.aiPanelDefaultOpen);
+        state.initializedDefaultOpen = true;
+      }
       if (typeof window !== 'undefined' && !state._resizeBound) {
         state._resizeBound = true;
         window.addEventListener('resize', syncBodyState, { passive: true });
@@ -765,6 +812,9 @@
     },
     onLeaveWriter: function () {
       document.body.classList.remove('ai-sheet-open');
+    },
+    refreshPreferences: function () {
+      if (state.slotEl) render();
     },
     toggle: function () {
       if (isMobileViewport()) {

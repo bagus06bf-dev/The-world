@@ -6,47 +6,37 @@
 
   var ICON_SVGS = {
     radar:
-      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/>' +
-        '<path d="M4 6h.01"/>' +
-        '<path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/>' +
-        '<path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/>' +
-        '<path d="M12 18h.01"/>' +
-        '<path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/>' +
-        '<circle cx="12" cy="12" r="2"/>' +
-        '<path d="m13.41 10.59 5.66-5.66"/>' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' +
       '</svg>',
     book:
-      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>' +
       '</svg>',
     layers:
-      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<polygon points="12 2 2 7 12 12 22 7 12 2"/>' +
         '<polyline points="2 12 12 17 22 12"/>' +
         '<polyline points="2 17 12 22 22 17"/>' +
       '</svg>',
     shield:
-      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' +
         '<path d="m9 12 2 2 4-4"/>' +
       '</svg>',
     'pen-sparkles':
-      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M12 20h9"/>' +
         '<path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>' +
-        '<path d="M5 3v4M3 5h4"/>' +
       '</svg>',
     core:
-      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<circle cx="12" cy="12" r="9" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.72"/>' +
-        '<circle cx="12" cy="12" r="5.5" stroke-width="1.6"/>' +
-        '<circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>' +
-        '<path d="M12 12 18.2 5.8" stroke-width="1.9"/>' +
-        '<path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22" stroke-width="1.5" opacity="0.85"/>' +
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="9"/>' +
+        '<circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>' +
+        '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>' +
       '</svg>',
     close:
-      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">' +
         '<path d="M18 6 6 18M6 6l12 12"/>' +
       '</svg>',
     swap:
@@ -63,17 +53,34 @@
     activeView: 'dashboard',
     keyboardOpen: false,
     baseHeight: 0,
-    mounted: false
+    mounted: false,
+    eventsBound: false
   };
+
+  function tr(key, fallback) {
+    var lang = (state.app && state.app.uiPrefs && state.app.uiPrefs.uiLanguage) || 'id';
+    if (root.TWStudioMeta && typeof root.TWStudioMeta.t === 'function') {
+      var res = root.TWStudioMeta.t(key, null, lang);
+      if (res && res !== key) return res;
+    }
+    return fallback || key;
+  }
+
+  function isEnglish() {
+    var lang = (state.app && state.app.uiPrefs && state.app.uiPrefs.uiLanguage) || 'id';
+    return lang === 'en';
+  }
 
   function getIconSvg(name) {
     return ICON_SVGS[name] || ICON_SVGS.core;
   }
 
   function prefersReducedMotion() {
-    return typeof window !== 'undefined' &&
+    var prefReduced = Boolean(state.app && state.app.uiPrefs && state.app.uiPrefs.reducedMotion);
+    var osReduced = typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return prefReduced || osReduced;
   }
 
   function updateViewportMetrics() {
@@ -133,6 +140,7 @@
     if (!rootEl || !barEl || !root.TWStudioMeta) return;
 
     var items = root.TWStudioMeta.NAV_ITEMS;
+    var en = isEnglish();
 
     rootEl.innerHTML =
       '<div class="radial-backdrop hidden" id="radial-backdrop" aria-hidden="true"></div>' +
@@ -140,60 +148,69 @@
         '<svg class="radial-connectors" id="radial-connectors" viewBox="-170 -170 340 340" aria-hidden="true">' +
           '<circle class="radial-arc-guide" id="radial-arc-guide" cx="0" cy="0" r="108" fill="none" />' +
           items.map(function (item, idx) {
-            return '<line class="radial-spoke" data-spoke-idx="' + idx + '" x1="0" y1="0" x2="0" y2="0" stroke="' + item.color + '" />';
+            return '<line class="radial-spoke" data-spoke-idx="' + idx + '" x1="0" y1="0" x2="0" y2="0" />';
           }).join('') +
         '</svg>' +
-        '<div class="radial-items-layer" id="radial-menu-list" role="menu" aria-label="Navigasi Cepat Studio">' +
+        '<div class="radial-items-layer" id="radial-menu-list" role="menu" aria-label="' + (en ? 'Studio Quick Navigation' : 'Navigasi Cepat Studio') + '">' +
           items.map(function (item, idx) {
+            var lbl = tr(item.labelKey, item.label);
             return (
               '<button type="button" class="radial-item" role="menuitem" ' +
                 'data-radial-view="' + item.id + '" ' +
                 'data-radial-idx="' + idx + '" ' +
-                'style="--item-color:' + item.color + ';--item-rgb:' + item.colorRgb + ';" ' +
-                'aria-label="' + item.label + '" tabindex="-1">' +
+                'aria-label="' + lbl + '" tabindex="-1">' +
                 '<span class="radial-item-orb">' + getIconSvg(item.icon) + '</span>' +
-                '<span class="radial-item-label">' + item.label + '</span>' +
+                '<span class="radial-item-label">' + lbl + '</span>' +
               '</button>'
             );
           }).join('') +
         '</div>' +
         '<div class="radial-controls" id="radial-controls" aria-hidden="true">' +
-          '<button type="button" class="radial-dock-btn" id="radial-swap-side" aria-label="Pindah posisi menu antara kanan dan kiri" title="Pindah sisi kanan / kiri">' +
+          '<button type="button" class="radial-dock-btn" id="radial-swap-side" aria-label="' + (en ? 'Move menu between left and right' : 'Pindah posisi menu antara kanan dan kiri') + '">' +
             getIconSvg('swap') +
-            '<span id="radial-swap-text">Pindah Kiri</span>' +
+            '<span id="radial-swap-text">' + (state.side === 'right' ? (en ? 'Move Left' : 'Pindah Kiri') : (en ? 'Move Right' : 'Pindah Kanan')) + '</span>' +
           '</button>' +
-          '<button type="button" class="radial-dock-btn" id="radial-switch-bar" aria-label="Ganti ke bar navigasi bawah alternatif" title="Ganti ke bar bawah">' +
-            '<span>Bar Bawah</span>' +
+          '<button type="button" class="radial-dock-btn" id="radial-switch-bar">' +
+            '<span>' + (en ? 'Bottom Bar' : 'Bar Bawah') + '</span>' +
           '</button>' +
         '</div>' +
         '<button type="button" class="radial-trigger" id="radial-trigger" ' +
-          'aria-label="Buka menu navigasi radial" aria-haspopup="menu" aria-expanded="false" aria-controls="radial-menu-list">' +
+          'aria-label="' + (en ? 'Open navigation menu' : 'Buka menu navigasi') + '" aria-haspopup="menu" aria-expanded="false" aria-controls="radial-menu-list">' +
           '<span class="radial-trigger-ring" aria-hidden="true"></span>' +
           '<span class="radial-trigger-icon" id="radial-trigger-icon">' + getIconSvg('core') + '</span>' +
         '</button>' +
       '</div>';
 
     barEl.innerHTML =
-      '<div class="mobile-alt-bar-inner" role="tablist" aria-label="Navigasi Alternatif Mobile">' +
+      '<div class="mobile-alt-bar-inner" role="tablist" aria-label="' + (en ? 'Mobile Navigation Bar' : 'Navigasi Bawah Mobile') + '">' +
         items.map(function (item) {
+          var lbl = tr(item.labelKey, item.label);
+          var shortLbl = tr(item.shortKey, item.shortLabel);
           return (
             '<button type="button" class="mobile-alt-btn" data-alt-view="' + item.id + '" ' +
-              'style="--item-color:' + item.color + ';--item-rgb:' + item.colorRgb + ';" ' +
-              'aria-label="' + item.label + '">' +
+              'aria-label="' + lbl + '">' +
               '<span class="mobile-alt-icon">' + getIconSvg(item.icon) + '</span>' +
-              '<span class="mobile-alt-label">' + item.shortLabel + '</span>' +
+              '<span class="mobile-alt-label">' + shortLbl + '</span>' +
             '</button>'
           );
         }).join('') +
         '<button type="button" class="mobile-alt-btn mobile-alt-radial-switch" id="mobile-switch-radial" ' +
-          'aria-label="Aktifkan Floating Radial Menu" title="Kembali ke Floating Radial Menu">' +
+          'aria-label="' + (en ? 'Switch to Floating Radial' : 'Aktifkan Menu Radial') + '">' +
           '<span class="mobile-alt-icon">' + getIconSvg('core') + '</span>' +
           '<span class="mobile-alt-label">Radial</span>' +
         '</button>' +
       '</div>';
 
     state.mounted = true;
-    bindEvents();
+    bindDynamicEvents();
+    if (!state.eventsBound) {
+      state.eventsBound = true;
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && state.open) {
+          closeMenu(true);
+        }
+      });
+    }
     applyModeAndSide();
     setActiveView(state.activeView);
     layoutRadialGeometry();
@@ -242,7 +259,10 @@
 
     var swapText = document.getElementById('radial-swap-text');
     if (swapText) {
-      swapText.textContent = state.side === 'right' ? 'Pindah Kiri' : 'Pindah Kanan';
+      var en = isEnglish();
+      swapText.textContent = state.side === 'right'
+        ? (en ? 'Move Left' : 'Pindah Kiri')
+        : (en ? 'Move Right' : 'Pindah Kanan');
     }
   }
 
@@ -278,7 +298,7 @@
     }
     if (trigger) {
       trigger.setAttribute('aria-expanded', 'true');
-      trigger.setAttribute('aria-label', 'Tutup menu navigasi radial');
+      trigger.setAttribute('aria-label', isEnglish() ? 'Close navigation menu' : 'Tutup menu navigasi');
     }
     if (iconEl) iconEl.innerHTML = getIconSvg('close');
     if (controls) controls.setAttribute('aria-hidden', 'false');
@@ -302,7 +322,7 @@
     }
     if (trigger) {
       trigger.setAttribute('aria-expanded', 'false');
-      trigger.setAttribute('aria-label', 'Buka menu navigasi radial');
+      trigger.setAttribute('aria-label', isEnglish() ? 'Open navigation menu' : 'Buka menu navigasi');
       if (returnFocus) trigger.focus();
     }
     if (iconEl) iconEl.innerHTML = getIconSvg('core');
@@ -349,7 +369,7 @@
     }
   }
 
-  function bindEvents() {
+  function bindDynamicEvents() {
     var trigger = document.getElementById('radial-trigger');
     var backdrop = document.getElementById('radial-backdrop');
     var swapBtn = document.getElementById('radial-swap-side');
@@ -372,7 +392,9 @@
         var next = state.side === 'right' ? 'left' : 'right';
         setSide(next, true);
         if (state.app && state.app.toast) {
-          state.app.toast('Menu radial dipindahkan ke sisi ' + (next === 'right' ? 'kanan' : 'kiri') + '.');
+          state.app.toast(isEnglish()
+            ? ('Radial menu moved to ' + next + ' side.')
+            : ('Menu radial dipindahkan ke sisi ' + (next === 'right' ? 'kanan' : 'kiri') + '.'));
         }
       });
     }
@@ -381,7 +403,9 @@
         closeMenu(false);
         setMode('bar', true);
         if (state.app && state.app.toast) {
-          state.app.toast('Navigasi mobile beralih ke Bar Bawah alternatif.');
+          state.app.toast(isEnglish()
+            ? 'Switched to bottom navigation bar.'
+            : 'Navigasi mobile beralih ke Bar Bawah.');
         }
       });
     }
@@ -389,7 +413,9 @@
       radialSwitchBtn.addEventListener('click', function () {
         setMode('radial', true);
         if (state.app && state.app.toast) {
-          state.app.toast('Floating Radial Menu diaktifkan.');
+          state.app.toast(isEnglish()
+            ? 'Floating Radial Menu enabled.'
+            : 'Floating Radial Menu diaktifkan.');
         }
       });
     }
@@ -430,7 +456,8 @@
     }
 
     var barEl = document.getElementById('mobile-alt-nav');
-    if (barEl) {
+    if (barEl && !barEl._boundClick) {
+      barEl._boundClick = true;
       barEl.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-alt-view]');
         if (!btn) return;
@@ -440,12 +467,6 @@
         }
       });
     }
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && state.open) {
-        closeMenu(true);
-      }
-    });
   }
 
   function init(appRef, prefs) {
@@ -467,6 +488,7 @@
     setSide: setSide,
     setMode: setMode,
     getIconSvg: getIconSvg,
-    refreshLayout: layoutRadialGeometry
+    refreshLayout: layoutRadialGeometry,
+    refreshLocale: mountDom
   };
 })(typeof self !== 'undefined' ? self : this);

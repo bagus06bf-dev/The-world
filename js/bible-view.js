@@ -152,8 +152,20 @@
     editingNodeId: null,
     addingUnderId: null,
     issueFilter: 'all',
-    backlinkCache: null
+    backlinkCache: null,
+    treeCollapsed: false,
+    inspectorCollapsed: false,
+    mobileTreeOpen: false
   };
+
+  function tr(key, fallback) {
+    var lang = (state.app && state.app.uiPrefs && state.app.uiPrefs.uiLanguage) || 'id';
+    if (root.TWStudioMeta && typeof root.TWStudioMeta.t === 'function') {
+      var v = root.TWStudioMeta.t(key, null, lang);
+      if (v && v !== key) return v;
+    }
+    return fallback || key;
+  }
 
   function getBacklinks(doc) {
     if (state.backlinkCache && state.backlinkCache.docRef === doc) return state.backlinkCache.map;
@@ -204,6 +216,7 @@
     state.selectedNodeId = nodeId;
     state.editingNodeId = null;
     state.addingUnderId = null;
+    state.mobileTreeOpen = false;
     expandToNode(doc, nodeId);
     renderBibleView();
   }
@@ -216,7 +229,7 @@
     var selNode = doc.nodes[selId];
     var hideAudit = !!(app.workspace.settings && app.workspace.settings.hideAuditLogs);
 
-    var volPills = '<button type="button" class="vol-pill ' + (state.selectedVol === 'all' ? 'active' : '') + '" data-vol="all">Semua</button>';
+    var volPills = '<button type="button" class="vol-pill ' + (state.selectedVol === 'all' ? 'active' : '') + '" data-vol="all">' + esc(tr('cmd.all', 'Semua')) + '</button>';
     doc.roots.forEach(function (rid) {
       var r = doc.nodes[rid];
       var lbl = r.vol ? ('V' + r.vol) : 'Kendali';
@@ -252,25 +265,33 @@
     }
 
     var inspHtml = renderInspector(selNode, doc);
+    var layoutCls = 'bible-layout' +
+      (state.treeCollapsed ? ' tree-collapsed' : '') +
+      (state.inspectorCollapsed ? ' inspector-collapsed' : '') +
+      (state.mobileTreeOpen ? ' mobile-tree-open' : '');
 
     container.innerHTML =
-      '<div class="bible-layout">' +
+      '<div class="' + layoutCls + '">' +
         '<aside class="bible-tree-pane">' +
           '<div class="pane-header">' +
             '<div class="vol-pills">' + volPills + '</div>' +
-            '<input id="bible-tree-search" type="search" class="input" placeholder="Saring judul bagian…" value="' + esc(state.treeQuery) + '" />' +
+            '<input id="bible-tree-search" type="search" class="input" placeholder="' + esc(tr('bible.filterPlaceholder', 'Saring judul bagian…')) + '" value="' + esc(state.treeQuery) + '" />' +
           '</div>' +
           '<div class="tree-scroll" id="bible-tree-scroll">' + treeHtml + '</div>' +
         '</aside>' +
         '<div class="bible-reader-pane">' +
           '<div class="reader-toolbar">' +
-            '<div class="breadcrumbs">' + crumbHtml + '</div>' +
+            '<div class="breadcrumbs">' +
+              '<button type="button" class="btn btn-ghost btn-xs" id="btn-bible-toggle-tree" title="' + esc(tr('bible.toggleTree', 'Daftar Isi')) + '">' + esc(tr('bible.toggleTree', 'Daftar Isi')) + '</button>' +
+              crumbHtml +
+            '</div>' +
             '<div class="reader-actions">' +
-              '<button type="button" class="btn btn-ghost btn-xs" id="btn-toggle-audit" title="Tampilkan atau sembunyikan baris log audit TW-AUD">' +
-                (hideAudit ? 'Tampilkan Log Audit' : 'Sembunyikan Log Audit') +
+              '<button type="button" class="btn btn-ghost btn-xs" id="btn-toggle-audit" title="Toggle log audit TW-AUD">' +
+                esc(hideAudit ? tr('bible.showAudit', 'Tampilkan Log Audit') : tr('bible.hideAudit', 'Sembunyikan Log Audit')) +
               '</button>' +
-              '<button type="button" class="btn btn-ghost btn-xs" id="btn-prev-sec" ' + (prevId ? '' : 'disabled') + '>← Sebelumnya</button>' +
-              '<button type="button" class="btn btn-ghost btn-xs" id="btn-next-sec" ' + (nextId ? '' : 'disabled') + '>Berikutnya →</button>' +
+              '<button type="button" class="btn btn-ghost btn-xs desktop-only-btn" id="btn-bible-toggle-insp">' + esc(tr('bible.toggleInspector', 'Inspektur')) + '</button>' +
+              '<button type="button" class="btn btn-ghost btn-xs" id="btn-prev-sec" ' + (prevId ? '' : 'disabled') + '>' + esc(tr('bible.prevSec', '← Sebelumnya')) + '</button>' +
+              '<button type="button" class="btn btn-ghost btn-xs" id="btn-next-sec" ' + (nextId ? '' : 'disabled') + '>' + esc(tr('bible.nextSec', 'Berikutnya →')) + '</button>' +
             '</div>' +
           '</div>' +
           '<div class="reader-scroll" id="bible-reader-scroll">' +
@@ -328,9 +349,9 @@
     if (depth === 0) {
       actions =
         '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-          '<button type="button" class="btn btn-primary btn-xs" id="btn-edit-section">Edit Bagian</button>' +
-          '<button type="button" class="btn btn-ghost btn-xs" id="btn-add-sub">+ Subbagian</button>' +
-          (node.card ? '<button type="button" class="btn btn-emerald btn-xs" data-open-writer="' + esc(node.card) + '">Tulis di Ruang Tulis →</button>' : '') +
+          '<button type="button" class="btn btn-primary btn-xs" id="btn-edit-section">' + esc(tr('bible.editSection', 'Edit Bagian')) + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-xs" id="btn-add-sub">' + esc(tr('bible.addSub', '+ Subbagian')) + '</button>' +
+          (node.card ? '<button type="button" class="btn btn-emerald btn-xs" data-open-writer="' + esc(node.card) + '">' + esc(tr('bible.openWriter', 'Tulis di Ruang Tulis →')) + '</button>' : '') +
         '</div>';
     } else {
       actions =
@@ -584,6 +605,26 @@
 
         var openWriter = e.target.closest('[data-open-writer]');
         if (openWriter) { state.app.openInWriter(openWriter.getAttribute('data-open-writer')); }
+      });
+    }
+
+    var btnTreeToggle = container.querySelector('#btn-bible-toggle-tree');
+    if (btnTreeToggle) {
+      btnTreeToggle.addEventListener('click', function () {
+        if (window.innerWidth <= 880) {
+          state.mobileTreeOpen = !state.mobileTreeOpen;
+        } else {
+          state.treeCollapsed = !state.treeCollapsed;
+        }
+        renderBibleView();
+      });
+    }
+
+    var btnInspToggle = container.querySelector('#btn-bible-toggle-insp');
+    if (btnInspToggle) {
+      btnInspToggle.addEventListener('click', function () {
+        state.inspectorCollapsed = !state.inspectorCollapsed;
+        renderBibleView();
       });
     }
 
@@ -951,8 +992,10 @@
     if (btnExportClean) {
       btnExportClean.addEventListener('click', function () {
         var cleaned = TWParser.serialize(doc, { cleanEscapes: true, compactBlanks: true });
-        TWStorage.downloadFile('The-World-Story-Bible-v1.18-Bersih.md', cleaned, 'text/markdown;charset=utf-8');
-        state.app.toast('Salinan Markdown bersih diunduh.');
+        var canon = (root.TWStudioMeta && root.TWStudioMeta.extractCanonVersion) ? root.TWStudioMeta.extractCanonVersion(doc) : null;
+        var verTag = (canon && canon.version) ? canon.version : 'canon';
+        TWStorage.downloadFile('The-World-Story-Bible-' + verTag + '-Bersih.md', cleaned, 'text/markdown;charset=utf-8');
+        state.app.toast('Salinan Markdown bersih (' + verTag + ') diunduh.');
       });
     }
   }
