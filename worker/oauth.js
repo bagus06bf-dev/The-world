@@ -4,7 +4,8 @@ import { authStore } from './auth-store.js';
  * Mendukung:
  * - RFC 9728 OAuth 2.0 Protected Resource Metadata (/.well-known/oauth-protected-resource)
  * - RFC 8414 OAuth 2.0 Authorization Server Metadata (/.well-known/oauth-authorization-server & openid-configuration)
- * - RFC 7591 Dynamic Client Registration (/oauth/register) + Static Gemini OAuth Client terpisah dari Google Login
+ * - RFC 7591 Dynamic Client Registration (/oauth/register) + Static Gemini & Claude OAuth Clients terpisah dari Google Login
+ * - Opsional Client ID Metadata Documents / CIMD (bila MCP_CIMD_ENABLED=1) dengan proteksi SSRF & loopback RFC 8252
  * - OAuth 2.1 Authorization Code + PKCE S256 wajib (/oauth/authorize, /oauth/consent, /oauth/token, /oauth/revoke)
  * - Google OAuth (GOOGLE_CLIENT_ID/SECRET) sebagai Upstream Identity Provider + Whitelist GOOGLE_ALLOWED_EMAILS
  */
@@ -22,7 +23,14 @@ const ACCESS_TOKEN_TTL_SEC = 60 * 60; // 1 jam
 const REFRESH_TOKEN_TTL_SEC = 60 * 60 * 24 * 90; // 90 hari
 
 const DEFAULT_GEMINI_CLIENT_ID = 'theworld-gemini-mcp';
+const DEFAULT_CLAUDE_CLIENT_ID = 'theworld-claude-mcp';
 const SUPPORTED_SCOPES = ['mcp:read'];
+
+const CIMD_MAX_BYTES = 5 * 1024;
+const CIMD_TIMEOUT_MS = 5000;
+const CIMD_CACHE_TTL_MS = 10 * 60 * 1000;
+const CIMD_CACHE_MAX_ENTRIES = 32;
+const cimdClientCache = new Map();
 
 const GEMINI_REDIRECT_HOSTS = new Set([
   'oauth-redirect.googleusercontent.com',
@@ -224,6 +232,15 @@ export function getStaticGeminiClientId(env) {
   return configured || DEFAULT_GEMINI_CLIENT_ID;
 }
 
+export function getStaticClaudeClientId(env) {
+  const configured = String((env && env.MCP_CLAUDE_CLIENT_ID) || '').trim();
+  return configured || DEFAULT_CLAUDE_CLIENT_ID;
+}
+
+export function isCimdEnabled(env) {
+  return Boolean(env && env.MCP_CIMD_ENABLED === '1');
+}
+
 function getExtraAllowedRedirectUris(env) {
   const raw = String((env && env.MCP_ALLOWED_REDIRECT_URIS) || '').trim();
   if (!raw) return [];
@@ -243,6 +260,208 @@ function isAllowedOpenAiRedirectUri(parsed) {
   return false;
 }
 
+function isAllowedAnthropicRedirectUri(parsed) {
+  if (parsed.search !== '' || parsed.port !== '') return false;
+  const host = parsed.hostname.toLowerCase();
+  if (host === 'claude.ai' || host === 'claude.com') {
+    return parsed.pathname === '/api/mcp/auth_callback';
+  }
+  return false;
+}
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function matchesClientRedirectUri(registeredUri, requestedUri, { allowLoopbackPortAgnostic = false } = {}) {
+  if (registeredUri === requestedUri) return true;
+  if (!allowLoopbackPortAgnostic) return false;
+  let a;
+  let b;
+  try {
+    a = new URL(registeredUri);
+    b = new URL(requestedUri);
+  } catch {
+    return false;
+  }
+  if (a.protocol !== 'http:' || b.protocol !== 'http:') return false;
+  if (a.port !== '') return false;
+  const hostA = a.hostname.toLowerCase();
+  const hostB = b.hostname.toLowerCase();
+  return (
+    LOOPBACK_HOSTS.has(hostA) &&
+    hostA === hostB &&
+    a.pathname === b.pathname &&
+    a.search === b.search &&
+    !b.hash &&
+    !b.username &&
+    !b.password
+  );
+}
+
+function isSafeCimdUrl(value) {
+  if (typeof value !== 'string' || value.length < 10 || value.length > 500 || !value.startsWith('https://')) {
+    return false;
+  }
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  if (parsed.href !== value) return false;
+  if (parsed.port || parsed.search || parsed.hash || parsed.username || parsed.password) return false;
+  if (parsed.pathname.length <= 1) return false;
+  const segments = parsed.pathname.split('/');
+  if (segments.some((seg) => seg === '.' || seg === '..')) return false;
+
+  const host = parsed.hostname.toLowerCase();
+  if (!host.includes('.')) return false;
+  if (
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.arpa') ||
+    host.endsWith('.lan') ||
+    host.endsWith('.home')
+  ) {
+    return false;
+  }
+  if (
+    host.startsWith('[') ||
+    /^\d{1,3}(\.\d{1,3}){3}$/.test(host) ||
+    /^(0x[0-9a-f]+|\d+)$/i.test(host)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+async function readBoundedText(response, maxBytes) {
+  const reader = response.body && typeof response.body.getReader === 'function' ? response.body.getReader() : null;
+  if (!reader) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > maxBytes) return null;
+    return text;
+  }
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(merged);
+}
+
+async function resolveCimdClient(clientId, env) {
+  if (!isSafeCimdUrl(clientId)) return null;
+
+  const now = Date.now();
+  const cached = cimdClientCache.get(clientId);
+  if (cached && cached.expiresAt > now) {
+    return cached.redirectUris.every((u) => isAllowedMcpRedirectUri(u, env)) ? cached.client : null;
+  }
+  if (cached) cimdClientCache.delete(clientId);
+
+  let response;
+  try {
+    response = await fetch(clientId, {
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'TheWorldStudio-MCP-OAuth/1.0'
+      },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(CIMD_TIMEOUT_MS)
+    });
+  } catch {
+    return null;
+  }
+
+  if (!response || response.status !== 200) return null;
+
+  let rawText;
+  try {
+    rawText = await readBoundedText(response, CIMD_MAX_BYTES);
+  } catch {
+    return null;
+  }
+  if (!rawText) return null;
+
+  let doc;
+  try {
+    doc = JSON.parse(rawText);
+  } catch {
+    return null;
+  }
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return null;
+  if (doc.client_id !== clientId) return null;
+  if (doc.client_secret !== undefined) return null;
+
+  const supportedMethods = Array.isArray(doc.token_endpoint_auth_methods_supported)
+    ? doc.token_endpoint_auth_methods_supported.map((m) => String(m || '').trim()).filter(Boolean)
+    : null;
+  const singleMethod = doc.token_endpoint_auth_method ? String(doc.token_endpoint_auth_method).trim() : null;
+  const supportsNone = supportedMethods
+    ? supportedMethods.includes('none')
+    : (!singleMethod || singleMethod === 'none');
+  if (!supportsNone) return null;
+
+  if (doc.grant_types !== undefined) {
+    if (!Array.isArray(doc.grant_types)) return null;
+    const grants = doc.grant_types.map((g) => String(g || '').trim()).filter(Boolean);
+    if (!grants.includes('authorization_code') || grants.includes('client_credentials')) return null;
+  }
+
+  if (doc.response_types !== undefined) {
+    if (!Array.isArray(doc.response_types)) return null;
+    const responses = doc.response_types.map((r) => String(r || '').trim()).filter(Boolean);
+    if (!responses.includes('code')) return null;
+  }
+
+  if (!Array.isArray(doc.redirect_uris) || doc.redirect_uris.length < 1 || doc.redirect_uris.length > 10) {
+    return null;
+  }
+  const uris = [];
+  for (const rawUri of doc.redirect_uris) {
+    const u = String(rawUri || '').trim();
+    if (!u) return null;
+    if (!uris.includes(u)) uris.push(u);
+  }
+  if (!uris.every((u) => isAllowedMcpRedirectUri(u, env))) return null;
+
+  const client = {
+    clientId,
+    clientName: new URL(clientId).hostname.toLowerCase(),
+    isStatic: false,
+    isCimd: true,
+    authMethod: 'none',
+    secretHash: null,
+    redirectUris: uris
+  };
+
+  if (cimdClientCache.size >= CIMD_CACHE_MAX_ENTRIES) {
+    const oldestKey = cimdClientCache.keys().next().value;
+    if (oldestKey) cimdClientCache.delete(oldestKey);
+  }
+  cimdClientCache.set(clientId, {
+    client,
+    redirectUris: uris,
+    expiresAt: now + CIMD_CACHE_TTL_MS
+  });
+
+  return client;
+}
+
 export function isAllowedMcpRedirectUri(uriStr, env) {
   if (typeof uriStr !== 'string' || uriStr.length < 10 || uriStr.length > 2048) return false;
   let parsed;
@@ -255,7 +474,7 @@ export function isAllowedMcpRedirectUri(uriStr, env) {
 
   const host = parsed.hostname.toLowerCase();
 
-  // Loopback HTTP diizinkan untuk MCP Inspector & pengujian lokal sesuai RFC 8252 / OAuth 2.1
+  // Loopback HTTP diizinkan untuk Claude Code, mcp-remote, MCP Inspector & pengujian lokal sesuai RFC 8252 / OAuth 2.1
   if (parsed.protocol === 'http:') {
     return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
   }
@@ -270,6 +489,10 @@ export function isAllowedMcpRedirectUri(uriStr, env) {
   }
 
   if (isAllowedOpenAiRedirectUri(parsed)) {
+    return true;
+  }
+
+  if (isAllowedAnthropicRedirectUri(parsed)) {
     return true;
   }
 
@@ -306,6 +529,19 @@ async function resolveMcpClient(clientId, env) {
     };
   }
 
+  const staticClaudeId = getStaticClaudeClientId(env);
+  if (clientId === staticClaudeId) {
+    const staticClaudeSecret = String((env && env.MCP_CLAUDE_CLIENT_SECRET) || '').trim();
+    return {
+      clientId: staticClaudeId,
+      clientName: 'Anthropic Claude Connected App',
+      isStatic: true,
+      authMethod: staticClaudeSecret ? 'client_secret' : 'none',
+      staticSecret: staticClaudeSecret,
+      redirectUris: null // Divalidasi dengan isAllowedMcpRedirectUri
+    };
+  }
+
   if (clientId.startsWith('mcp_dyn_')) {
     const data = await unsealPayload(env, 'mcp_dyn_', clientId);
     if (!data || data.v !== 1 || !Array.isArray(data.redirect_uris) || !data.redirect_uris.length) {
@@ -319,6 +555,10 @@ async function resolveMcpClient(clientId, env) {
       secretHash: data.secret_hash || null,
       redirectUris: data.redirect_uris
     };
+  }
+
+  if (isCimdEnabled(env) && isSafeCimdUrl(clientId)) {
+    return await resolveCimdClient(clientId, env);
   }
 
   return null;
@@ -374,7 +614,7 @@ export function buildProtectedResourceMetadata(url) {
   };
 }
 
-export function buildAuthorizationServerMetadata(url) {
+export function buildAuthorizationServerMetadata(url, env = null) {
   const origin = url.origin;
   return {
     issuer: origin,
@@ -383,6 +623,7 @@ export function buildAuthorizationServerMetadata(url) {
     registration_endpoint: `${origin}/oauth/register`,
     revocation_endpoint: `${origin}/oauth/revoke`,
     authorization_response_iss_parameter_supported: true,
+    ...(isCimdEnabled(env) ? { client_id_metadata_document_supported: true } : {}),
     scopes_supported: SUPPORTED_SCOPES,
     response_types_supported: ['code'],
     response_modes_supported: ['query'],
@@ -413,7 +654,7 @@ export function mcpUnauthorizedResponse(url, error = null, errorDescription = nu
   );
 }
 
-export async function handleOAuthDiscovery(request, url) {
+export async function handleOAuthDiscovery(request, url, env = null) {
   const pathname = decodeURIComponent(url.pathname);
   const method = request.method.toUpperCase();
 
@@ -439,7 +680,7 @@ export async function handleOAuthDiscovery(request, url) {
     pathname === '/.well-known/oauth-authorization-server' ||
     pathname === '/.well-known/oauth-authorization-server/mcp'
   ) {
-    const body = JSON.stringify(buildAuthorizationServerMetadata(url));
+    const body = JSON.stringify(buildAuthorizationServerMetadata(url, env));
     return new Response(method === 'HEAD' ? null : body, {
       status: 200,
       headers: oauthCorsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
@@ -493,7 +734,7 @@ export async function handleDynamicClientRegistration(request, env) {
       await oauthTrace(request, env, 'register', 'invalid_redirect_uri', null);
       return oauthError(
         'invalid_redirect_uri',
-        'Redirect URI tidak termasuk dalam daftar callback resmi Gemini, ChatGPT, atau loopback MCP.',
+        'Redirect URI tidak termasuk dalam daftar callback resmi Gemini, ChatGPT, Claude, atau loopback MCP.',
         400
       );
     }
@@ -728,7 +969,11 @@ export async function handleOAuthAuthorize(request, env, url, { getAuthStatus, s
     return htmlPageResponse(
       buildErrorHtml(
         'OAuth Client Tidak Sesuai',
-        'OAuth Client Google Login website tidak boleh digunakan untuk koneksi MCP Gemini. Gunakan Dynamic Client Registration otomatis atau Client ID khusus Gemini (' + getStaticGeminiClientId(env) + ').'
+        'OAuth Client Google Login website tidak boleh digunakan untuk koneksi MCP. Gunakan Dynamic Client Registration otomatis atau Client ID khusus MCP (' +
+          getStaticGeminiClientId(env) +
+          ' / ' +
+          getStaticClaudeClientId(env) +
+          ').'
       ),
       400
     );
@@ -740,7 +985,12 @@ export async function handleOAuthAuthorize(request, env, url, { getAuthStatus, s
       400
     );
   }
-  if (client.redirectUris && !client.redirectUris.includes(redirectUri)) {
+  if (
+    client.redirectUris &&
+    !client.redirectUris.some((regUri) =>
+      matchesClientRedirectUri(regUri, redirectUri, { allowLoopbackPortAgnostic: Boolean(client.isCimd) })
+    )
+  ) {
     return htmlPageResponse(
       buildErrorHtml('Redirect URI Tidak Cocok', 'redirect_uri tidak sesuai dengan yang didaftarkan oleh client OAuth ini.'),
       400

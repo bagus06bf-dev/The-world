@@ -35,17 +35,27 @@ Di Cloudflare Workers (**https://theworld.my.id**, serta tautan cadangan `https:
    - `GOOGLE_ALLOWED_EMAILS` — daftar alamat Gmail penulis dipisahkan koma (perbandingan *case-insensitive*)
 3. Aktifkan **Automatic Deployment** pada **Cloudflare Dashboard → Workers & Pages → `the-world-studio` → Settings → Build → Git Repository → Connect to Git**, pilih repositori `bagus06bf-dev/The-world`, branch produksi `main`, dan Deploy command `npx wrangler deploy` (`wrangler.jsonc` telah menyertakan `"keep_vars": true` sehingga Runtime Variables di Dashboard tidak tertimpa saat deploy).
 
-## Remote MCP Server & Google Gemini Custom Connected App (`https://theworld.my.id/mcp`)
+## Remote MCP Server — Claude (Anthropic), ChatGPT & Google Gemini (`https://theworld.my.id/mcp`)
 
-Worker `the-world-studio` juga menyediakan **Remote MCP Server** berbasis **Streamable HTTP** (`@modelcontextprotocol/server`) yang siap dihubungkan sebagai **Custom Connected App** di Google Gemini maupun diuji menggunakan **MCP Inspector**:
+Worker `the-world-studio` menyediakan **Remote MCP Server** berbasis **Streamable HTTP** (`@modelcontextprotocol/server`) yang siap dihubungkan ke **Claude (Anthropic)**, **ChatGPT**, **Google Gemini**, maupun **MCP Inspector**:
 
 - **MCP Endpoint (Streamable HTTP):** `https://theworld.my.id/mcp`
 - **OAuth 2.1 Discovery Metadata:**
   - Protected Resource Metadata (RFC 9728): `https://theworld.my.id/.well-known/oauth-protected-resource/mcp`
   - Authorization Server Metadata (RFC 8414): `https://theworld.my.id/.well-known/oauth-authorization-server`
+- **Menghubungkan ke Claude (Anthropic):**
+  1. **Claude Web / Desktop / Mobile / Cowork (`claude.ai` → *Customize → Connectors → + Add → Add custom connector*):**
+     - Masukkan URL MCP Server: `https://theworld.my.id/mcp`
+     - Biarkan opsi OAuth client bawaan (**Use Claude's published identity** / **Register automatically** — otomatis memakai Dynamic Client Registration ke `/oauth/register`), atau pilih **Use your own OAuth client** dengan Client ID **`theworld-claude-mcp`** *(opsional kustom via `MCP_CLAUDE_CLIENT_ID` / secret `MCP_CLAUDE_CLIENT_SECRET`)*. Callback resmi `https://claude.ai/api/mcp/auth_callback` & `https://claude.com/api/mcp/auth_callback` telah diizinkan secara ketat.
+  2. **Claude Code CLI:**
+     ```bash
+     claude mcp add --transport http the-world https://theworld.my.id/mcp
+     ```
+     Lalu jalankan `/mcp` di dalam sesi Claude Code untuk menyelesaikan login Google OAuth (`GOOGLE_ALLOWED_EMAILS`).
+  3. **Anthropic Messages API MCP Connector (`mcp_servers`):** mendukung Bearer token `mcp:read` hasil otorisasi OAuth 2.1 (`POST /oauth/token`).
 - **Keamanan Autentikasi OAuth 2.1:**
-  - Mendukung **Dynamic Client Registration (RFC 7591)** di `POST /oauth/register` serta **Static Gemini Client ID** terpisah (`theworld-gemini-mcp`, atau kustom melalui `MCP_GEMINI_CLIENT_ID` / `MCP_GEMINI_CLIENT_SECRET`). OAuth Client Google Login website (`GOOGLE_CLIENT_ID`) ditolak secara eksplisit bila dipakai langsung sebagai client MCP.
-  - Wajib **PKCE `S256`**, memvalidasi daftar domain redirect resmi Gemini (`oauth-redirect*.googleusercontent.com`, `gemini.google.com`, `vertexaisearch.cloud.google.com`, serta loopback untuk MCP Inspector), memverifikasi identitas melalui Google OAuth, dan membatasi akses berdasarkan `GOOGLE_ALLOWED_EMAILS` (*case-insensitive*).
+  - Mendukung **Dynamic Client Registration (RFC 7591)** di `POST /oauth/register`, **Static OAuth Clients** terpisah untuk Gemini (`theworld-gemini-mcp`, `MCP_GEMINI_CLIENT_ID`/`_SECRET`) dan Claude (`theworld-claude-mcp`, `MCP_CLAUDE_CLIENT_ID`/`_SECRET`), serta dukungan opt-in **Client ID Metadata Documents / CIMD** (`MCP_CIMD_ENABLED=1`). OAuth Client Google Login website (`GOOGLE_CLIENT_ID`) ditolak secara eksplisit bila dipakai langsung sebagai client MCP.
+  - Wajib **PKCE `S256`**, RFC 9207 (`iss`), memvalidasi daftar callback resmi Gemini (`oauth-redirect*.googleusercontent.com`, `gemini.google.com`, `vertexaisearch.cloud.google.com`), ChatGPT (`chatgpt.com/connector_platform_oauth_redirect`, `/connector/oauth/*`, `platform.openai.com/apps-manage/oauth`), Claude (`claude.ai/api/mcp/auth_callback`, `claude.com/api/mcp/auth_callback`), dan loopback RFC 8252 (`localhost` / `127.0.0.1` / `[::1]` untuk Claude Code & MCP Inspector), mengizinkan CORS origin resmi (`claude.ai`, `claude.com`, `platform.claude.com`, `console.anthropic.com`, `chatgpt.com`, `platform.openai.com`, `gemini.google.com`), memverifikasi identitas melalui Google OAuth, dan membatasi akses berdasarkan `GOOGLE_ALLOWED_EMAILS` (*case-insensitive*).
 - **10 MCP Tools Tahap Pertama (100% Read-Only — `mcp:read`):**
   1. `get_project_status` — Status proyek, statistik Story Bible v1.18, skor kesehatan struktur, dan progres 550 bab.
   2. `list_story_bible_volumes` — Daftar 10 Volume Story Bible + Kendali Sumber beserta cakupan dan sub-bagiannya.

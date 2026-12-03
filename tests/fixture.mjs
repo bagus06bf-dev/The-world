@@ -28,7 +28,8 @@ export async function fixture(options = {}) {
     includeAiControlDb = true,
     frontendAssetSha = TEST_ASSET_SHA,
     extraBindings = {},
-    seedBible = true
+    seedBible = true,
+    outboundHandler = null
   } = options;
   const codes = new Map();
   const profiles = new Map();
@@ -110,6 +111,10 @@ export async function fixture(options = {}) {
         ) {
           return new Response(await readFile(asset));
         }
+      }
+      if (typeof outboundHandler === 'function') {
+        const customRes = await outboundHandler(req, url);
+        if (customRes) return customRes;
       }
       return new Response(null, { status: 404 });
     },

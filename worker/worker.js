@@ -924,7 +924,11 @@ async function handleGoogleCallback(request, env, url) {
 const ALLOWED_MCP_WEB_ORIGINS = new Set([
   'https://gemini.google.com',
   'https://chatgpt.com',
-  'https://platform.openai.com'
+  'https://platform.openai.com',
+  'https://claude.ai',
+  'https://claude.com',
+  'https://platform.claude.com',
+  'https://console.anthropic.com'
 ]);
 
 export default {
@@ -957,7 +961,7 @@ const routes = {
 
       /* 1. OAuth 2.1 Discovery Metadata (RFC 9728 & RFC 8414) */
       if (pathname.startsWith('/.well-known/')) {
-        const discoveryRes = await handleOAuthDiscovery(request, url);
+        const discoveryRes = await handleOAuthDiscovery(request, url, env);
         if (discoveryRes) return discoveryRes;
       }
 
