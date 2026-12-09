@@ -25,11 +25,18 @@
     testingConnection: false,
     discoveringModels: false,
     runningBenchmark: false,
+    reconcilingReservationId: '',
     testConsentChecked: false,
     testProviderId: 'openrouter',
     testResult: null,
     discoveredModels: null,
+    benchmarkSuite: 'conformance',
     benchmarkReport: null,
+    offlineBench: null,
+    offlineRun: null,
+    offlinePair: null,
+    offlineReview: null,
+    offlineLiterary: null,
     error: '',
     summary: null,
     history: null,
@@ -155,7 +162,8 @@
     var obj = {
       zdr: p.zdr !== false,
       data_collection: p.dataCollection === 'allow' ? 'allow' : 'deny',
-      allow_fallbacks: Boolean(p.allowFallbacks)
+      allow_fallbacks: Boolean(p.allowFallbacks),
+      require_parameters: p.requireParameters !== false
     };
     if (Array.isArray(p.providerAllowlist) && p.providerAllowlist.length) {
       obj.only = p.providerAllowlist.slice();
@@ -220,6 +228,8 @@
     if (!cfg.privacy) cfg.privacy = {};
     var zdrChk = bodyEl.querySelector('#aicc-zdr');
     if (zdrChk) cfg.privacy.zdr = zdrChk.checked;
+    var safetyRetChk = bodyEl.querySelector('#aicc-allow-safety-retention');
+    if (safetyRetChk) cfg.privacy.allowSafetyRetention = safetyRetChk.checked;
     var dcSel = bodyEl.querySelector('#aicc-data-collection');
     if (dcSel) cfg.privacy.dataCollection = dcSel.value;
     var allowInp = bodyEl.querySelector('#aicc-allowlist');
@@ -369,10 +379,17 @@
       if (dm.ok && Array.isArray(dm.models)) {
         discoveredHtml =
           '<div class="aicc-discovered-box">' +
-            '<div class="mono" style="font-size:11px;color:var(--accent-cyan);">Ditemukan ' + Number(dm.count || dm.models.length) + ' model resmi dari ' + esc(dm.providerId) + ' (tanpa hardcode):</div>' +
+            '<div class="mono" style="font-size:11px;color:var(--accent-cyan);">Ditemukan ' + Number(dm.count || dm.models.length) + ' model resmi dari ' + esc(dm.providerId) + (dm.zdrCatalogAvailable ? ' (terverifikasi /endpoints/zdr)' : ' (tanpa hardcode)') + ':</div>' +
             '<div class="aicc-discovered-list mono">' +
-              dm.models.slice(0, 8).map(function (m) {
-                return '<span class="aicc-model-chip">' + esc(m.id) + (m.contextLength ? ' · ' + Number(m.contextLength).toLocaleString('id-ID') + ' ctx' : '') + '</span>';
+              dm.models.slice(0, 12).map(function (m) {
+                var zdrBadge = m.isDynamicRouter
+                  ? ' · Router -1 (Ditolak)'
+                  : (m.safetyRetentionOnly
+                      ? ' · Safety Retention Only (90h)'
+                      : (m.strictZdrSupported === true
+                          ? ' · ZDR Ketat (' + esc((m.strictZdrProviders || []).join('/') || 'ok') + ')'
+                          : (m.zdrSupported === false ? ' · Non-ZDR' : '')));
+                return '<span class="aicc-model-chip">' + esc(m.id) + (m.contextLength ? ' · ' + Number(m.contextLength).toLocaleString('id-ID') + ' ctx' : '') + zdrBadge + '</span>';
               }).join('') +
             '</div>' +
           '</div>';
@@ -385,12 +402,22 @@
       }
     }
 
+    var modes = sum.executionModes || {};
+    var simActive = !modes.live || !modes.live.active;
+    var modePillsHtml =
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">' +
+        '<span class="mono aicc-status-pill ' + (simActive ? 'tone-cyan' : 'tone-muted') + '">Simulation: ' + (simActive ? 'AKTIF (Demo Offline)' : 'SIAGA') + '</span>' +
+        '<span class="mono aicc-status-pill tone-amber">Test Mode: Probe Read-Only &amp; Benchmark Sintetis</span>' +
+        '<span class="mono aicc-status-pill ' + (modes.live && modes.live.active ? 'tone-emerald' : 'tone-rose') + '">Live Mode: ' + (modes.live && modes.live.active ? 'AKTIF (ZDR Ketat · $1/$5/$0.50)' : 'NONAKTIF (Semua AI_LIVE_* OFF)') + '</span>' +
+      '</div>';
+
     return (
       renderEmergencyStopBar() +
 
       '<div class="aicc-banner-lock">' +
-        '<strong>TAHAP 5A · LIVE PROVIDER READINESS (SEMUA FEATURE FLAG LIVE DEFAULT OFF)</strong>' +
-        '<span>4 adapter live resmi (OpenRouter, OpenAI, Anthropic, Gemini) telah siap dengan feature flag terpisah per provider yang nonaktif secara default. Tidak ada panggilan AI berbayar tanpa persetujuan pengarang &amp; Cloudflare Secrets.</span>' +
+        '<strong>TAHAP 5C · STAGING &amp; CONTROLLED LIVE READINESS (SIMULATION / TEST / LIVE TERPISAH)</strong>' +
+        '<span>Seluruh flag <code>AI_LIVE_*</code> tetap FALSE secara default. Pengeluaran dikunci maksimal $1/hari, $5 eksperimen total (tanpa reset bulanan), &amp; $0.50/workflow dengan ZDR ketat &amp; usulan smoke model <code>openai/gpt-4.1-nano</code> (maks $0.05).</span>' +
+        modePillsHtml +
       '</div>' +
 
       /* Pemisahan tegas Token Aktual vs Estimasi + Pengeluaran */
@@ -406,14 +433,14 @@
           '<span class="section-sub mono">In ' + (usage.estimatedInputTokens || 0).toLocaleString('id-ID') + ' · Out ' + (usage.estimatedOutputTokens || 0).toLocaleString('id-ID') + '</span>' +
         '</div>' +
         '<div class="aicc-metric-box">' +
-          '<span class="aicc-metric-label">Pengeluaran Harian (Aktual / Batas $1)</span>' +
-          '<strong class="mono">$' + Number(usage.dailyActualSpendUsd || 0).toFixed(4) + ' / $' + Number((cfg.budgetLimits && cfg.budgetLimits.dailyUsd) || 1).toFixed(2) + '</strong>' +
-          '<span class="section-sub mono">Est: $' + Number(usage.dailyEstimatedSpendUsd || 0).toFixed(4) + ' · Resv: $' + Number(usage.reservedDailyUsd || 0).toFixed(4) + '</span>' +
+          '<span class="aicc-metric-label">Pengeluaran Harian (Campuran / Batas $' + Number((cfg.budgetLimits && cfg.budgetLimits.dailyUsd) || 1).toFixed(2) + ')</span>' +
+          '<strong class="mono">$' + Number(usage.dailySpendUsd !== undefined ? usage.dailySpendUsd : (Number(usage.dailyActualSpendUsd || 0) + Number(usage.dailyEstimatedSpendUsd || 0))).toFixed(4) + ' / $' + Number((cfg.budgetLimits && cfg.budgetLimits.dailyUsd) || 1).toFixed(2) + '</strong>' +
+          '<span class="section-sub mono">Akt: $' + Number(usage.dailyActualSpendUsd || 0).toFixed(4) + ' · Est: $' + Number(usage.dailyEstimatedSpendUsd || 0).toFixed(4) + ' · Resv: $' + Number(usage.reservedDailyUsd || 0).toFixed(4) + (Number(usage.pendingReconciliationCount || 0) > 0 ? (' · Pending Rekon (' + Number(usage.pendingReconciliationCount) + '): $' + Number(usage.dailyPendingReconciliationUsd || 0).toFixed(4)) : '') + '</span>' +
         '</div>' +
         '<div class="aicc-metric-box">' +
-          '<span class="aicc-metric-label">Total Eksperimen (Aktual / Batas $5)</span>' +
-          '<strong class="mono">$' + Number(usage.experimentActualSpendUsd || 0).toFixed(4) + ' / $' + Number((cfg.budgetLimits && cfg.budgetLimits.experimentTotalUsd) || 5).toFixed(2) + '</strong>' +
-          '<span class="section-sub mono">Batas Workflow: $' + Number((cfg.budgetLimits && cfg.budgetLimits.maxCostPerWorkflowUsd) || 0.5).toFixed(2) + ' · ' + esc(costEst.perReq) + '</span>' +
+          '<span class="aicc-metric-label">Total Eksperimen (Campuran / Batas $' + Number((cfg.budgetLimits && cfg.budgetLimits.experimentTotalUsd) || 5).toFixed(2) + ')</span>' +
+          '<strong class="mono">$' + Number(usage.experimentSpendUsd !== undefined ? usage.experimentSpendUsd : (Number(usage.experimentActualSpendUsd || 0) + Number(usage.experimentEstimatedSpendUsd || 0))).toFixed(4) + ' / $' + Number((cfg.budgetLimits && cfg.budgetLimits.experimentTotalUsd) || 5).toFixed(2) + '</strong>' +
+          '<span class="section-sub mono">Akt: $' + Number(usage.experimentActualSpendUsd || 0).toFixed(4) + ' · Est: $' + Number(usage.experimentEstimatedSpendUsd || 0).toFixed(4) + ' · Batas WF: $' + Number((cfg.budgetLimits && cfg.budgetLimits.maxCostPerWorkflowUsd) || 0.5).toFixed(2) + ' · ' + esc(costEst.perReq) + '</span>' +
         '</div>' +
       '</div>' +
 
@@ -551,6 +578,14 @@
         '<input type="checkbox" id="aicc-zdr"' + (p.zdr !== false ? ' checked' : '') + ' />' +
       '</label>' +
 
+      '<label class="pref-toggle-row" for="aicc-allow-safety-retention">' +
+        '<div>' +
+          '<strong>Tolak Endpoint Safety Retention (Okt 2026)</strong>' +
+          '<div class="section-sub">Tetap NONAKTIF pada kebijakan ZDR ketat (ditegakkan paksa fail-closed oleh server gateway). Endpoint seperti <code>google-vertex</code> otomatis dimasukkan ke <code>provider.ignore</code> karena potensi retensi keamanan 90 hari.</div>' +
+        '</div>' +
+        '<input type="checkbox" id="aicc-allow-safety-retention"' + (p.allowSafetyRetention ? ' checked' : '') + ' disabled />' +
+      '</label>' +
+
       '<div class="pref-section">' +
         '<label class="pref-label" for="aicc-data-collection">Kebijakan Retensi &amp; Pelatihan Data (provider.data_collection)</label>' +
         '<select id="aicc-data-collection" class="select">' +
@@ -561,12 +596,12 @@
 
       '<div class="pref-grid-2">' +
         '<div class="pref-section">' +
-          '<label class="pref-label" for="aicc-allowlist">Allowlist Upstream Provider (provider.only · Workspace OpenRouter)</label>' +
-          '<input id="aicc-allowlist" type="text" class="input mono" value="' + esc(allowStr) + '" placeholder="amazon-bedrock, azure, google-vertex" />' +
+          '<label class="pref-label" for="aicc-allowlist">Allowlist Upstream Provider (provider.only · ZDR Ketat)</label>' +
+          '<input id="aicc-allowlist" type="text" class="input mono" value="' + esc(allowStr) + '" placeholder="amazon-bedrock, azure" />' +
         '</div>' +
         '<div class="pref-section">' +
           '<label class="pref-label" for="aicc-ignorelist">Daftar Abaikan Upstream (provider.ignore)</label>' +
-          '<input id="aicc-ignorelist" type="text" class="input mono" value="' + esc(ignoreStr) + '" placeholder="Opsional, pisahkan dengan koma" />' +
+          '<input id="aicc-ignorelist" type="text" class="input mono" value="' + esc(ignoreStr) + '" placeholder="google-vertex" />' +
         '</div>' +
       '</div>' +
 
@@ -605,6 +640,73 @@
     );
   }
 
+  function renderLiteraryReviews(reference) {
+    var recorded = reference.segmentReviews;
+    var remaining = reference.evaluation.segments.filter(function (item) {
+      return item.complete && !recorded.some(function (review) { return review.segmentId === item.id; });
+    });
+    return recorded.map(function (review) {
+      var label = review.reviewMode === 'SIMULATED_REVIEW' ? 'Review simulasi' : 'Masukan kalibrasi';
+      return '<p role="status">' + label + ' · ' + esc(review.segmentId) + ' · Skor berbobot ' +
+        Number(review.weighted).toFixed(2) + '/100</p>';
+    }).join('') + (remaining.length ? '<form id="aicc-offline-segment-review">' +
+      '<label for="aicc-literary-segment">Segmen</label> <select id="aicc-literary-segment" name="segmentId">' +
+      remaining.map(function (item) { return '<option value="' + esc(item.id) + '">' + esc(item.position) + '</option>'; }).join('') +
+      '</select><fieldset><legend>Skor segmen</legend>' +
+      reference.rubric.map(function (criterion) {
+        return '<label class="section-sub" for="aicc-literary-score-' + esc(criterion.id) + '">' + esc(criterion.id) + '</label> ' +
+          '<input class="input" id="aicc-literary-score-' + esc(criterion.id) + '" name="' + esc(criterion.id) +
+          '" type="number" min="0" max="100" step="any" required> ';
+      }).join('') + '</fieldset><label for="aicc-literary-mode">Jenis review</label> ' +
+      '<select id="aicc-literary-mode" name="reviewMode"><option value="CALIBRATION_INPUT">Masukan kalibrasi</option>' +
+      '<option value="SIMULATED_REVIEW">Review simulasi</option></select> ' +
+      '<button type="submit" class="btn btn-sm">Simpan skor segmen</button></form>' : '');
+  }
+
+  function renderOfflineBenchmark() {
+    var lab = state.offlineBench;
+    var run = state.offlineRun || (lab && lab.history.find(function (item) { return item.split === 'all'; }));
+    var pair = state.offlinePair;
+    var review = state.offlineReview;
+    var literary = state.offlineLiterary;
+    return '<div class="pref-section">' +
+      '<div class="pref-label">TW-BENCH-001 · Laboratorium Offline</div>' +
+      '<button type="button" id="aicc-offline-summary" class="btn btn-sm">Muat inventaris lokal</button> ' +
+      '<button type="button" id="aicc-offline-run" class="btn btn-primary btn-sm">Jalankan kontrol offline</button>' +
+      (lab ? '<p>' + Number(lab.inventory.total) + ' fixture · DS-00–DS-09 · USD 0</p>' : '') +
+      (lab && lab.screeningControls.length ? '<details><summary>Kontrol eligibility sintetis</summary><ul>' +
+        lab.screeningControls.map(function (control) { return '<li>' + esc(control.modelId) + ' · ' + esc(control.status) + '</li>'; }).join('') +
+        '</ul><p>Metadata endpoint nyata belum diverifikasi.</p></details>' : '') +
+      (run ? '<p>Kontrol positif lulus ' + Number(run.positivePassed) + '/' + Number(run.total) +
+        ' · Kontrol negatif ditolak ' + Number(run.negativeRejected) + '/' + Number(run.total) + '</p>' : '') +
+      (lab && lab.reviewer && run ? '<label for="aicc-offline-fixture">Fixture kalibrasi</label> ' +
+        '<select id="aicc-offline-fixture" class="select">' + lab.calibrationFixtures.map(function (id) {
+          return '<option value="' + esc(id) + '">' + esc(id) + '</option>';
+        }).join('') + '</select> <button type="button" id="aicc-offline-pair" class="btn btn-sm">Buka review buta</button>' : '') +
+      (lab && lab.reviewer && lab.longFormCalibrationFixtures.length ? '<p><label for="aicc-offline-literary-fixture">Referensi prosa sintetis</label> ' +
+        '<select id="aicc-offline-literary-fixture" class="select">' + lab.longFormCalibrationFixtures.map(function (id) {
+          return '<option value="' + esc(id) + '">' + esc(id) + '</option>';
+        }).join('') + '</select> <button type="button" id="aicc-offline-literary" class="btn btn-sm">Buka rubrik naskah</button></p>' : '') +
+      (literary ? '<details open><summary>' + esc(literary.title) + ' · ' + Number(literary.evaluation.words) + ' kata</summary>' +
+        '<p>Master Manuscript Quality Rubric. Kalibrasi manusia masih menunggu.</p><ul>' + literary.rubric.map(function (criterion) {
+          return '<li>' + esc(criterion.id) + ' · ' + Number(criterion.weight) + '%</li>';
+        }).join('') + '</ul><div class="aicc-literary-manuscript" style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+        esc(literary.artifact.text) + '</div>' + renderLiteraryReviews(literary) + '</details>' : '') +
+      (pair ? '<form id="aicc-offline-review"><p>' + esc(pair.fixture.narrative) + '</p>' +
+        pair.sides.map(function (side, i) {
+          return '<fieldset><legend>Opsi ' + (i + 1) + '</legend><pre style="white-space:pre-wrap">' +
+            esc(JSON.stringify(side.artifact, null, 2)) + '</pre>' + pair.scoresRequired.map(function (dimension) {
+              var name = side.id + ':' + dimension;
+              return '<label class="section-sub" for="' + esc(name) + '">' + esc(dimension) + '</label> ' +
+                '<input class="input" type="number" min="0" max="100" step="any" required id="' + esc(name) + '" name="' + esc(name) + '"> ';
+            }).join('') + '</fieldset>';
+        }).join('') + '<label for="aicc-offline-preference">Preferensi</label> <select id="aicc-offline-preference" class="select" name="preference">' +
+        pair.sides.map(function (side, i) { return '<option value="' + esc(side.id) + '">Opsi ' + (i + 1) + '</option>'; }).join('') +
+        '<option value="TIE">Setara</option></select> <button type="submit" class="btn btn-sm">Simpan review</button> ' +
+        '<button type="button" id="aicc-offline-abstain" class="btn btn-sm">Abstain</button></form>' : '') +
+      (review ? '<p role="status">Review tersimpan. Kualifikasi model tetap belum tervalidasi.</p>' : '') + '</div>';
+  }
+
   function renderBenchmarkTab() {
     var rep = state.benchmarkReport;
     var criteriaList = (rep && Array.isArray(rep.criteria)) ? rep.criteria : BENCHMARK_CRITERIA_PREVIEW;
@@ -626,7 +728,7 @@
       resultsHtml =
         '<div class="aicc-bench-results">' +
           '<div class="aicc-privacy-status ok">' +
-            '<strong>Benchmark Sintetis Selesai (' + Number(rep.criteriaCount || 12) + ' Kriteria · ' + Number(rep.fixturesCount || 2) + ' Fixture Sintetis · Nol Naskah Asli)</strong>' +
+            '<strong>Benchmark v' + esc(rep.benchmarkVersion || '2.0') + ' (' + esc(rep.suite || state.benchmarkSuite || 'conformance') + ') Selesai (' + Number(rep.criteriaCount || 12) + ' Kriteria · ' + Number(rep.fixturesCount || 5) + ' Fixture Sintetis · Nol Naskah Asli)</strong>' +
             '<span>Status Rekomendasi Model Terbaik: <strong class="mono">' + esc(rep.recommendationStatus || 'BELUM_DITETAPKAN') + '</strong> — ' + esc(rep.recommendationNote || '') + '</span>' +
           '</div>' +
           rep.results.map(function (r) {
@@ -638,18 +740,37 @@
               }, 0);
               return Math.round(sum / runs.length);
             };
-            var costLabel = typeof r.actualCostUsd === 'number' ? ('$' + r.actualCostUsd.toFixed(4)) : 'Belum tersedia';
+            var qs = r.qualitySummary || {};
+            var cs = r.costSummary || {};
+            var cap = r.capabilityScores || {};
+            var fmtCap = function (v) { return typeof v === 'number' ? String(v) : '—'; };
+            var costLabel = typeof cs.totalActualCostUsd === 'number'
+              ? ('$' + cs.totalActualCostUsd.toFixed(4))
+              : (typeof r.actualCostUsd === 'number' ? ('$' + r.actualCostUsd.toFixed(4)) : 'Belum tersedia');
             return (
               '<div class="aicc-bench-card">' +
                 '<div class="aicc-provider-head">' +
                   '<strong>' + esc(r.label || r.modelId) + '</strong>' +
-                  '<span class="mono aicc-status-pill tone-cyan">Skor Rata-Rata: ' + Number(r.averageQualityScore || 0) + '/100</span>' +
+                  '<span class="mono aicc-status-pill tone-cyan">Kualitas Gabungan: ' + Number(qs.averageQualityScore || r.averageQualityScore || 0) + '/100</span>' +
                 '</div>' +
-                '<div class="aicc-history-meta mono">' +
-                  '<span>Total Latensi: ' + Number(r.totalLatencyMs || 0) + ' ms</span>' +
-                  '<span>Input: ' + Number(r.totalInputTokens || 0).toLocaleString('id-ID') + ' tok</span>' +
-                  '<span>Output: ' + Number(r.totalOutputTokens || 0).toLocaleString('id-ID') + ' tok</span>' +
-                  '<span>Biaya Aktual: ' + esc(costLabel) + '</span>' +
+                '<div class="aicc-history-meta mono" style="margin-bottom:4px;">' +
+                  '<span><strong>[Quality]</strong> Conformance: ' + fmtCap(qs.conformanceAverageScore) + '</span>' +
+                  '<span>Novel Quality: ' + fmtCap(qs.novelQualityAverageScore) + '</span>' +
+                  '<span>Adversarial Neg Pass: ' + (typeof qs.adversarialNegativePassRate === 'number' ? qs.adversarialNegativePassRate + '%' : '—') + '</span>' +
+                '</div>' +
+                '<div class="aicc-history-meta mono" style="margin-bottom:6px;">' +
+                  '<span><strong>[Cost &amp; Ops]</strong> Latensi: ' + Number(cs.totalLatencyMs || r.totalLatencyMs || 0) + ' ms</span>' +
+                  '<span>Input: ' + Number(cs.totalInputTokens || r.totalInputTokens || 0).toLocaleString('id-ID') + ' tok</span>' +
+                  '<span>Output: ' + Number(cs.totalOutputTokens || r.totalOutputTokens || 0).toLocaleString('id-ID') + ' tok</span>' +
+                  '<span>Biaya Aktual: ' + esc(costLabel) + ' (Eff: ' + fmtCap(cs.averageCostEfficiencyScore || cap.cost_efficiency) + ')</span>' +
+                '</div>' +
+                '<div class="aicc-bench-scores mono" style="margin-bottom:6px;">' +
+                  '<span>Author: ' + fmtCap(cap.author) + '</span>' +
+                  '<span>Guardian: ' + fmtCap(cap.guardian) + '</span>' +
+                  '<span>Editor: ' + fmtCap(cap.editor) + '</span>' +
+                  '<span>Auditor: ' + fmtCap(cap.auditor) + '</span>' +
+                  '<span>Context Adh.: ' + fmtCap(cap.context_adherence) + '</span>' +
+                  '<span>JSON Struct: ' + (typeof cap.structured_output === 'number' ? cap.structured_output + '%' : '—') + '</span>' +
                 '</div>' +
                 '<div class="aicc-bench-scores mono">' +
                   '<span>Canon: ' + avgOf('canon_compliance') + '</span>' +
@@ -672,15 +793,26 @@
       renderEmergencyStopBar() +
 
       '<div class="aicc-banner-lock">' +
-        '<strong>MODEL TERBAIK: BELUM DITETAPKAN (KERANGKA BENCHMARK 12 KRITERIA)</strong>' +
-        '<span>Pengujian awal hanya memakai <strong>fixture sintetis</strong> tanpa naskah novel asli. Penetapan model terbaik baru dilakukan setelah pengujian terukur terhadap kandidat live pada Tahap 5B.</span>' +
+        '<strong>MODEL TERBAIK: BELUM DITETAPKAN (MED-02 · SEPARATE CONFORMANCE VS NOVEL QUALITY)</strong>' +
+        '<span>Pengujian memakai fixture sintetis <code>SYN-01..SYN-05</code> (+ kontrol negatif <code>NEG-01</code>) &amp; suite kualitas prosa novel <code>NOV-01..NOV-03</code> tanpa naskah asli. Mock response TIDAK pernah memvalidasi kualitas model nyata atau menetapkan pemenang.</span>' +
+      '</div>' +
+
+      renderOfflineBenchmark() +
+
+      '<div class="pref-section" style="margin-bottom:10px;">' +
+        '<label class="pref-label" for="aicc-benchmark-suite">Suite Benchmark Sintetis</label>' +
+        '<select id="aicc-benchmark-suite" class="select">' +
+          '<option value="conformance"' + (state.benchmarkSuite === 'conformance' ? ' selected' : '') + '>Conformance + Adversarial Negative Controls (SYN-01..SYN-05 + NEG-01)</option>' +
+          '<option value="novel_writing"' + (state.benchmarkSuite === 'novel_writing' ? ' selected' : '') + '>Novel Writing Quality Benchmark (NOV-01..NOV-03 · 8 Dimensi Prosa Indonesia)</option>' +
+          '<option value="all"' + (state.benchmarkSuite === 'all' ? ' selected' : '') + '>Semua Suite (Conformance + Novel Quality)</option>' +
+        '</select>' +
       '</div>' +
 
       '<div class="aicc-bench-actions">' +
         '<button type="button" class="btn btn-primary btn-sm" id="aicc-run-benchmark-btn"' + (state.runningBenchmark ? ' disabled' : '') + '>' +
-          (state.runningBenchmark ? 'Menjalankan Benchmark Sintetis…' : 'Jalankan Benchmark Sintetis (Tanpa Naskah Asli)') +
+          (state.runningBenchmark ? 'Menjalankan Benchmark…' : 'Jalankan Benchmark (Sintetis · Nol Naskah Asli)') +
         '</button>' +
-        '<span class="mono section-sub">Fixture: SYN-01 &amp; SYN-02 · Biaya: $0.0000</span>' +
+        '<span class="mono section-sub">Batas agregat benchmark &le; $0.50 · Usulan Live Smoke: &le; $0.05 kumulatif</span>' +
       '</div>' +
 
       resultsHtml +
@@ -694,8 +826,44 @@
 
   function renderHistoryTab() {
     var h = state.history || { count: 0, items: [] };
+    var pending = Array.isArray(h.pendingReconciliations) ? h.pendingReconciliations : [];
+    var pendingHtml = '';
+    if (pending.length > 0) {
+      pendingHtml =
+        '<div class="aicc-test-result blocked" style="margin-bottom:14px;">' +
+          '<div class="aicc-test-result-head mono">' +
+            '<strong>Antrean Rekonsiliasi Biaya Tidak Pasti (' + pending.length + ')</strong>' +
+            '<span>Menunggu Penyelesaian Manual</span>' +
+          '</div>' +
+          '<div class="section-sub" style="margin-bottom:8px;">Reservasi di bawah tetap menahan anggaran secara konservatif setelah timeout/error upstream.</div>' +
+          '<div class="aicc-history-list">' +
+            pending.map(function (r) {
+              var busy = state.reconcilingReservationId === r.id;
+              return (
+                '<div class="aicc-history-row">' +
+                  '<div class="aicc-history-top">' +
+                    '<span class="mono badge-chip">' + esc(r.chapterId || '—') + '</span>' +
+                    '<strong class="mono">' + esc(r.id) + '</strong>' +
+                    '<span class="mono aicc-status-pill tone-amber">' + esc(r.status || 'pending_reconciliation') + '</span>' +
+                  '</div>' +
+                  '<div class="aicc-history-meta mono">' +
+                    '<span>Hold: $' + Number(r.reservedUsd || 0).toFixed(4) + '</span>' +
+                    '<span>Uncertain: $' + Number(r.uncertainUsd || 0).toFixed(4) + '</span>' +
+                    '<span>Workflow: ' + esc(r.workflow || '—') + '</span>' +
+                  '</div>' +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">' +
+                    '<button type="button" class="btn btn-ghost btn-xs" data-aicc-reconcile="' + esc(r.id) + '" data-reconcile-outcome="released" data-reconcile-usd="0"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Memproses…' : 'Rekonsiliasi $0 (Dibatalkan)') + '</button>' +
+                    '<button type="button" class="btn btn-emerald btn-xs" data-aicc-reconcile="' + esc(r.id) + '" data-reconcile-outcome="settled" data-reconcile-usd="' + Number(r.uncertainUsd || r.reservedUsd || 0).toFixed(6) + '"' + (busy ? ' disabled' : '') + '>Konfirmasi Biaya Hold</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>';
+    }
     if (!h.items || !h.items.length) {
       return renderEmergencyStopBar() +
+        pendingHtml +
         '<div class="aicc-empty-box">' +
           '<strong>Belum ada riwayat aktivitas AI pada sesi server ini.</strong>' +
           '<p class="section-sub">Jalankan workflow dari panel AI Writing Agent, uji koneksi, atau benchmark sintetis untuk melihat jejak permintaan, status kanon, dan pemakaian token di sini.</p>' +
@@ -703,6 +871,7 @@
     }
     return (
       renderEmergencyStopBar() +
+      pendingHtml +
       '<div class="pref-label">Riwayat Aktivitas AI Terbaru (' + h.items.length + ')</div>' +
       '<div class="aicc-history-list">' +
         h.items.map(function (it) {
@@ -847,7 +1016,7 @@
     if (footerEl) {
       var showSave = state.activeTab === 'provider' || state.activeTab === 'privacy';
       footerEl.innerHTML =
-        '<div class="section-sub mono">Tahap 5A · Live Readiness · Feature Flags Default OFF · Zero Paid Calls</div>' +
+        '<div class="section-sub mono">Tahap 5C · Staging &amp; Live Readiness · Simulation / Test / Live Terpisah · Batas $1/hari · $5 total · $0.50/wf</div>' +
         '<div style="display:flex;gap:8px;">' +
           '<button type="button" class="btn btn-ghost btn-sm" id="aicc-refresh-btn">Segarkan</button>' +
           (showSave
@@ -929,17 +1098,87 @@
       });
     }
 
+    function offlineAction(selector, type, action) {
+      var control = bodyEl.querySelector(selector);
+      if (!control) return;
+      control.addEventListener(type, async function (event) {
+        event.preventDefault();
+        control.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
+        control.disabled = true;
+        try {
+          await action(control);
+        } catch (err) {
+          state.error = err.message || 'Benchmark offline gagal.';
+        }
+        renderBody();
+      });
+    }
+    offlineAction('#aicc-offline-summary', 'click', async function () {
+      state.offlineBench = await TWStorage.offlineBenchmark();
+    });
+    offlineAction('#aicc-offline-run', 'click', async function () {
+      state.offlineRun = await TWStorage.offlineBenchmark({ action: 'run', split: 'all' });
+      state.offlineBench = await TWStorage.offlineBenchmark();
+    });
+    offlineAction('#aicc-offline-pair', 'click', async function () {
+      var run = state.offlineRun || state.offlineBench.history.find(function (item) { return item.split === 'all'; });
+      var fixtureId = bodyEl.querySelector('#aicc-offline-fixture').value;
+      state.offlinePair = await TWStorage.offlineBenchmark({ action: 'pair', runId: run.id, fixtureId: fixtureId });
+      state.offlineReview = null;
+    });
+    offlineAction('#aicc-offline-literary', 'click', async function () {
+      var fixtureId = bodyEl.querySelector('#aicc-offline-literary-fixture').value;
+      state.offlineLiterary = await TWStorage.offlineBenchmark({ action: 'literary-reference', fixtureId: fixtureId });
+    });
+    offlineAction('#aicc-offline-segment-review', 'submit', async function (form) {
+      var reference = state.offlineLiterary;
+      var data = new FormData(form);
+      var scores = Object.fromEntries(reference.rubric.map(function (criterion) {
+        return [criterion.id, Number(data.get(criterion.id))];
+      }));
+      var review = await TWStorage.offlineBenchmark({ action: 'segment-review', fixtureId: reference.fixtureId,
+        artifactHash: reference.artifact.hash, artifactVersion: reference.artifact.version, rubricVersion: reference.rubricVersion,
+        sourceSnapshot: reference.sourceSnapshot, segmentId: data.get('segmentId'), reviewMode: data.get('reviewMode'), scores: scores });
+      reference.segmentReviews.push(review);
+    });
+    offlineAction('#aicc-offline-abstain', 'click', async function () {
+      var pair = state.offlinePair;
+      state.offlineReview = await TWStorage.offlineBenchmark({ action: 'review', id: pair.id, pairHash: pair.pairHash,
+        preference: 'ABSTAIN' });
+      state.offlinePair = null;
+    });
+    offlineAction('#aicc-offline-review', 'submit', async function (form) {
+      var pair = state.offlinePair;
+      var data = new FormData(form);
+      var scores = Object.fromEntries(pair.sides.map(function (side) {
+        return [side.id, Object.fromEntries(pair.scoresRequired.map(function (key) {
+          return [key, Number(data.get(side.id + ':' + key))];
+        }))];
+      }));
+      state.offlineReview = await TWStorage.offlineBenchmark({ action: 'review', id: pair.id, pairHash: pair.pairHash,
+        preference: data.get('preference'), scores: scores });
+      state.offlinePair = null;
+    });
+
     /* Benchmark Sintetis */
+    var benchSuiteSel = bodyEl.querySelector('#aicc-benchmark-suite');
+    if (benchSuiteSel) {
+      benchSuiteSel.addEventListener('change', function () {
+        state.benchmarkSuite = benchSuiteSel.value || 'conformance';
+      });
+    }
     var benchBtn = bodyEl.querySelector('#aicc-run-benchmark-btn');
     if (benchBtn) {
       benchBtn.addEventListener('click', async function () {
+        var suite = benchSuiteSel ? (benchSuiteSel.value || state.benchmarkSuite || 'conformance') : (state.benchmarkSuite || 'conformance');
+        state.benchmarkSuite = suite;
         state.runningBenchmark = true;
         renderBody();
         try {
-          var r = await TWStorage.runAiBenchmark();
+          var r = await TWStorage.runAiBenchmark({ suite: suite, includeNegativeControls: true });
           state.benchmarkReport = (r && r.data) || r || null;
           state.history = await TWStorage.getAiHistory();
-          if (state.app) state.app.toast('Benchmark sintetis 12 kriteria selesai (tanpa naskah asli).');
+          if (state.app) state.app.toast('Benchmark sintetis (' + suite + ') selesai (tanpa naskah asli).');
         } catch (err) {
           state.error = (err && err.message) || 'Gagal menjalankan benchmark sintetis.';
         } finally {
@@ -975,8 +1214,39 @@
       });
     });
 
+    /* Pending Reconciliations action buttons */
+    bodyEl.querySelectorAll('[data-aicc-reconcile]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var resId = btn.getAttribute('data-aicc-reconcile');
+        var outcome = btn.getAttribute('data-reconcile-outcome') || 'settled';
+        var actualUsd = Number(btn.getAttribute('data-reconcile-usd') || 0);
+        if (!resId || !TWStorage || !TWStorage.reconcileAiReservation) return;
+        state.reconcilingReservationId = resId;
+        renderBody();
+        try {
+          await TWStorage.reconcileAiReservation({
+            reservationId: resId,
+            reconciliationId: 'ui_' + resId + '_' + outcome,
+            outcome: outcome,
+            actualUsd: Number.isFinite(actualUsd) ? actualUsd : 0,
+            estimatedUsd: 0,
+            note: 'Rekonsiliasi manual dari AI Control Center (' + outcome + ').'
+          });
+          var refreshed = await Promise.all([TWStorage.getAiConfig(), TWStorage.getAiHistory()]);
+          state.summary = refreshed[0];
+          state.history = refreshed[1];
+          if (state.app) state.app.toast('Reservasi ' + resId + ' direkonsiliasi (' + outcome + ').');
+        } catch (err) {
+          state.error = (err && err.message) || 'Gagal merekonsiliasi reservasi.';
+        } finally {
+          state.reconcilingReservationId = '';
+          renderBody();
+        }
+      });
+    });
+
     /* Live preview untuk OpenRouter JSON di tab Privasi */
-    ['#aicc-zdr', '#aicc-data-collection', '#aicc-allowlist', '#aicc-ignorelist', '#aicc-allow-fallbacks'].forEach(function (sel) {
+    ['#aicc-zdr', '#aicc-allow-safety-retention', '#aicc-data-collection', '#aicc-allowlist', '#aicc-ignorelist', '#aicc-allow-fallbacks'].forEach(function (sel) {
       var el = bodyEl.querySelector(sel);
       if (el) {
         el.addEventListener('input', function () {

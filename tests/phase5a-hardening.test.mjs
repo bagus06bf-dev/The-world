@@ -67,25 +67,29 @@ function makeJsonResponse(obj, status = 200) {
 }
 
 const VERIFIED_PRICING_SONNET = JSON.stringify({
-  'openrouter:anthropic/claude-sonnet-4': {
+  'openrouter:anthropic/claude-sonnet-4': { fetchedAt: new Date().toISOString(),
     inputPerMillion: 1,
     outputPerMillion: 5,
     reasoningPerMillion: 5,
     contextLength: 200000,
     zdrSupported: true,
-    upstreamProviders: ['amazon-bedrock', 'google-vertex']
+    strictZdrSupported: true,
+    zdrCatalogVerified: true,
+    safetyRetentionOnly: false,
+    upstreamProviders: ['amazon-bedrock'],
+    strictZdrProviders: ['amazon-bedrock']
   },
-  'openai:gpt-4.1': {
+  'openai:gpt-4.1': { fetchedAt: new Date().toISOString(),
     inputPerMillion: 2,
     outputPerMillion: 8,
     contextLength: 128000
   },
-  'anthropic:claude-sonnet-4-20250514': {
+  'anthropic:claude-sonnet-4-20250514': { fetchedAt: new Date().toISOString(),
     inputPerMillion: 1,
     outputPerMillion: 5,
     contextLength: 200000
   },
-  'gemini:gemini-2.5-flash': {
+  'gemini:gemini-2.5-flash': { fetchedAt: new Date().toISOString(),
     inputPerMillion: 0.3,
     outputPerMillion: 2.5,
     contextLength: 1000000
@@ -95,25 +99,42 @@ const VERIFIED_PRICING_SONNET = JSON.stringify({
 test('H-01 (SEC-01). Fail-closed (503 AI_CONTROL_STORE_UNAVAILABLE) saat AI_CONTROL_DB tidak ada, non-distributed, atau gagal diakses', async () => {
   const baseEnv = {
     OPENROUTER_API_KEY: 'sk-or-test-only',
-    AI_LIVE_OPENROUTER: 'true',
+    AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true',
     AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET
+  };
+  const wsH01 = {
+    aiConfig: {
+      liveFeatureFlags: { openrouter: true },
+      modelsByAgent: { guardian: 'anthropic/claude-sonnet-4' },
+      maxRetries: 0
+    }
   };
   const liveBody = {
     chapterId: 'N001',
     workflow: 'audit_canon',
     providerId: 'openrouter',
-    configOverride: {
-      liveFeatureFlags: { openrouter: true },
-      modelsByAgent: { guardian: 'anthropic/claude-sonnet-4' },
-      maxRetries: 0
-    },
-    bypassDedup: true
+    idempotencyKey: 'h01-clean-1'
   };
+
+  // Client configOverride tetap ditolak Gateway 403 CLIENT_POLICY_OVERRIDE_FORBIDDEN
+  const clientTamperSvc = createAiAgentService({ controlStore: createLocalMemoryControlStore(), requireDistributedStoreForLive: true });
+  const rTamper = await clientTamperSvc.handleAgentRequest({
+    body: { ...liveBody, configOverride: wsH01.aiConfig },
+    actorKey: 'h01-tamper',
+    doc: V119.doc,
+    rawMarkdown: V119.md,
+    sourceKind: 'cloud_kv',
+    loadChapter: makeMemoryChapterLoader(),
+    env: baseEnv
+  });
+  assert.equal(rTamper.status, 403);
+  assert.equal(rTamper.payload.code, 'CLIENT_POLICY_OVERRIDE_FORBIDDEN');
 
   // 1) Tanpa controlStore sama sekali + requireDistributedStoreForLive: true -> 503 AI_CONTROL_STORE_UNAVAILABLE
   const noStoreSvc = createAiAgentService({ controlStore: null, requireDistributedStoreForLive: true });
   const rNoStore = await noStoreSvc.handleAgentRequest({
     body: liveBody,
+    workspace: wsH01,
     actorKey: 'h01-nostore',
     doc: V119.doc,
     rawMarkdown: V119.md,
@@ -131,6 +152,7 @@ test('H-01 (SEC-01). Fail-closed (503 AI_CONTROL_STORE_UNAVAILABLE) saat AI_CONT
   });
   const rMemOnly = await memOnlySvc.handleAgentRequest({
     body: liveBody,
+    workspace: wsH01,
     actorKey: 'h01-memonly',
     doc: V119.doc,
     rawMarkdown: V119.md,
@@ -195,38 +217,42 @@ test('H-02 (SEC-01). Budget Terdistribusi D1 Lintas 2 Instance Independen: batas
 
     // A) Verifikasi batas per workflow $0.50 (402 WORKFLOW_COST_LIMIT_EXCEEDED)
     const highPricing = JSON.stringify({
-      'openrouter:anthropic/claude-sonnet-4': {
+      'openrouter:anthropic/claude-sonnet-4': { fetchedAt: new Date(clockMs).toISOString(),
         inputPerMillion: 20,
         outputPerMillion: 80,
         zdrSupported: true,
-        upstreamProviders: ['amazon-bedrock']
+        strictZdrSupported: true,
+        zdrCatalogVerified: true,
+        upstreamProviders: ['amazon-bedrock'],
+        strictZdrProviders: ['amazon-bedrock']
       }
     });
+    const wfCapCfg = {
+      liveFeatureFlags: { openrouter: true },
+      modelsByAgent: {
+        director: 'anthropic/claude-sonnet-4',
+        author: 'anthropic/claude-sonnet-4',
+        guardian: 'anthropic/claude-sonnet-4',
+        auditor: 'anthropic/claude-sonnet-4'
+      },
+      maxOutputTokens: 2000,
+      maxRetries: 0,
+      budgetLimits: { dailyUsd: 1, experimentTotalUsd: 5, maxCostPerWorkflowUsd: 0.50, maxCostPerRequestUsd: 0.25 }
+    };
     const wfCapRes = await svcA.handleAgentRequest({
       body: {
         chapterId: 'N001',
         workflow: 'new_chapter', // 4 stages
         providerId: 'openrouter',
-        configOverride: {
-          liveFeatureFlags: { openrouter: true },
-          modelsByAgent: {
-            director: 'anthropic/claude-sonnet-4',
-            author: 'anthropic/claude-sonnet-4',
-            guardian: 'anthropic/claude-sonnet-4',
-            auditor: 'anthropic/claude-sonnet-4'
-          },
-          maxOutputTokens: 2000,
-          maxRetries: 0,
-          budgetLimits: { dailyUsd: 1, experimentTotalUsd: 5, maxCostPerWorkflowUsd: 0.50, maxCostPerRequestUsd: 0.25 }
-        },
-        bypassDedup: true
+        idempotencyKey: 'h02-wfcap-1'
       },
+      workspace: { aiConfig: wfCapCfg },
       actorKey: 'h02-wfcap',
       doc: V119.doc,
       rawMarkdown: V119.md,
       sourceKind: 'cloud_kv',
       loadChapter: makeMemoryChapterLoader(),
-      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: highPricing }
+      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: highPricing }
     });
     assert.equal(wfCapRes.status, 402);
     assert.equal(wfCapRes.payload.code, 'WORKFLOW_COST_LIMIT_EXCEEDED');
@@ -238,17 +264,20 @@ test('H-02 (SEC-01). Budget Terdistribusi D1 Lintas 2 Instance Independen: batas
       await new Promise((r) => setTimeout(r, 25));
       return makeJsonResponse({
         model: 'anthropic/claude-sonnet-4',
-        choices: [{ message: { content: 'Audit lintas instance OK.' } }],
+        choices: [{ message: { content: JSON.stringify({ agentId: 'guardian', verdict: 'PASS', summary: 'Audit lintas instance OK.', findings: [] }) } }],
         usage: { prompt_tokens: 1200, completion_tokens: 150, cost: 0.04 }
       }, 200);
     };
     const burstPricing = JSON.stringify({
-      'openrouter:anthropic/claude-sonnet-4': {
+      'openrouter:anthropic/claude-sonnet-4': { fetchedAt: new Date(clockMs).toISOString(),
         inputPerMillion: 1,
         outputPerMillion: 5,
         contextLength: 200000,
         zdrSupported: true,
-        upstreamProviders: ['amazon-bedrock', 'google-vertex']
+        strictZdrSupported: true,
+        zdrCatalogVerified: true,
+        upstreamProviders: ['amazon-bedrock'],
+        strictZdrProviders: ['amazon-bedrock']
       }
     });
     const burstCfg = {
@@ -260,7 +289,7 @@ test('H-02 (SEC-01). Budget Terdistribusi D1 Lintas 2 Instance Independen: batas
     };
     const burstEnv = {
       OPENROUTER_API_KEY: 'sk-or-test',
-      AI_LIVE_OPENROUTER: 'true',
+      AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true',
       AI_VERIFIED_PRICING_JSON: burstPricing,
       AI_EXPERIMENT_KEY: 'exp_h02_cross'
     };
@@ -274,9 +303,9 @@ test('H-02 (SEC-01). Budget Terdistribusi D1 Lintas 2 Instance Independen: batas
             workflow: 'audit_canon',
             providerId: 'openrouter',
             prompt: `Cross-instance burst #${i}`,
-            configOverride: burstCfg,
-            bypassDedup: true
+            idempotencyKey: `h02-burst-${i}`
           },
+          workspace: { aiConfig: burstCfg },
           actorKey: 'h02-burst',
           doc: V119.doc,
           rawMarkdown: V119.md,
@@ -358,7 +387,8 @@ test('H-02 (SEC-01). Budget Terdistribusi D1 Lintas 2 Instance Independen: batas
 
     // Belanja eksperimen saat ini ~$0.08 (dari 2 call @ $0.04). Coba 2 call lagi @ worst-case ~$0.042 dengan batas eksperimen $0.15 -> call ke-2 melebihi $0.15 dan diblokir!
     const nextDay1 = await svcB.handleAgentRequest({
-      body: { chapterId: 'N001', workflow: 'audit_canon', providerId: 'openrouter', prompt: 'Hari-2 #1', configOverride: burstCfg, bypassDedup: true },
+      body: { chapterId: 'N001', workflow: 'audit_canon', providerId: 'openrouter', prompt: 'Hari-2 #1', idempotencyKey: 'h02-day2-1' },
+      workspace: { aiConfig: burstCfg },
       actorKey: 'h02-day2',
       doc: V119.doc,
       rawMarkdown: V119.md,
@@ -370,7 +400,8 @@ test('H-02 (SEC-01). Budget Terdistribusi D1 Lintas 2 Instance Independen: batas
     assert.equal(nextDay1.status, 200);
 
     const nextDay2 = await svcA.handleAgentRequest({
-      body: { chapterId: 'N001', workflow: 'audit_canon', providerId: 'openrouter', prompt: 'Hari-2 #2', configOverride: burstCfg, bypassDedup: true },
+      body: { chapterId: 'N001', workflow: 'audit_canon', providerId: 'openrouter', prompt: 'Hari-2 #2', idempotencyKey: 'h02-day2-2' },
+      workspace: { aiConfig: burstCfg },
       actorKey: 'h02-day2',
       doc: V119.doc,
       rawMarkdown: V119.md,
@@ -403,9 +434,9 @@ test('H-03 (SEC-04). Model tanpa tarif server-terverifikasi diblokir 422 MODEL_P
     assert.equal(unverified.ok, false);
     assert.equal(unverified.code, 'MODEL_PRICING_UNVERIFIED');
 
-    // 2) Frontend mencoba memalsukan pricingUsdPerMillion: {input: 0, output: 0} & modelMetadata.verifiedByServer: true -> TETAP DIBLOKIR 422!
+    // 2a) Frontend mencoba memalsukan pricingUsdPerMillion & modelMetadata.verifiedByServer -> DIBLOKIR 403 CLIENT_POLICY_OVERRIDE_FORBIDDEN!
     let fetchCalled = false;
-    const blocked = await svc.handleAgentRequest({
+    const tampered = await svc.handleAgentRequest({
       body: {
         chapterId: 'N001',
         workflow: 'audit_canon',
@@ -419,15 +450,41 @@ test('H-03 (SEC-04). Model tanpa tarif server-terverifikasi diblokir 422 MODEL_P
           liveFeatureFlags: { openrouter: true },
           modelsByAgent: { guardian: 'anthropic/unpriced-model' },
           pricingUsdPerMillion: { input: 0, output: 0 }
-        },
-        bypassDedup: true
+        }
+      },
+      actorKey: 'h03-tampered',
+      doc: V119.doc,
+      rawMarkdown: V119.md,
+      sourceKind: 'cloud_kv',
+      loadChapter: makeMemoryChapterLoader(),
+      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' },
+      fetchImpl: async () => { fetchCalled = true; return makeJsonResponse({}); }
+    });
+    assert.equal(tampered.status, 403);
+    assert.equal(tampered.payload.code, 'CLIENT_POLICY_OVERRIDE_FORBIDDEN');
+    assert.equal(fetchCalled, false, 'Provider tidak boleh dipanggil bila klien memalsukan kebijakan');
+
+    // 2b) Model server workspace tanpa tarif server-terverifikasi di D1/env -> tetap DIBLOKIR 422 MODEL_PRICING_UNVERIFIED!
+    const blocked = await svc.handleAgentRequest({
+      body: {
+        chapterId: 'N001',
+        workflow: 'audit_canon',
+        providerId: 'openrouter',
+        idempotencyKey: 'h03-unpriced-server'
+      },
+      workspace: {
+        aiConfig: {
+          liveFeatureFlags: { openrouter: true },
+          modelsByAgent: { guardian: 'anthropic/unpriced-model' },
+          pricingUsdPerMillion: { input: 0, output: 0 }
+        }
       },
       actorKey: 'h03-unverified',
       doc: V119.doc,
       rawMarkdown: V119.md,
       sourceKind: 'cloud_kv',
       loadChapter: makeMemoryChapterLoader(),
-      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_OPENROUTER: 'true' },
+      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' },
       fetchImpl: async () => { fetchCalled = true; return makeJsonResponse({}); }
     });
     assert.equal(blocked.status, 422);
@@ -438,7 +495,7 @@ test('H-03 (SEC-04). Model tanpa tarif server-terverifikasi diblokir 422 MODEL_P
     const discRes = await svc.discoverModels({
       providerId: 'openrouter',
       workspace: { aiConfig: { liveFeatureFlags: { openrouter: true } } },
-      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_OPENROUTER: 'true' },
+      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' },
       fetchImpl: async () => makeJsonResponse({
         data: [{
           id: 'anthropic/claude-sonnet-4',
@@ -499,7 +556,10 @@ test('H-04 (SEC-01). Kegagalan di tengah workflow multi-tahap mencatat biaya par
         chapterId: 'N001',
         workflow: 'new_chapter',
         providerId: 'openrouter',
-        configOverride: {
+        idempotencyKey: 'h04-partial-1'
+      },
+      workspace: {
+        aiConfig: {
           liveFeatureFlags: { openrouter: true },
           modelsByAgent: {
             director: 'anthropic/claude-sonnet-4',
@@ -510,8 +570,7 @@ test('H-04 (SEC-01). Kegagalan di tengah workflow multi-tahap mencatat biaya par
           maxOutputTokens: 1000,
           maxRetries: 0,
           budgetLimits: { dailyUsd: 1, experimentTotalUsd: 5, maxCostPerWorkflowUsd: 0.50, maxCostPerRequestUsd: 0.25 }
-        },
-        bypassDedup: true
+        }
       },
       actorKey: 'h04-partial',
       doc: V119.doc,
@@ -520,7 +579,7 @@ test('H-04 (SEC-01). Kegagalan di tengah workflow multi-tahap mencatat biaya par
       loadChapter: makeMemoryChapterLoader(),
       env: {
         OPENROUTER_API_KEY: 'sk-or-test',
-        AI_LIVE_OPENROUTER: 'true',
+        AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true',
         AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET,
         AI_EXPERIMENT_KEY: 'exp_h04'
       },
@@ -561,7 +620,7 @@ test('H-05 & H-06 (SEC-02 & Restart Persistence). Global Emergency Stop lintas i
 
     const env = {
       OPENROUTER_API_KEY: 'sk-or-test',
-      AI_LIVE_OPENROUTER: 'true',
+      AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true',
       AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET,
       AI_EXPERIMENT_KEY: 'exp_h05'
     };
@@ -576,9 +635,9 @@ test('H-05 & H-06 (SEC-02 & Restart Persistence). Global Emergency Stop lintas i
         chapterId: 'N001',
         workflow: 'audit_canon',
         providerId: 'openrouter',
-        configOverride: { liveFeatureFlags: { openrouter: true }, modelsByAgent: { guardian: 'anthropic/claude-sonnet-4' } },
-        bypassDedup: true
+        idempotencyKey: 'h05-blocked-1'
       },
+      workspace: { aiConfig: { liveFeatureFlags: { openrouter: true }, modelsByAgent: { guardian: 'anthropic/claude-sonnet-4' } } },
       actorKey: 'h05-b',
       doc: V119.doc,
       rawMarkdown: V119.md,
@@ -613,7 +672,10 @@ test('H-05 & H-06 (SEC-02 & Restart Persistence). Global Emergency Stop lintas i
         chapterId: 'N001',
         workflow: 'new_chapter', // 4 tahap
         providerId: 'openrouter',
-        configOverride: {
+        idempotencyKey: 'h05-inflight-1'
+      },
+      workspace: {
+        aiConfig: {
           liveFeatureFlags: { openrouter: true },
           modelsByAgent: {
             director: 'anthropic/claude-sonnet-4',
@@ -623,8 +685,7 @@ test('H-05 & H-06 (SEC-02 & Restart Persistence). Global Emergency Stop lintas i
           },
           maxOutputTokens: 1000,
           maxRetries: 0
-        },
-        bypassDedup: true
+        }
       },
       actorKey: 'h05-inflight',
       doc: V119.doc,
@@ -718,10 +779,11 @@ test('H-07 (SEC-05, SEC-06, SEC-07). Immutable Commit-Pinned Assets, Version Syn
   }
 });
 
-test('H-08 (SEC-03). OpenRouter Privacy Allowlist terbaru (amazon-bedrock, azure, google-vertex) & ZDR fail-closed', () => {
-  assert.deepEqual(DEFAULT_OPENROUTER_PROVIDER_ALLOWLIST, ['amazon-bedrock', 'azure', 'google-vertex']);
+test('H-08 (SEC-03). OpenRouter Privacy Allowlist ketat (amazon-bedrock, azure; google-vertex dilarang) & ZDR fail-closed', () => {
+  assert.deepEqual(DEFAULT_OPENROUTER_PROVIDER_ALLOWLIST, ['amazon-bedrock', 'azure']);
   const cfg = createDefaultAiConfig();
-  assert.deepEqual(cfg.privacy.providerAllowlist, ['amazon-bedrock', 'azure', 'google-vertex']);
+  assert.deepEqual(cfg.privacy.providerAllowlist, ['amazon-bedrock', 'azure']);
+  assert.ok(cfg.privacy.providerIgnore.includes('google-vertex'));
   assert.equal(cfg.budgetLimits.dailyUsd, 1.0);
   assert.equal(cfg.budgetLimits.experimentTotalUsd, 5.0);
   assert.equal(cfg.budgetLimits.maxCostPerWorkflowUsd, 0.50);
@@ -730,22 +792,23 @@ test('H-08 (SEC-03). OpenRouter Privacy Allowlist terbaru (amazon-bedrock, azure
   assert.equal(routing.zdr, true);
   assert.equal(routing.data_collection, 'deny');
   assert.equal(routing.allow_fallbacks, false);
-  assert.deepEqual(routing.only, ['amazon-bedrock', 'azure', 'google-vertex']);
+  assert.deepEqual(routing.only, ['amazon-bedrock', 'azure']);
+  assert.ok(routing.ignore.includes('google-vertex'));
 
-  // Upstream di luar allowlist baru (mis. 'openai' atau 'anthropic' langsung di luar Bedrock/Azure/Vertex) -> ditolak fail-closed!
+  // Upstream di luar allowlist (mis. 'openai' atau 'google-vertex') -> ditolak fail-closed!
   const rejected = validatePrivacyPolicy({
     providerId: 'openrouter',
     config: cfg,
-    modelMetadata: { id: 'openai/gpt-4.1', zdrSupported: true, upstreamProviders: ['openai'] }
+    modelMetadata: { id: 'openai/gpt-4.1', zdrSupported: true, strictZdrSupported: true, zdrCatalogVerified: true, upstreamProviders: ['openai'] }
   });
   assert.equal(rejected.ok, false);
   assert.ok(rejected.violations.some((v) => /allowlist/i.test(v)));
 
-  // Model ZDR dengan amazon-bedrock -> lolos!
+  // Model ZDR terverifikasi katalog dengan amazon-bedrock -> lolos!
   const accepted = validatePrivacyPolicy({
     providerId: 'openrouter',
     config: cfg,
-    modelMetadata: { id: 'anthropic/claude-sonnet-4', zdrSupported: true, upstreamProviders: ['amazon-bedrock'] }
+    modelMetadata: { id: 'anthropic/claude-sonnet-4', zdrSupported: true, strictZdrSupported: true, zdrCatalogVerified: true, strictZdrProviders: ['amazon-bedrock'], upstreamProviders: ['amazon-bedrock'] }
   });
   assert.equal(accepted.ok, true);
 });
@@ -764,7 +827,10 @@ test('H-09 (SEC-08). Live Payload Inspection: Full Canon Context, Inter-Stage Ha
         workflow: 'new_chapter',
         providerId: 'openrouter',
         prompt: 'Susun pembuka bab N001',
-        configOverride: {
+        idempotencyKey: 'h09-or-multi-1'
+      },
+      workspace: {
+        aiConfig: {
           liveFeatureFlags: { openrouter: true },
           modelsByAgent: {
             director: 'anthropic/claude-sonnet-4',
@@ -774,22 +840,26 @@ test('H-09 (SEC-08). Live Payload Inspection: Full Canon Context, Inter-Stage Ha
           },
           maxOutputTokens: 800,
           maxRetries: 0
-        },
-        bypassDedup: true
+        }
       },
       actorKey: 'h09-or-multi',
       doc: V119.doc,
       rawMarkdown: V119.md,
       sourceKind: 'cloud_kv',
       loadChapter: makeMemoryChapterLoader({ N001: { id: 'N001', content: 'Paragraf pembuka pendek untuk N001.', updatedAt: '2026-05-01T00:00:00Z' } }),
-      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
+      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
       fetchImpl: async (_url, init) => {
         const parsed = JSON.parse(init.body);
         capturedOpenRouterPayloads.push(parsed);
         const idx = capturedOpenRouterPayloads.length;
+        const content = idx === 2
+          ? JSON.stringify({ agentId: 'guardian', verdict: 'PASS', summary: `HASIL_TAHAP_${idx}_UNIK_TW_CANON`, findings: [] })
+          : (idx === 4
+              ? JSON.stringify({ agentId: 'auditor', verdict: 'PASS', summary: `HASIL_TAHAP_${idx}_UNIK_TW_CANON`, findings: [] })
+              : `HASIL_TAHAP_${idx}_UNIK_TW_CANON`);
         return makeJsonResponse({
           model: 'anthropic/claude-sonnet-4',
-          choices: [{ message: { content: `HASIL_TAHAP_${idx}_UNIK_TW_CANON` } }],
+          choices: [{ message: { content } }],
           usage: { prompt_tokens: 1000, completion_tokens: 100, cost: 0.005 }
         }, 200);
       }
@@ -805,7 +875,8 @@ test('H-09 (SEC-08). Live Payload Inspection: Full Canon Context, Inter-Stage Ha
       assert.ok(sysText.includes('N001'), 'System prompt live wajib menyertakan kartu bab N001');
       assert.ok(sysText.includes('V9'), 'System prompt live wajib menyertakan pedoman editorial V9');
       assert.equal(p.provider.zdr, true);
-      assert.deepEqual(p.provider.only, ['amazon-bedrock', 'azure', 'google-vertex']);
+      assert.deepEqual(p.provider.only, ['amazon-bedrock']);
+      assert.ok(p.provider.ignore.includes('google-vertex'));
     }
 
     // Pastikan tahap 2 (author) menerima output tahap 1 (director) via <PRIOR_STAGE_HANDOFF>!
@@ -813,28 +884,28 @@ test('H-09 (SEC-08). Live Payload Inspection: Full Canon Context, Inter-Stage Ha
     assert.ok(stage2User.includes('<PRIOR_STAGE_HANDOFF'), 'Tahap 2 wajib menerima <PRIOR_STAGE_HANDOFF>');
     assert.ok(stage2User.includes('HASIL_TAHAP_1_UNIK_TW_CANON'), 'Tahap 2 wajib meneruskan output tahap 1');
 
-    // 2) Uji penyuntikan konteks kanon pada OpenAI, Anthropic, dan Gemini
+    // 2) Uji penyuntikan konteks kanon pada OpenAI, Anthropic, dan Gemini (dengan explicit direct ZDR attestation env)
     const providerChecks = [
       {
         providerId: 'openai',
         model: 'gpt-4.1',
-        env: { OPENAI_API_KEY: 'sk-oa-test', AI_LIVE_OPENAI: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
+        env: { OPENAI_API_KEY: 'sk-oa-test', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENAI: 'true', AI_DIRECT_ZDR_ATTESTED_OPENAI: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
         extractText: (body) => JSON.stringify(body.input),
-        response: { model: 'gpt-4.1', output_text: 'OpenAI audit OK', usage: { input_tokens: 900, output_tokens: 80 } }
+        response: { model: 'gpt-4.1', output_text: JSON.stringify({ agentId: 'guardian', verdict: 'PASS', summary: 'OpenAI audit OK', findings: [] }), usage: { input_tokens: 900, output_tokens: 80 } }
       },
       {
         providerId: 'anthropic',
         model: 'claude-sonnet-4-20250514',
-        env: { ANTHROPIC_API_KEY: 'sk-ant-test', AI_LIVE_ANTHROPIC: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
+        env: { ANTHROPIC_API_KEY: 'sk-ant-test', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_ANTHROPIC: 'true', AI_DIRECT_ZDR_ATTESTED_ANTHROPIC: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
         extractText: (body) => String(body.system || '') + JSON.stringify(body.messages || []),
-        response: { model: 'claude-sonnet-4-20250514', content: [{ type: 'text', text: 'Anthropic audit OK' }], usage: { input_tokens: 900, output_tokens: 80 } }
+        response: { model: 'claude-sonnet-4-20250514', content: [{ type: 'text', text: JSON.stringify({ agentId: 'guardian', verdict: 'PASS', summary: 'Anthropic audit OK', findings: [] }) }], usage: { input_tokens: 900, output_tokens: 80 } }
       },
       {
         providerId: 'gemini',
         model: 'gemini-2.5-flash',
-        env: { GEMINI_API_KEY: 'AIzaTestOnly', AI_LIVE_GEMINI: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
+        env: { GEMINI_API_KEY: 'AIzaTestOnly', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_GEMINI: 'true', AI_DIRECT_ZDR_ATTESTED_GEMINI: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
         extractText: (body) => JSON.stringify(body.systemInstruction || {}) + JSON.stringify(body.contents || []),
-        response: { candidates: [{ content: { parts: [{ text: 'Gemini audit OK' }] } }], usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 80 } }
+        response: { candidates: [{ content: { parts: [{ text: JSON.stringify({ agentId: 'guardian', verdict: 'PASS', summary: 'Gemini audit OK', findings: [] }) }] } }], usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 80 } }
       }
     ];
 
@@ -845,13 +916,15 @@ test('H-09 (SEC-08). Live Payload Inspection: Full Canon Context, Inter-Stage Ha
           chapterId: 'N001',
           workflow: 'audit_canon',
           providerId: pc.providerId,
-          configOverride: {
+          idempotencyKey: `h09-${pc.providerId}-1`
+        },
+        workspace: {
+          aiConfig: {
             liveFeatureFlags: { [pc.providerId]: true },
             modelsByAgent: { guardian: pc.model },
             maxOutputTokens: 500,
             maxRetries: 0
-          },
-          bypassDedup: true
+          }
         },
         actorKey: `h09-${pc.providerId}`,
         doc: V119.doc,
@@ -883,19 +956,21 @@ test('H-09 (SEC-08). Live Payload Inspection: Full Canon Context, Inter-Stage Ha
         chapterId: 'N001',
         workflow: 'edit_dialogue',
         providerId: 'openrouter',
-        configOverride: {
+        bypassDedup: true
+      },
+      workspace: {
+        aiConfig: {
           liveFeatureFlags: { openrouter: true },
           modelsByAgent: { editor: 'anthropic/claude-sonnet-4' },
           maxRetries: 0
-        },
-        bypassDedup: true
+        }
       },
       actorKey: 'h09-long-block',
       doc: V119.doc,
       rawMarkdown: V119.md,
       sourceKind: 'cloud_kv',
       loadChapter: makeMemoryChapterLoader({ N001: { id: 'N001', content: longManuscript, updatedAt: '2026-05-01T00:00:00Z' } }),
-      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET }
+      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET }
     });
     assert.equal(unsegmentedRewrite.status, 422);
     assert.equal(unsegmentedRewrite.payload.code, 'MANUSCRIPT_SEGMENTATION_REQUIRED');
@@ -909,26 +984,28 @@ test('H-09 (SEC-08). Live Payload Inspection: Full Canon Context, Inter-Stage Ha
         workflow: 'edit_dialogue',
         providerId: 'openrouter',
         segmentIndex: 1,
-        configOverride: {
+        bypassDedup: true
+      },
+      workspace: {
+        aiConfig: {
           liveFeatureFlags: { openrouter: true },
           modelsByAgent: { editor: 'anthropic/claude-sonnet-4' },
           maxOutputTokens: 800,
           maxRetries: 0
-        },
-        bypassDedup: true
+        }
       },
       actorKey: 'h09-long-seg',
       doc: V119.doc,
       rawMarkdown: V119.md,
       sourceKind: 'cloud_kv',
       loadChapter: makeMemoryChapterLoader({ N001: { id: 'N001', content: longManuscript, updatedAt: '2026-05-01T00:00:00Z' } }),
-      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
+      env: { OPENROUTER_API_KEY: 'sk-or-test', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: VERIFIED_PRICING_SONNET },
       fetchImpl: async (_url, init) => {
         const parsed = JSON.parse(init.body);
         segmentedWireUser = parsed.messages.find((m) => m.role === 'user').content;
         return makeJsonResponse({
           model: 'anthropic/claude-sonnet-4',
-          choices: [{ message: { content: 'Hasil suntingan segmen 2.' } }],
+          choices: [{ message: { content: JSON.stringify({ agentId: 'editor', verdict: 'PASS', summary: 'Suntingan segmen 2 selesai.', proposedText: 'Hasil suntingan segmen 2.', findings: [] }) } }],
           usage: { prompt_tokens: 1500, completion_tokens: 200, cost: 0.008 }
         }, 200);
       }

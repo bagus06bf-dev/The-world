@@ -1,0 +1,4 @@
+# Preserve the checksum-verified upstream Markdown, including hard breaks and final blank lines.
+docs/specifications/master-ai-intelligence-v1.0/** -text whitespace=-blank-at-eol,-blank-at-eof
+docs/specifications/director-author-official-replacement-v1.1/** -text whitespace=-blank-at-eol,-blank-at-eof
+docs/specifications/director-author-official-replacement-v1.1/archive/*.zip binary

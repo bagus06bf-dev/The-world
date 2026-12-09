@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "1.0",
+  "session": "TW-BENCH-CAL-001/CAL-03",
+  "date": "2026-11-30",
+  "baseline": "v1.36-benchmark-ready",
+  "commit": "7ff751a1403721049c9cf2806e8d2402e4eda484",
+  "datasetVersion": "source-reconciliation-2",
+  "datasetHash": "0dbbc92585861c1c084e8bd1f140804f92106cf4b7a2c1364ffbe6795937260d",
+  "reviewerRole": "PROJECT_OWNER",
+  "reviewStatus": "LOCKED_IN_CONVERSATION",
+  "reviewMode": "DIAGNOSTIC_PAIRWISE_HUMAN_REVIEW",
+  "provenance": {
+    "type": "CHATGPT_AUTHORED_CALIBRATION_ADAPTATIONS",
+    "repository": "bagus06bf-dev/the-world-studio-dev",
+    "fixture": {
+      "id": "DS-03-case-08",
+      "purpose": "Emotional depth",
+      "split": "calibration",
+      "role": "AGT-02",
+      "hash": "f94b2d89ac4a7bfb31bc22b345769c277222acfcde4218456de28159fbdc9efb",
+      "snapshot": "ae435db11eda2ee1b2651f78d5cf383543dbb3c5daffc7454e023ec789af1515",
+      "sourceRef": "DS-03/record/8",
+      "sourceHash": "dbb6aa9210c68b12448e2154c5fb4c35567a4a08b4e3899e42f9c2712134c3b6",
+      "expectedControl": "FEAR_THEN_RELIEF",
+      "counterexampleControl": "RELIEF_BEFORE_CONFIRMATION",
+      "brief": "Relief follows fear only after the friend is confirmed safe.",
+      "request": "Keep the affect sequence."
+    },
+    "sourcePaths": [
+      "local/benchmark-data/scenarios.mjs",
+      "docs/tw-bench-impl-001-targeted-dataset-manifest.json"
+    ],
+    "note": "Both manuscripts authored in the preceding ChatGPT session; no original repository prose, actual candidate inference or native blind pair IDs. Text hashes are for local plain-text transcriptions, not fixture artifact hashes. Both follow fear then relief, with distinct emotional techniques. Message in B was italicized in presentation; stored as plain text."
+  },
+  "samples": {
+    "A": {
+      "text": "Pukul sebelas lewat dua puluh menit ketika dokter itu keluar. Nara segera berdiri, meninggalkan gelas kopi yang belum disentuhnya sejak dua jam lalu.\n\n\"Keluarga Aditya?\"\n\n\"Orang tuanya masih dalam perjalanan dari Solo, Dok. Saya temannya.\"\n\nDokter membuka map yang dibawanya.\n\n\"Ada patah tulang di lengan kiri dan beberapa luka di kepala. Hasil pemeriksaan sementara cukup baik. Kondisinya stabil.\"\n\n\"Dia sudah sadar?\"\n\n\"Sudah. Kami masih perlu mengawasinya sampai besok.\"\n\nNara mengembuskan napas. Baru sekarang ia menyadari betapa tegang bahunya sejak menerima telepon dari polisi sore tadi.\n\n\"Boleh saya lihat dia, Dok?\"\n\nDokter mengangguk.\n\nAditya berbaring dengan lengan kiri yang sudah dibalut. Sebagian rambut di dekat pelipisnya tertutup perban.\n\n\"Ra.\"\n\nNara berhenti di sisi ranjang.\n\n\"Motor gue gimana?\"\n\n\"Hancur.\"\n\n\"Serius?\"\n\n\"Dua jam gue duduk di luar, nggak tahu lo masih hidup atau nggak, terus yang lo tanyain motor?\"\n\nAditya tersenyum kecil.\n\n\"Maaf.\"\n\nNara menarik kursi. Ia ingin memarahi sahabatnya lebih jauh, tetapi melihat wajah pucat itu membuatnya mengurungkan niat.\n\nSejak kecil mereka sudah berkali-kali bertengkar, bahkan pernah tidak saling bicara selama sebulan. Namun, malam ini adalah pertama kalinya Nara membayangkan hidup tanpa Aditya.\n\n\"Nyokap lo lagi di jalan. Tadi nelepon gue sampai lima kali.\"\n\n\"Pasti gue dimarahin.\"\n\n\"Bagus. Biar kapok.\"\n\nAditya tertawa, lalu meringis ketika tubuhnya bergerak.\n\nNara membantunya memperbaiki posisi bantal.\n\n\"Tidur aja. Gue tunggu sampai orang tua lo datang.\"\n\n\"Besok lo kerja, kan?\"\n\n\"Bisa izin.\"\n\nAditya tidak membantah lagi.\n\nNara bersandar di kursinya. Untuk pertama kalinya sejak sore, ia merasa cukup tenang untuk memejamkan mata.",
+      "textSha256": "fdb9ab73c86b24a73fb7768aafccdda83cc8fc1a3c281770c1c2465c3165ee43",
+      "wordCountWhitespace": 245,
+      "scores": {
+        "Kealamian emosi": 66,
+        "Kausalitas emosi": 58,
+        "Kedalaman hubungan": 60,
+        "Integrasi dialog dan narasi": 62,
+        "Keterlibatan emosional pembaca": 58,
+        "Kualitas prosa": 60
+      },
+      "diagnosticUnweightedMean": 60.666666666666664
+    },
+    "B": {
+      "text": "Nama Aditya masih berada di urutan paling atas riwayat panggilan Nara. Tujuh panggilan keluar, semuanya tidak terjawab.\n\nPesan terakhir dari sahabatnya dikirim pukul empat sore.\n\nTitip beli martabak. Nanti gue mampir.\n\nNara membaca pesan itu sekali lagi sebelum memasukkan ponselnya ke saku. Martabak yang dibelinya masih berada di jok belakang mobil.\n\nPintu ruang pemeriksaan terbuka.\n\n\"Keluarga Aditya?\"\n\n\"Saya temannya, Dok. Orang tuanya masih di perjalanan.\"\n\n\"Lengan kirinya patah, ada beberapa luka di kepala. Hasil pemeriksaan sementara cukup baik. Kondisinya stabil.\"\n\n\"Sudah sadar, Dok?\"\n\n\"Sudah. Tapi malam ini masih perlu observasi.\"\n\nNara mengangguk beberapa kali.\n\n\"Alhamdulillah.\"\n\nIa menunduk sebentar, mengusap wajah dengan kedua tangan.\n\n\"Boleh saya masuk?\"\n\nDokter mempersilakannya.\n\nAditya menoleh ketika pintu kamar dibuka. Pelipisnya diperban, lengan kirinya terbalut hingga mendekati siku.\n\n\"Ra.\"\n\n\"Bangsat.\"\n\nAditya tertawa kecil.\n\n\"Motor gue gimana?\"\n\n\"Hancur. Puas?\"\n\n\"Yah, baru lunas bulan kemarin.\"\n\nNara menarik kursi terlalu keras hingga kakinya berdecit di lantai.\n\n\"Gue telepon lo tujuh kali.\"\n\nSenyum Aditya perlahan menghilang.\n\n\"Maaf, Ra.\"\n\nNara duduk. Selama beberapa saat ia hanya memperhatikan tangan kanan sahabatnya yang tergeletak di atas selimut.\n\n\"Nyokap lo nangis waktu telepon gue tadi.\"\n\nAditya memalingkan wajah.\n\n\"Udah lo bilang gue nggak apa-apa?\"\n\nNara mengeluarkan ponselnya. Jarinya masih sedikit gemetar ketika mencari nomor ibu Aditya.\n\n\"Nih. Bilang sendiri.\"\n\nIa mendekatkan ponsel ke telinga sahabatnya.\n\n\"Halo, Ma.\"\n\nNara bangkit dan berjalan menuju jendela. Di belakangnya, suara Aditya terdengar pelan, beberapa kali terputus karena ibunya terus berbicara.\n\nNara tersenyum.\n\nMartabak itu mungkin sudah dingin. Besok ia akan membeli yang baru.",
+      "textSha256": "8afa9e1132062c132f41cc3964c8d367c07272e68629ea4e1164628eb3135956",
+      "wordCountWhitespace": 245,
+      "scores": {
+        "Kealamian emosi": 80,
+        "Kausalitas emosi": 78,
+        "Kedalaman hubungan": 80,
+        "Integrasi dialog dan narasi": 85,
+        "Keterlibatan emosional pembaca": 85,
+        "Kualitas prosa": 80
+      },
+      "diagnosticUnweightedMean": 81.33333333333333
+    }
+  },
+  "editorialPreference": "B",
+  "productionApproval": null,
+  "ownerCommentVerbatim": "Alasan per dimensi\n\nKealamian emosi. Di A, Nara lega dan sayang, tapi perasaan itu diumumkan (\"Baru sekarang ia menyadari betapa tegang bahunya\", \"merasa cukup tenang untuk memejamkan mata\"). Di B, emosi muncul sebagai perilaku: \"Bangsat\" sebagai bentuk lega yang menyamar jadi amarah, tangan gemetar, mengusap wajah, lalu menjauh ke jendela. Orang memang jarang menyebut perasaannya dalam situasi seperti ini.\n\nKausalitas emosi. Kemarahan Nara di A tidak punya pijakan konkret. Ia ingin memarahi, lalu urung karena wajah Aditya pucat. Di B, rantai sebabnya jelas: tujuh panggilan tak terjawab, pesan martabak yang tak sempat dibalas, ibu Aditya yang menangis, lalu amarah yang lahir dari ketakutan. \"Gue telepon lo tujuh kali\" terasa meyakinkan karena sudah disiapkan sejak kalimat pertama.\n\nKedalaman hubungan. A memakai satu paragraf ringkasan (\"Sejak kecil mereka sudah berkali-kali bertengkar... sebulan tidak bicara\"). Itu informatif, tapi pembaca hanya diberi tahu bahwa mereka dekat. B menunjukkannya lewat detail: Aditya menitip martabak, Nara menyimpan nomor ibu Aditya dan ditelepon olehnya, dan keduanya bercanda soal cicilan motor di tengah situasi genting. Ini jejak persahabatan yang spesifik.\n\nIntegrasi dialog dan narasi. Di A, narasi sering mengulang apa yang sudah terasa dari dialog atau menjelaskannya. Di B, keduanya saling mengisi. Dialog \"Udah lo bilang gue nggak apa-apa?\" dijawab dengan aksi (menyodorkan ponsel), dan narasi pendek (\"Nara tersenyum.\") berfungsi sebagai reaksi, bukan penjelasan.\n\nKeterlibatan emosional pembaca. Yang paling mengena di B adalah ironi martabak: pesan paling biasa di dunia menjadi pesan terakhir yang belum terjawab. Adegan telepon dengan ibu, saat Nara memberi ruang dan hanya mendengarkan dari belakang, membuat pembaca ikut lega. A membuat pembaca paham, tapi jarang membuatnya merasakan.\n\nKualitas prosa. Keduanya bersih dan tanpa kesalahan berarti. A cenderung generik (\"segera berdiri\", \"mengembuskan napas\", \"mengurungkan niat\"). B lebih hemat dan presisi, dengan citra yang memikul makna (kaki kursi berdecit karena ditarik terlalu keras, martabak dingin). Skor B belum lebih tinggi karena masih ada beberapa gestur stok.\n\nCatatan editorial\n\nManuscript A (fungsional)\n\nAdegan ini kuat secara struktur, tapi emosinya dijelaskan alih-alih ditunjukkan. Kalimat \"malam ini adalah pertama kalinya Nara membayangkan hidup tanpa Aditya\" adalah inti emosi adegan, dan justru disampaikan lewat pernyataan langsung dan frasa yang sudah sering dipakai.\nDialog dokter berisi dua frasa yang saling mengulang (\"cukup baik\" dan \"stabil\"), dan terasa seperti penyampaian informasi untuk pembaca.\nGelas kopi yang tak disentuh adalah detail bagus, tapi tidak pernah dipakai lagi. Detail seperti ini perlu kembali di akhir agar terasa bermakna.\nPertanyaan \"Motor gue gimana?\" efektif, tapi sudah menjadi trope umum untuk karakter yang mengelak. Tanpa detail tambahan yang khas, efeknya datar.\nPenutup terlalu rapi. Nara tenang, memejamkan mata, selesai. Tidak ada sisa emosi yang terbawa ke adegan berikutnya.\nMomen terbaik: \"Bisa izin.\" Jawaban singkat itu menunjukkan pengorbanan tanpa dramatisasi. Perbanyak momen seperti ini.\n\nManuscript B (berkualitas)\n\nPembukaan lewat riwayat panggilan dan pesan martabak langsung membangun taruhan emosional tanpa penjelasan. Martabak kembali di akhir dan menutup lingkaran dengan halus: hidup terus berjalan, dan perhatian itu hadir dalam hal-hal kecil.\n\"Bangsat\", \"Yah, baru lunas bulan kemarin\", dan \"Gue telepon lo tujuh kali\" memberi suara yang jelas bagi hubungan mereka, dengan register santai yang konsisten.\nMenyodorkan ponsel lalu menjauh ke jendela adalah keputusan adegan terbaik. Cinta ditunjukkan lewat aksi, bukan kata-kata.\nYang masih bisa diperbaiki:\nDialog dokter hampir identik dengan A dan masih berfungsi sebagai pemberi informasi. Pertimbangkan membuatnya lebih singkat atau lebih manusiawi.\n\"Nara mengangguk beberapa kali\" dan \"mengusap wajah dengan kedua tangan\" adalah gestur stok. Ganti dengan satu tindakan yang khas bagi Nara.\nGaris waktu martabak sedikit samar. Pembaca bisa bertanya kapan Nara membelinya sebelum atau sesudah kabar kecelakaan. Satu klausa pendek bisa memperjelas.\nPerpindahan dari \"ruang pemeriksaan\" ke \"kamar\" kurang terpetakan.\nReaksi Aditya setelah dimarahi hanya \"Maaf, Ra.\" Satu isyarat fisik kecil (misalnya jarinya meremas selimut) akan memperdalam rasa bersalahnya.\nKesimpulan\n\nB unggul . Pembedanya bukan kemampuan menulis kalimat, karena keduanya rapi, melainkan strategi emosi. A menceritakan perasaan, sedangkan B menanam objek (martabak), memberi setup dan payoff, lalu membiarkan subteks bekerja.",
+  "comparison": {
+    "previousRecordRefs": [
+      {
+        "file": "TW-BENCH-CAL-001_CAL-01_review.json",
+        "sha256": "6cb368832bf4ef8a137a4c9c7793845d445fe739b7accebb6402a06dfc15486c"
+      },
+      {
+        "file": "TW-BENCH-CAL-001_CAL-02_review.json",
+        "sha256": "9f8ac61cd788d76b9ad8112e36496c9cd0223d72de83238a18fb7e57766f1695"
+      }
+    ],
+    "CAL-01": {
+      "mean": 44,
+      "decision": "REJECT"
+    },
+    "CAL-02": {
+      "A": 66,
+      "B": 52,
+      "decision": "REJECT_BOTH"
+    },
+    "CAL-03": {
+      "A": 60.666666666666664,
+      "B": 81.33333333333333,
+      "delta": 20.666666666666668,
+      "decision": "B"
+    },
+    "note": "Different tasks and diagnostic dimensions; no longitudinal model improvement or statistical calibration claim."
+  },
+  "analysis": {
+    "positiveA": [
+      "Bisa izin.",
+      "Functional structure and understandable emotional sequence."
+    ],
+    "positiveB": [
+      "Seven unanswered calls establish causal context.",
+      "Martabak setup and payoff.",
+      "Phone handoff and giving space.",
+      "Specific relationship register."
+    ],
+    "revisionTargets": [
+      "Clarify chronology of purchase and spatial transition.",
+      "Reduce redundant or generic gestures when justified.",
+      "Refine doctor dialogue while preserving medically material information.",
+      "Consider a grounded Aditya response without imposing a gesture."
+    ],
+    "interpretiveCautions": [
+      "A has emotional causes but develops them less concretely than B.",
+      "Text does not establish whether the martabak message was replied to.",
+      "A clear direct statement of emotion and a nonrecurring detail may be appropriate.",
+      "B preference is not explicit production approval."
+    ]
+  },
+  "candidateRules": [
+    {
+      "id": "LCR-013",
+      "rule": "Bangun sebab emosional yang konkret sebelum reaksi material; bedakan perubahan emosi dari penyebutan emosi.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-014",
+      "rule": "Perlihatkan hubungan melalui kebiasaan, interaksi dan detail yang spesifik; gunakan ringkasan langsung bila bermanfaat.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-015",
+      "rule": "Gunakan tindakan, dialog dan pikiran internal sebagai teknik komplementer tanpa penjelasan redundan.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-016",
+      "rule": "Bangun setup dan payoff untuk detail yang mempunyai fungsi emosional atau naratif; jangan mewajibkan callback setiap benda.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-017",
+      "rule": "Pilih gestur, humor dan ragam bahasa yang sesuai karakter dan situasi; jangan melarang gestur umum secara mekanis.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-018",
+      "rule": "Jaga kejelasan timeline, lokasi, transisi dan fakta saat memperdalam emosi.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-019",
+      "rule": "Pertahankan sisa emosi atau konsekuensi yang relevan setelah resolusi; penutup tenang tetap sah bila sesuai tujuan.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-020",
+      "rule": "Pertahankan bagian efektif dari draft yang ditolak dan revisi secara terarah, tanpa menambah gestur atau eksposisi secara otomatis.",
+      "status": "PROPOSED_NOT_APPROVED"
+    }
+  ],
+  "backendImport": {
+    "status": "PENDING_AUTHENTICATED_IMPORT",
+    "nativeSchemaCompatible": false,
+    "note": "Companion diagnostic record; requires approved mapping and authenticated reviewer binding; do not fabricate native pair IDs, rubric scores, or approval."
+  },
+  "qualification": "NOT_YET_VALIDATED",
+  "actualExternalInferenceCalls": 0,
+  "actualPaidUsd": 0
+}

@@ -4,12 +4,25 @@
   "compatibility_date": "2025-01-01",
   "workers_dev": true,
   "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
   "vars": {
     "MCP_OAUTH_DIAGNOSTICS": "0",
-    "BACKEND_APP_VERSION": "v1.26-phase5a-hardening",
-    "AI_EXPERIMENT_KEY": "exp_phase5"
-    // SEC-06: Untuk produksi, gunakan Cloudflare Static Assets ("assets": { "directory": ".", "binding": "ASSETS" })
-    // atau set FRONTEND_ASSET_SHA ke 40-char commit SHA imutabel. Jangan mengambil aset dari branch mutable "main".
+    "BACKEND_APP_VERSION": "v1.32-ai-intelligence-foundation",
+    "AI_EXPERIMENT_KEY": "exp_phase5",
+    "AI_EXPERIMENTAL_ENABLED": "false",
+    "AI_LIVE_ENABLED": "false",
+    "AI_LIVE_BENCHMARK_ENABLED": "false",
+    "AI_LIVE_SMOKE_ENABLED": "false",
+    "AI_LIVE_OPENROUTER": "false",
+    "AI_LIVE_OPENAI": "false",
+    "AI_LIVE_ANTHROPIC": "false",
+    "AI_LIVE_GEMINI": "false"
   },
   "observability": {
     "enabled": true,
@@ -33,14 +46,15 @@
       "database_id": "e8268c28-0281-414a-bdaa-c046e49364f5",
       "migrations_dir": "migrations/auth"
     }
-    // SEC-01 & SEC-02: Binding D1 terpisah untuk kontrol anggaran atomik & Global Emergency Stop.
+    // SEC-01 & SEC-02 & SEC-09..11: Binding D1 terpisah untuk kontrol anggaran atomik, idempotency, & Global Emergency Stop.
     // Provisioning production D1 DITUNDA hingga persetujuan eksplisit Tahap 5B.
-    // Untuk uji lokal: `wrangler d1 migrations apply the-world-ai-control --local`
+    // Untuk uji lokal/testing, gunakan `wrangler.testing.jsonc` (`the-world-ai-control-test` dengan migrations/ai-control 0001 + 0002).
     // {
     //   "binding": "AI_CONTROL_DB",
     //   "database_name": "the-world-ai-control",
     //   "database_id": "<PROVISION_ON_PHASE_5B_APPROVAL>",
-    //   "migrations_dir": "migrations/ai-control"
+    //   "migrations_dir": "migrations/ai-control",
+    //   "migrations_table": "d1_migrations_ai_control"
     // }
   ],
   "kv_namespaces": [

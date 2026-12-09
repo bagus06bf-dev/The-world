@@ -1,0 +1,597 @@
+[
+  {
+    "id": "DIR-01",
+    "specificationVersion": "1.1",
+    "requirement": "Agent Profile dan versioned prompt validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-02",
+    "specificationVersion": "1.1",
+    "requirement": "Director permission enforcement",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-03",
+    "specificationVersion": "1.1",
+    "requirement": "Intent classification schema",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-04",
+    "specificationVersion": "1.1",
+    "requirement": "Multiple-intent dependency handling",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-05",
+    "specificationVersion": "1.1",
+    "requirement": "Discussion does not authorize execution",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-06",
+    "specificationVersion": "1.1",
+    "requirement": "Chapter Blueprint schema validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-07",
+    "specificationVersion": "1.1",
+    "requirement": "Mandatory and prohibited event validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-08",
+    "specificationVersion": "1.1",
+    "requirement": "Required context and Volume 1 enforcement",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-09",
+    "specificationVersion": "1.1",
+    "requirement": "FLKR context requirement enforcement",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-10",
+    "specificationVersion": "1.1",
+    "requirement": "Missing context blocks generation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-11",
+    "specificationVersion": "1.1",
+    "requirement": "Authorized Agent Task Order",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-12",
+    "specificationVersion": "1.1",
+    "requirement": "Task dependency validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-13",
+    "specificationVersion": "1.1",
+    "requirement": "Workflow mode selection and scope enforcement",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-14",
+    "specificationVersion": "1.1",
+    "requirement": "Autonomy and risk policy enforcement",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-15",
+    "specificationVersion": "1.1",
+    "requirement": "Conflict escalation contract",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-16",
+    "specificationVersion": "1.1",
+    "requirement": "Two-round revision limit",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-17",
+    "specificationVersion": "1.1",
+    "requirement": "Resource planning and Security Gateway integration",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-18",
+    "specificationVersion": "1.1",
+    "requirement": "Checkpoint and recovery compatibility",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-19",
+    "specificationVersion": "1.1",
+    "requirement": "Human approval and canon authority protection",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-20",
+    "specificationVersion": "1.1",
+    "requirement": "Verdict integrity and traceability",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "DIR-21",
+    "specificationVersion": "1.1",
+    "requirement": "Accurate interpretation of owner intent",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-22",
+    "specificationVersion": "1.1",
+    "requirement": "Appropriate task scope determination",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-23",
+    "specificationVersion": "1.1",
+    "requirement": "Strategic novel and arc planning",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-24",
+    "specificationVersion": "1.1",
+    "requirement": "High-quality chapter blueprint",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-25",
+    "specificationVersion": "1.1",
+    "requirement": "Effective scene decomposition",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-26",
+    "specificationVersion": "1.1",
+    "requirement": "Relevant knowledge requirement selection",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-27",
+    "specificationVersion": "1.1",
+    "requirement": "Canon-aware narrative planning",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-28",
+    "specificationVersion": "1.1",
+    "requirement": "Appropriate role delegation",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-29",
+    "specificationVersion": "1.1",
+    "requirement": "Evidence-based conflict resolution",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-30",
+    "specificationVersion": "1.1",
+    "requirement": "Appropriate risk and autonomy judgment",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-31",
+    "specificationVersion": "1.1",
+    "requirement": "Effective revision planning",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-32",
+    "specificationVersion": "1.1",
+    "requirement": "Context-sensitive adaptation",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-33",
+    "specificationVersion": "1.1",
+    "requirement": "Cost-aware resource decisions",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-34",
+    "specificationVersion": "1.1",
+    "requirement": "Appropriate human escalation",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "DIR-35",
+    "specificationVersion": "1.1",
+    "requirement": "End-to-end strategic coordination quality",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-01",
+    "specificationVersion": "1.1",
+    "requirement": "Author Profile and prompt validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-02",
+    "specificationVersion": "1.1",
+    "requirement": "Role permission enforcement",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-03",
+    "specificationVersion": "1.1",
+    "requirement": "Task Order authorization",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-04",
+    "specificationVersion": "1.1",
+    "requirement": "Context Package validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-05",
+    "specificationVersion": "1.1",
+    "requirement": "Mandatory Volume 1 context",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-06",
+    "specificationVersion": "1.1",
+    "requirement": "Relevant FLKR context",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-07",
+    "specificationVersion": "1.1",
+    "requirement": "Character knowledge compartmentalization",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-08",
+    "specificationVersion": "1.1",
+    "requirement": "POV context isolation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-09",
+    "specificationVersion": "1.1",
+    "requirement": "Creative Freedom Zone enforcement",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-10",
+    "specificationVersion": "1.1",
+    "requirement": "Blueprint and mandatory event binding",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-11",
+    "specificationVersion": "1.1",
+    "requirement": "Generation mode routing",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-12",
+    "specificationVersion": "1.1",
+    "requirement": "Full chapter word-range validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-13",
+    "specificationVersion": "1.1",
+    "requirement": "Truncation handling",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-14",
+    "specificationVersion": "1.1",
+    "requirement": "Continuation Package validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-15",
+    "specificationVersion": "1.1",
+    "requirement": "Scene manifest validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-16",
+    "specificationVersion": "1.1",
+    "requirement": "Proposed Scene State Delta validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-17",
+    "specificationVersion": "1.1",
+    "requirement": "Artifact identity and versioning",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-18",
+    "specificationVersion": "1.1",
+    "requirement": "Targeted revision scope",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-19",
+    "specificationVersion": "1.1",
+    "requirement": "Protected region integrity",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-20",
+    "specificationVersion": "1.1",
+    "requirement": "Stale revision rejection",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-21",
+    "specificationVersion": "1.1",
+    "requirement": "Self-review report validation",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-22",
+    "specificationVersion": "1.1",
+    "requirement": "Security Gateway enforcement",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-23",
+    "specificationVersion": "1.1",
+    "requirement": "Unauthorized canon and approval rejection",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-24",
+    "specificationVersion": "1.1",
+    "requirement": "Simulation separation and artifact provenance",
+    "category": "RUNTIME",
+    "status": "UNMAPPED"
+  },
+  {
+    "id": "AUT-25",
+    "specificationVersion": "1.1",
+    "requirement": "Natural narrative voice",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-26",
+    "specificationVersion": "1.1",
+    "requirement": "High-quality literary prose",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-27",
+    "specificationVersion": "1.1",
+    "requirement": "Meaningful creative additions",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-28",
+    "specificationVersion": "1.1",
+    "requirement": "Canon-aware creativity",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-29",
+    "specificationVersion": "1.1",
+    "requirement": "Character identity preservation",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-30",
+    "specificationVersion": "1.1",
+    "requirement": "Character motivation consistency",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-31",
+    "specificationVersion": "1.1",
+    "requirement": "Independent character agency",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-32",
+    "specificationVersion": "1.1",
+    "requirement": "Natural dialogue",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-33",
+    "specificationVersion": "1.1",
+    "requirement": "Distinct character voices",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-34",
+    "specificationVersion": "1.1",
+    "requirement": "Dialogue subtext",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-35",
+    "specificationVersion": "1.1",
+    "requirement": "Emotional causality",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-36",
+    "specificationVersion": "1.1",
+    "requirement": "Emotional depth and consequences",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-37",
+    "specificationVersion": "1.1",
+    "requirement": "Multiple third-person limited discipline",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-38",
+    "specificationVersion": "1.1",
+    "requirement": "Character knowledge preservation",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-39",
+    "specificationVersion": "1.1",
+    "requirement": "Relevant FLKR integration",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-40",
+    "specificationVersion": "1.1",
+    "requirement": "Avoidance of unsupported specific memories",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-41",
+    "specificationVersion": "1.1",
+    "requirement": "Timeline divergence reasoning",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-42",
+    "specificationVersion": "1.1",
+    "requirement": "Effective scene construction",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-43",
+    "specificationVersion": "1.1",
+    "requirement": "Appropriate pacing",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-44",
+    "specificationVersion": "1.1",
+    "requirement": "Natural scene transitions",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-45",
+    "specificationVersion": "1.1",
+    "requirement": "Worldbuilding and public reactions",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-46",
+    "specificationVersion": "1.1",
+    "requirement": "Cross-chapter continuity",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-47",
+    "specificationVersion": "1.1",
+    "requirement": "Style DNA preservation",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-48",
+    "specificationVersion": "1.1",
+    "requirement": "Contextual diction compliance",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-49",
+    "specificationVersion": "1.1",
+    "requirement": "Long-form quality stability",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  },
+  {
+    "id": "AUT-50",
+    "specificationVersion": "1.1",
+    "requirement": "Complete chapter literary performance",
+    "category": "REAL_MODEL",
+    "status": "DEFERRED_REAL_MODEL_EVALUATION"
+  }
+]

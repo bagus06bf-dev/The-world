@@ -1,0 +1,50 @@
+{
+  // Konfigurasi testing TERISOLASI (REL-01).
+  // DILARANG keras menggunakan AUTH_DB / TW_KV produksi, root ".", atau route domain produksi.
+  // Hanya untuk pengujian lokal (`wrangler dev` / `wrangler deploy --dry-run` / `wrangler d1 migrations apply --local`).
+  "name": "the-world-studio-test",
+  "main": "worker/worker.js",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "vars": {
+    "MCP_OAUTH_DIAGNOSTICS": "0",
+    "BACKEND_APP_VERSION": "v1.32-ai-intelligence-foundation",
+    "AI_EXPERIMENT_KEY": "exp_phase5_test",
+    "AI_LIVE_ENABLED": "false",
+    "AI_LIVE_BENCHMARK_ENABLED": "false",
+    "AI_LIVE_SMOKE_ENABLED": "false",
+    "AI_LIVE_OPENROUTER": "false",
+    "AI_LIVE_OPENAI": "false",
+    "AI_LIVE_ANTHROPIC": "false",
+    "AI_LIVE_GEMINI": "false"
+  },
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "the-world-studio-auth-test",
+      "database_id": "00000000-0000-4000-8000-000000000001",
+      "migrations_dir": "migrations/auth",
+      "migrations_table": "d1_migrations_auth"
+    },
+    {
+      "binding": "AI_CONTROL_DB",
+      "database_name": "the-world-ai-control-test",
+      "database_id": "00000000-0000-4000-8000-000000000002",
+      "migrations_dir": "migrations/ai-control",
+      "migrations_table": "d1_migrations_ai_control"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "TW_KV",
+      "id": "00000000000000000000000000000001"
+    }
+  ]
+}

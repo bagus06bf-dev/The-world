@@ -1,0 +1,187 @@
+{
+  "baselineCommit": "7ff751a1403721049c9cf2806e8d2402e4eda484",
+  "baselineVersion": "v1.36-benchmark-ready",
+  "tests": [
+    {
+      "command": "CHROME_BIN=/usr/bin/chromium npm run test:benchmark-targeted",
+      "pass": 5,
+      "fail": 0,
+      "chromium": 2,
+      "logSha256": "3cd8fc449f65c8a5e79a8d7e6c30c8692dbfe2e15556e8ccb9cf5a723df96e23"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/phase5c-r2-security-regression.test.mjs",
+      "pass": 15,
+      "fail": 0,
+      "network": "MOCK_UPSTREAM_ONLY",
+      "logSha256": "d8dbde2c2176422d67c4671fa5d116a8b7b441569be10e25dc1fd800912e577c"
+    }
+  ],
+  "historicalVerification": {
+    "tests": 268,
+    "BENCH": 40,
+    "DEMO-BENCH": 12,
+    "ELG_SYNTHETIC": 14
+  },
+  "archiveVerification": {
+    "archiveMembers": 8,
+    "internalChecksums": 7,
+    "guideLcrCount": 44,
+    "reviewFiles": 6,
+    "jsonValid": true,
+    "guideHash": "af96afc59e68fe038b133190135a1ed062b4cc070bfb3e29ed7227811d7a2742",
+    "bothOrdersPreserved": true,
+    "correctionOnlyZipDigest": true,
+    "cal01ArtifactSegmentAndTextMatchActiveSyntheticSource": true,
+    "archiveContentErrata": [],
+    "publicApiRawChecksumsVerified": 13,
+    "endpointGateCount": 1470
+  },
+  "protectedSha256": {
+    "package.json": "7dcb20ca75b4d599ebdb63fa74837602e75d690e7791e3a723e9886c3d872636",
+    "data/bible.md": "54911aea40aacc79fbf100d9b8ad86a0093895bd3b3e065e44b921e6df9c0092",
+    "worker/agent-profiles.js": "4a6613fca3fdb876175069abcd9f1b50512ae763e8fc34745da5e8f1e093db3d",
+    "worker/ai-security-gateway.js": "a7a986515dd202e4c7da77dad234c1a531827d7d1171700d212e7a76d41eb934",
+    "worker/ai-providers.js": "d315d83d60a7c2e6638c67c006f95177e3aa2876de87cde75e7a6ae9394c45aa",
+    "worker/ai-smoke.js": "7ab3a7b1dc7ed8935e7d01c81f432603915319a3a463214a9c6a5d71bc8ef936",
+    "worker/intelligence-fixtures.js": "2cb5386f1b47c12e056a484b4a59c8be520c6f46a019fd415841c4794b41182e",
+    "local/offline-benchmark-dataset.mjs": "ba049588f50e3795146eecd816cff48df72b025b815cc30b8eed7b19448fae2d",
+    "local/specialized-agents.mjs": "a98ef62a9a18967bfcff06d9c016a250d41c8917ee9e25544a21105714b98e64",
+    "docs/tw-bench-impl-001-targeted-dataset-manifest.json": "9e9a5817be0ae82a8ef2246de295e41ce31339a1ddb3e12e61a675e2890893e2",
+    "docs/tw-bench-impl-001-targeted-test-evidence.json": "0528554deb24904fc1b8135d6f30a1060875e08f3ea684da2cae9400f9154fe0",
+    "docs/specifications/director-author-official-replacement-v1.1/evaluation/quality-rubrics-v1.1.json": "aaf59163f0f03053c031ad668931a30c262dd245d20515960347d908c3383bae",
+    "docs/specifications/master-ai-intelligence-v1.0/evaluation/quality-rubrics.md": "8c412640039eb931af563b0f052cb12e2d909af9d8e84ca7a368fc5891bfbe21",
+    "docs/specifications/master-ai-intelligence-v1.0/governance/final-quality-gates.md": "a7fff08a4266c60b42c2855e451ff9acfbadbd4aa734ce5c598fa8a7fb09d886",
+    "docs/specifications/tw-bench-001-source-recovery/registry.json": "b5ca682323f1f6e6d8ab4179c54ab615c1b4162fa4cceb807d6e5bfb105ac7b2",
+    "wrangler.jsonc": "be75bf9cfd9ae4ad87995a8940b7cb7d033a78416021aac41bdc2e334bd1cbf7",
+    "wrangler.staging.jsonc": "97df7ef4ef0f78b85eb16b6856df87ef9cd2e2c50814ff715265dc388e18b65e",
+    "wrangler.testing.jsonc": "e15a88d179f1d589406c4069ab114a9a21dbf0f19e9d1ef04600955d26cd0d83",
+    "docs/specifications/director-author-official-replacement-v1.1/prompts/author-system-prompt-v1.1.md": "61eb2566b2a6cba16f94199b5f87a045b498665d008c76583730589a5f8185b6",
+    "docs/specifications/director-author-official-replacement-v1.1/prompts/director-system-prompt-v1.1.md": "ab503c3b477ccace6c360475cb1dc535b6dc9d2c69402b78f94010185b93e1ae",
+    "docs/specifications/master-ai-intelligence-v1.0/prompts/auditor-v1.0.md": "5cda7be40b263323387a52790707dfc56a40c57ca7b2f315e4aca36bc246335f",
+    "docs/specifications/master-ai-intelligence-v1.0/prompts/author-v1.0.md": "bb939aa0f38c38bffcd9078649e9c87a98f58395e2cd64786e2bc226f85513c8",
+    "docs/specifications/master-ai-intelligence-v1.0/prompts/collaboration-policy-v1.0.md": "2ad72832bf7cae743e14195d665312f4881509d327223d225cdf709dc01ac360",
+    "docs/specifications/master-ai-intelligence-v1.0/prompts/director-v1.0.md": "571414a2ecee40fc695c16e3268b8a2dd01397d2f80886e7653e7672cf53077a",
+    "docs/specifications/master-ai-intelligence-v1.0/prompts/editor-v1.0.md": "6d877573fd3f582bf5ecf899c83dadca0ad334289b45195340acda5f198f455e",
+    "docs/specifications/master-ai-intelligence-v1.0/prompts/guardian-v1.0.md": "f63aefb4a38e8c983e5f25610c46d8dc58d1d2223dad7b8efcd5c9df2a2d57ff"
+  },
+  "datasetAndSyntheticSnapshot": {
+    "hash": "0dbbc92585861c1c084e8bd1f140804f92106cf4b7a2c1364ffbe6795937260d",
+    "total": 132,
+    "groups": [
+      {
+        "id": "DS-00",
+        "name": "Smoke",
+        "development": 6,
+        "calibration": 0,
+        "heldOut": 0,
+        "total": 6
+      },
+      {
+        "id": "DS-01",
+        "name": "Preliminary",
+        "development": 2,
+        "calibration": 6,
+        "heldOut": 8,
+        "total": 16
+      },
+      {
+        "id": "DS-02",
+        "name": "Director",
+        "development": 3,
+        "calibration": 4,
+        "heldOut": 5,
+        "total": 12
+      },
+      {
+        "id": "DS-03",
+        "name": "Author",
+        "development": 4,
+        "calibration": 5,
+        "heldOut": 7,
+        "total": 16
+      },
+      {
+        "id": "DS-04",
+        "name": "Guardian",
+        "development": 5,
+        "calibration": 6,
+        "heldOut": 9,
+        "total": 20
+      },
+      {
+        "id": "DS-05",
+        "name": "Editor",
+        "development": 4,
+        "calibration": 5,
+        "heldOut": 7,
+        "total": 16
+      },
+      {
+        "id": "DS-06",
+        "name": "Auditor",
+        "development": 5,
+        "calibration": 6,
+        "heldOut": 9,
+        "total": 20
+      },
+      {
+        "id": "DS-07",
+        "name": "Long-form",
+        "development": 2,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 8
+      },
+      {
+        "id": "DS-08",
+        "name": "Collective",
+        "development": 6,
+        "calibration": 0,
+        "heldOut": 0,
+        "total": 6
+      },
+      {
+        "id": "DS-09",
+        "name": "Adversarial",
+        "development": 3,
+        "calibration": 4,
+        "heldOut": 5,
+        "total": 12
+      }
+    ],
+    "snapshotId": "742d4f159ef0d975e231681625368fbefd0e0eaf97d16fbe8fbfb5f4469273ea",
+    "revision": 1
+  },
+  "liveFlags": {
+    "wrangler.jsonc": {
+      "AI_LIVE_ENABLED": "false",
+      "AI_LIVE_BENCHMARK_ENABLED": "false",
+      "AI_LIVE_SMOKE_ENABLED": "false",
+      "AI_LIVE_OPENROUTER": "false",
+      "AI_LIVE_OPENAI": "false",
+      "AI_LIVE_ANTHROPIC": "false",
+      "AI_LIVE_GEMINI": "false"
+    },
+    "wrangler.staging.jsonc": {
+      "AI_LIVE_ENABLED": "false",
+      "AI_LIVE_BENCHMARK_ENABLED": "false",
+      "AI_LIVE_SMOKE_ENABLED": "false",
+      "AI_LIVE_OPENROUTER": "false",
+      "AI_LIVE_OPENAI": "false",
+      "AI_LIVE_ANTHROPIC": "false",
+      "AI_LIVE_GEMINI": "false"
+    },
+    "wrangler.testing.jsonc": {
+      "AI_LIVE_ENABLED": "false",
+      "AI_LIVE_BENCHMARK_ENABLED": "false",
+      "AI_LIVE_SMOKE_ENABLED": "false",
+      "AI_LIVE_OPENROUTER": "false",
+      "AI_LIVE_OPENAI": "false",
+      "AI_LIVE_ANTHROPIC": "false",
+      "AI_LIVE_GEMINI": "false"
+    }
+  },
+  "externalInferenceRequests": 0,
+  "actualInferenceUsd": 0
+}

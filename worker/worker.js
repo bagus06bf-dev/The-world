@@ -21,9 +21,23 @@ import { auditStructuralIntegrity, validateCanonVersion } from './canon-knowledg
 import { createDefaultAiConfig, sanitizeAiConfig } from './ai-providers.js';
 import { createAiAgentService } from './ai-orchestrator.js';
 import { createD1AiControlStore } from './ai-control-store.js';
+import { runOpenRouterSmokePlan } from './ai-smoke.js';
+import {
+  getExactEditorRoute,
+  GatewayError,
+  assertSyntheticCanonAccess,
+  assertStagingRecord,
+  inspectClientPolicyTampering,
+  isCloudStagingRuntime,
+  isSyntheticOnlyRuntime,
+  resolveServerAuthoritativeConfig,
+  sanitizeClientAgentBody,
+  sanitizeClientBenchmarkBody,
+  sanitizeClientSmokeBody
+} from './ai-security-gateway.js';
 
-const BACKEND_APP_VERSION = 'v1.26-phase5a-hardening';
-const AI_AGENT_SERVICE = createAiAgentService({ requireDistributedStoreForLive: true });
+const BACKEND_APP_VERSION = 'v1.32-ai-intelligence-foundation';
+const AI_AGENT_SERVICE = createAiAgentService({ requireDistributedStoreForLive: true, enforceHardBudgetCeilings: true });
 
 function getRequestAiControlStore(env) {
   return env && env.AI_CONTROL_DB ? createD1AiControlStore(env.AI_CONTROL_DB) : null;
@@ -53,7 +67,7 @@ const GITHUB_RAW_REPO = 'https://raw.githubusercontent.com/bagus06bf-dev/The-wor
 const PBKDF2_ITERATIONS = 100000;
 
 const MEMORY_ASSETS = new Map();
-const PIN_FAILURES = new Map();
+const PIN_FAILURES_FALLBACK = new Map();
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -300,30 +314,194 @@ function getClientIp(request) {
   return String(request.headers.get('CF-Connecting-IP') || 'local').trim();
 }
 
-function isPinRateLimited(request) {
+function isPinAllowedInRuntime(env) {
+  if (!env || typeof env !== 'object') return false;
+  if (isSyntheticOnlyRuntime(env) || isCloudStagingRuntime(env)) return false;
+  if (String(env.PIN_AUTH_DISABLED || '').trim().toLowerCase() === 'true') return false;
+  return true;
+}
+
+async function isPinRateLimited(request, env) {
   const ip = getClientIp(request);
-  const rec = PIN_FAILURES.get(ip);
+  const now = Date.now();
+  if (env && env.AUTH_DB && typeof env.AUTH_DB.prepare === 'function') {
+    try {
+      const row = await env.AUTH_DB
+        .prepare('SELECT failures, reset_at FROM pin_rate_limits WHERE ip_key = ?')
+        .bind(ip)
+        .first();
+      if (!row) return false;
+      if (Number(row.reset_at) <= now) {
+        await env.AUTH_DB.prepare('DELETE FROM pin_rate_limits WHERE ip_key = ?').bind(ip).run().catch(() => {});
+        return false;
+      }
+      return Number(row.failures) >= PIN_MAX_FAILURES;
+    } catch {
+      // Fallback ke memory bila D1 sementara tidak dapat dijangkau
+    }
+  }
+  const rec = PIN_FAILURES_FALLBACK.get(ip);
   if (!rec) return false;
-  if (rec.resetAt <= Date.now()) {
-    PIN_FAILURES.delete(ip);
+  if (rec.resetAt <= now) {
+    PIN_FAILURES_FALLBACK.delete(ip);
     return false;
   }
   return rec.count >= PIN_MAX_FAILURES;
 }
 
-function recordPinFailure(request) {
+async function recordPinFailure(request, env) {
   const ip = getClientIp(request);
   const now = Date.now();
-  const rec = PIN_FAILURES.get(ip);
+  const nextReset = now + PIN_LOCKOUT_MS;
+  if (env && env.AUTH_DB && typeof env.AUTH_DB.prepare === 'function') {
+    try {
+      await env.AUTH_DB
+        .prepare(
+          `INSERT INTO pin_rate_limits (ip_key, failures, reset_at)
+           VALUES (?, 1, ?)
+           ON CONFLICT(ip_key) DO UPDATE SET
+             failures = CASE WHEN pin_rate_limits.reset_at <= ? THEN 1 ELSE pin_rate_limits.failures + 1 END,
+             reset_at = CASE WHEN pin_rate_limits.reset_at <= ? THEN excluded.reset_at ELSE pin_rate_limits.reset_at END`
+        )
+        .bind(ip, nextReset, now, now)
+        .run();
+      return;
+    } catch {
+      // Fallback below
+    }
+  }
+  const rec = PIN_FAILURES_FALLBACK.get(ip);
   if (!rec || rec.resetAt <= now) {
-    PIN_FAILURES.set(ip, { count: 1, resetAt: now + PIN_LOCKOUT_MS });
+    PIN_FAILURES_FALLBACK.set(ip, { count: 1, resetAt: nextReset });
   } else {
     rec.count += 1;
   }
 }
 
-function clearPinFailures(request) {
-  PIN_FAILURES.delete(getClientIp(request));
+async function clearPinFailures(request, env) {
+  const ip = getClientIp(request);
+  PIN_FAILURES_FALLBACK.delete(ip);
+  if (env && env.AUTH_DB && typeof env.AUTH_DB.prepare === 'function') {
+    await env.AUTH_DB.prepare('DELETE FROM pin_rate_limits WHERE ip_key = ?').bind(ip).run().catch(() => {});
+  }
+}
+
+function decodeBase64UrlToUint8Array(str) {
+  const norm = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  const padded = norm + '='.repeat((4 - (norm.length % 4)) % 4);
+  const bin = atob(padded);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function verifyCloudflareAccessAssertion(request, env, allowedEmailsSet) {
+  const enabled = String(env?.CF_ACCESS_ENABLED || '').trim().toLowerCase() === 'true';
+  if (!enabled) return { enabled: false, verified: false, user: null };
+
+  const token = String(request.headers.get('Cf-Access-Jwt-Assertion') || '').trim();
+  if (!token) {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_REQUIRED', reason: 'Header Cf-Access-Jwt-Assertion wajib ada.' };
+  }
+
+  const parts = token.split('.');
+  if (parts.length !== 3) {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_INVALID', reason: 'Format JWT Cloudflare Access tidak valid.' };
+  }
+
+  let header;
+  let claims;
+  try {
+    header = JSON.parse(new TextDecoder().decode(decodeBase64UrlToUint8Array(parts[0])));
+    claims = JSON.parse(new TextDecoder().decode(decodeBase64UrlToUint8Array(parts[1])));
+  } catch {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_INVALID', reason: 'Header/klaim JWT Cloudflare Access gagal didekode.' };
+  }
+
+  if (header.alg !== 'RS256' || typeof header.kid !== 'string') {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_INVALID' };
+  }
+  const expectedAud = String(env?.CF_ACCESS_AUD || '').trim();
+  const teamDomain = String(env?.CF_ACCESS_TEAM_DOMAIN || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (!expectedAud || !teamDomain) {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_UNCONFIGURED', reason: 'CF_ACCESS_AUD / CF_ACCESS_TEAM_DOMAIN belum dikonfigurasi.' };
+  }
+
+  const audList = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  if (!audList.includes(expectedAud)) {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_AUD_MISMATCH', reason: 'Audience tag Cloudflare Access tidak cocok.' };
+  }
+
+  const expectedIss = `https://${teamDomain}`;
+  if (String(claims.iss || '').replace(/\/+$/, '') !== expectedIss) {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_ISSUER_MISMATCH', reason: 'Issuer Cloudflare Access tidak cocok.' };
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(claims.exp) || claims.exp <= nowSec || (claims.nbf != null && (!Number.isFinite(claims.nbf) || claims.nbf > nowSec))) {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_EXPIRED', reason: 'Token Cloudflare Access sudah kedaluwarsa.' };
+  }
+
+  let keys = [];
+  if (typeof env?.CF_ACCESS_CERTS_JSON === 'string' && env.CF_ACCESS_CERTS_JSON.trim()) {
+    try {
+      const parsedCerts = JSON.parse(env.CF_ACCESS_CERTS_JSON);
+      keys = Array.isArray(parsedCerts?.keys) ? parsedCerts.keys : [];
+    } catch {
+      keys = [];
+    }
+  } else {
+    try {
+      const certsRes = await fetch(`${expectedIss}/cdn-cgi/access/certs`, { cf: { cacheTtl: 300 } });
+      if (certsRes.ok) {
+        const certsJson = await certsRes.json();
+        keys = Array.isArray(certsJson?.keys) ? certsJson.keys : [];
+      }
+    } catch {
+      keys = [];
+    }
+  }
+
+  const matchingKey = keys.find((k) => k && k.kid === header.kid);
+  if (!matchingKey) {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_JWKS_UNAVAILABLE', reason: 'Kunci publik JWKS Cloudflare Access tidak ditemukan.' };
+  }
+
+  let sigValid = false;
+  try {
+    const cryptoKey = await crypto.subtle.importKey(
+      'jwk',
+      matchingKey,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+    const signedData = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+    const sigBytes = decodeBase64UrlToUint8Array(parts[2]);
+    sigValid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', cryptoKey, sigBytes, signedData);
+  } catch {
+    sigValid = false;
+  }
+
+  if (!sigValid) {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_SIGNATURE_INVALID', reason: 'Tanda tangan JWT Cloudflare Access tidak valid.' };
+  }
+
+  const email = normalizeEmail(claims.email || '');
+  if (!email || !allowedEmailsSet.has(email)) {
+    return { enabled: true, verified: false, code: 'CF_ACCESS_EMAIL_DENIED', reason: 'Email Cloudflare Access tidak ada di allowlist pemilik.' };
+  }
+
+  return {
+    enabled: true,
+    verified: true,
+    user: {
+      email,
+      name: String(claims.name || email.split('@')[0]),
+      picture: '',
+      canWrite: true
+    }
+  };
 }
 
 async function derivePinHash(pin, saltBytes, iterations = PBKDF2_ITERATIONS) {
@@ -388,15 +566,18 @@ async function getGoogleSession(request, env, isSecure) {
 async function getAuthStatus(request, env, isSecure) {
   const googleConfigured = isGoogleConfigured(env);
   const envEmails = parseEnvAllowedEmails(env);
+  const pinAllowed = isPinAllowedInRuntime(env);
   const [pinRecord, kvEmails, session] = await Promise.all([
-    env.TW_KV.get(PIN_KEY, 'json'),
-    readKvAllowedEmails(env),
-    getGoogleSession(request, env, isSecure)
+    pinAllowed ? env.TW_KV.get(PIN_KEY, 'json') : Promise.resolve(null),
+    isSyntheticOnlyRuntime(env) ? [] : readKvAllowedEmails(env),
+    isSyntheticOnlyRuntime(env) ? null : getGoogleSession(request, env, isSecure)
   ]);
 
-  const pinConfigured = Boolean(pinRecord);
+  const pinConfigured = Boolean(pinAllowed && pinRecord);
   const allAllowed = new Set([...envEmails, ...kvEmails]);
   const googleOwnerConfigured = allAllowed.size > 0;
+
+  const cfAccess = await verifyCloudflareAccessAssertion(request, env, allAllowed);
 
   let user = null;
   let unlockedByGoogle = false;
@@ -415,26 +596,38 @@ async function getAuthStatus(request, env, isSecure) {
     }
   }
 
+  let unlockedByCfAccess = false;
+  if (cfAccess.enabled && cfAccess.verified && cfAccess.user) {
+    unlockedByCfAccess = true;
+    if (!user) user = cfAccess.user;
+  }
+
   let unlockedByPin = false;
-  if (pinRecord && !unlockedByGoogle && !isPinRateLimited(request)) {
+  if (pinAllowed && pinRecord && !unlockedByGoogle && !(await isPinRateLimited(request, env))) {
     const writerKey = String(request.headers.get('X-Writer-Key') || '').trim();
     if (writerKey) {
       unlockedByPin = await verifyPinRecord(writerKey, pinRecord);
-      if (unlockedByPin) clearPinFailures(request);
-      else recordPinFailure(request);
+      if (unlockedByPin) await clearPinFailures(request, env);
+      else await recordPinFailure(request, env);
     }
   }
 
-  const unlocked = unlockedByGoogle || unlockedByPin;
-  const authMethod = unlockedByGoogle ? 'google' : (unlockedByPin ? 'pin' : null);
+  const cfGateSatisfied = isSyntheticOnlyRuntime(env) ? unlockedByCfAccess : (!cfAccess.enabled || unlockedByCfAccess);
+  const unlocked = cfGateSatisfied && (unlockedByGoogle || unlockedByPin || unlockedByCfAccess);
+  const authMethod = unlockedByGoogle ? 'google' : (unlockedByCfAccess ? 'cf_access' : (unlockedByPin ? 'pin' : null));
 
   return {
     googleConfigured,
     googleOwnerConfigured,
+    pinAllowed,
     pinConfigured,
+    cfAccessEnabled: cfAccess.enabled,
+    cfAccessVerified: unlockedByCfAccess,
+    cfAccessErrorCode: cfAccess.code || null,
     unlocked,
     unlockedByGoogle,
     unlockedByPin,
+    unlockedByCfAccess,
     authMethod,
     user: unlocked ? user : null,
     envEmails,
@@ -477,20 +670,43 @@ async function requireAuth(request, env, url, isMutation = false) {
   }
   const isSecure = url.protocol === 'https:';
   const status = await getAuthStatus(request, env, isSecure);
+
+  if (isSyntheticOnlyRuntime(env) && !status.cfAccessEnabled) {
+    return { denied: jsonResponse({ ok: false, code: 'AUTH_NOT_CONFIGURED', error: 'Staging requires Cloudflare Access.' }, 401), status };
+  }
+
+  if (status.cfAccessEnabled && !status.cfAccessVerified) {
+    return {
+      denied: jsonResponse(
+        {
+          ok: false,
+          code: status.cfAccessErrorCode || 'CF_ACCESS_REQUIRED',
+          error: 'Akses staging memerlukan verifikasi Cloudflare Access (Zero Trust JWT) untuk email owner.'
+        },
+        403
+      ),
+      status
+    };
+  }
+
   if (status.unlocked) return { denied: null, status };
 
-  const errorMsg = status.googleConfigured
-    ? 'Autentikasi diperlukan. Silakan Masuk dengan Google terlebih dahulu.'
-    : 'Autentikasi diperlukan untuk mengakses Studio.';
+  const oauthUnconfigured = !status.googleConfigured && !status.googleOwnerConfigured && !status.pinConfigured;
+  const errorMsg = oauthUnconfigured
+    ? 'Autentikasi owner/OAuth belum dikonfigurasi pada deployment ini; akses ditolak (fail-closed).'
+    : (status.googleConfigured
+      ? 'Autentikasi diperlukan. Silakan Masuk dengan Google terlebih dahulu.'
+      : 'Autentikasi diperlukan untuk mengakses Studio.');
 
   return {
     denied: jsonResponse(
       {
         ok: false,
-        code: 'AUTH_REQUIRED',
+        code: oauthUnconfigured ? 'AUTH_NOT_CONFIGURED' : 'AUTH_REQUIRED',
         googleConfigured: status.googleConfigured,
         googleOwnerConfigured: status.googleOwnerConfigured,
         pinConfigured: status.pinConfigured,
+        pinAllowed: status.pinAllowed,
         error: errorMsg
       },
       401
@@ -499,7 +715,7 @@ async function requireAuth(request, env, url, isMutation = false) {
   };
 }
 
-function mergeWorkspace(parsed) {
+function mergeWorkspace(parsed, env = {}) {
   const obj = parsed && typeof parsed === 'object' ? parsed : {};
   return {
     ...DEFAULT_WORKSPACE,
@@ -508,18 +724,27 @@ function mergeWorkspace(parsed) {
     pinnedRefs: Array.isArray(obj.pinnedRefs) ? obj.pinnedRefs : DEFAULT_WORKSPACE.pinnedRefs.slice(),
     recentChapters: Array.isArray(obj.recentChapters) ? obj.recentChapters : [],
     settings: { ...DEFAULT_WORKSPACE.settings, ...(obj.settings || {}) },
-    aiConfig: sanitizeAiConfig(obj.aiConfig, createDefaultAiConfig())
+    aiConfig: sanitizeAiConfig(obj.aiConfig, createDefaultAiConfig(), {
+      enforceHardBudgetCeilings: true,
+      enforceExperimentPrivacyPolicy: true,
+      env
+    })
   };
 }
 
 async function readWorkspaceFromKv(env) {
-  try {
-    const raw = await env.TW_KV.get(WORKSPACE_KEY, 'json');
-    if (!raw) return mergeWorkspace(null);
-    return mergeWorkspace(raw);
-  } catch {
-    return mergeWorkspace(null);
-  }
+  const raw = await env.TW_KV.get(WORKSPACE_KEY, 'json').catch(err => {
+    if (isSyntheticOnlyRuntime(env)) throw err;
+    return null;
+  });
+  assertStagingRecord(env, 'workspace', raw);
+  return mergeWorkspace(raw, env);
+}
+
+async function readChapterFromKv(env, chapterId) {
+  const chapter = await env.TW_KV.get(CHAPTER_PREFIX + chapterId, 'json');
+  assertStagingRecord(env, 'chapter', chapter, chapterId);
+  return chapter;
 }
 
 async function saveBibleToKv(env, md) {
@@ -536,6 +761,16 @@ function resolveStaticAssetConfig(env) {
       mode: 'cloudflare_static_assets',
       immutable: true,
       ref: 'cloudflare-assets-bundle',
+      assetsPublicDir: './public',
+      baseUrl: null
+    };
+  }
+  if (isSyntheticOnlyRuntime(env) || isCloudStagingRuntime(env)) {
+    return {
+      mode: 'staging_static_assets_required',
+      immutable: false,
+      ref: null,
+      assetsPublicDir: './public',
       baseUrl: null
     };
   }
@@ -546,6 +781,7 @@ function resolveStaticAssetConfig(env) {
       mode: 'pinned_commit_sha',
       immutable: true,
       ref: cleanSha,
+      assetsPublicDir: null,
       baseUrl: `${GITHUB_RAW_REPO}/${cleanSha}`
     };
   }
@@ -554,6 +790,7 @@ function resolveStaticAssetConfig(env) {
     mode: 'unconfigured_fail_closed',
     immutable: false,
     ref: null,
+    assetsPublicDir: null,
     baseUrl: null
   };
 }
@@ -585,21 +822,15 @@ function checkFrontendVersionSync(request, env) {
 
 async function loadOrSeedBible(env) {
   const cached = await env.TW_KV.get(BIBLE_KEY, 'text');
-  if (cached && cached.length >= 20) return cached;
+  if (cached !== null) assertSyntheticCanonAccess({ env, bibleContent: cached, source: 'kv_bible' });
+  if (cached && cached.length >= 20) {
+    return cached;
+  }
 
-  // SEC-06 & CAN-01: Jangan pernah menimpa Cloud KV Story Bible dari branch mutable "main".
-  // Seeding hanya diizinkan bila ALLOW_BIBLE_SEED="1" DAN FRONTEND_ASSET_SHA berupa 40-char commit SHA imutabel.
-  if (!env || env.ALLOW_BIBLE_SEED !== '1') return null;
-  const assetCfg = resolveStaticAssetConfig(env);
-  if (assetCfg.mode !== 'pinned_commit_sha' || !assetCfg.baseUrl) return null;
-
-  const ghRes = await fetch(assetCfg.baseUrl + '/data/bible.md', { cf: { cacheTtl: 60 } });
-  if (!ghRes.ok) return null;
-  const md = await ghRes.text();
-  if (!md || md.trim().length < 20) return null;
-
-  await saveBibleToKv(env, md);
-  return md;
+  // Release Gate A.4 & Phase 5B: Story Bible HANYA dibaca dari private Cloud KV (TW_KV)
+  // atau disimpan melalui endpoint PUT /api/bible terautentikasi.
+  // Ketergantungan runtime pengambilan Story Bible dari GitHub public dihapus mutlak.
+  return null;
 }
 
 async function loadStaticAsset(assetMeta, request, env) {
@@ -958,6 +1189,18 @@ const routes = {
       const pathname = decodeURIComponent(url.pathname);
       const method = request.method.toUpperCase();
       const isSecure = url.protocol === 'https:';
+      const experimentalAiEnabled = env.AI_EXPERIMENTAL_ENABLED !== 'false';
+
+      if (isSyntheticOnlyRuntime(env) && (pathname === '/mcp' || pathname.startsWith('/oauth/') ||
+          pathname.startsWith('/.well-known/') || pathname.startsWith('/api/auth/google/') || pathname === '/api/auth/logout')) {
+        return jsonResponse({ ok: false, code: 'STAGING_ROUTE_DISABLED' }, 404);
+      }
+      if (isSyntheticOnlyRuntime(env) && ((method === 'PUT' && (
+        pathname === '/api/workspace' || pathname === '/api/ai-agent/config' || /^\/api\/chapters\/N\d{3}$/.test(pathname)
+      )) || (method === 'POST' && pathname === '/api/auth/owners'))) {
+        const { denied } = await requireAuth(request, env, url, true);
+        return denied || jsonResponse({ ok: false, code: 'SYNTHETIC_ONLY_VIOLATION', error: 'Staging fixtures are immutable.' }, 403);
+      }
 
       /* 1. OAuth 2.1 Discovery Metadata (RFC 9728 & RFC 8414) */
       if (pathname.startsWith('/.well-known/')) {
@@ -1024,8 +1267,13 @@ const routes = {
         const auth = await getAuthStatus(request, env, isSecure);
         let meta = null;
         if (auth.unlocked) {
-          meta = await env.TW_KV.get(BIBLE_META_KEY, 'json');
-          if (!meta) {
+          if (isSyntheticOnlyRuntime(env)) {
+            const fixtureBible = await loadOrSeedBible(env);
+            meta = fixtureBible ? { hasBible: true, updatedAt: null } : null;
+          } else {
+            meta = await env.TW_KV.get(BIBLE_META_KEY, 'json');
+          }
+          if (!meta && !isSyntheticOnlyRuntime(env)) {
             const existing = await env.TW_KV.get(BIBLE_KEY, 'text');
             if (existing && existing.length >= 20) {
               meta = {
@@ -1042,20 +1290,31 @@ const routes = {
           {
             ok: true,
             mode: 'cloud',
-            appVersion: '1.20.0',
+            appVersion: '1.32.0',
+            phase: 'phase5c-r3-closure',
+            environment: (env && env.ENVIRONMENT) || 'production',
+            syntheticOnly: isSyntheticOnlyRuntime(env),
             backendVersion,
             assetDeliveryMode: assetCfg.mode,
             frontendAssetRef: assetCfg.ref,
+            assetsPublicDir: assetCfg.assetsPublicDir || null,
             immutableAssetsConfigured: assetCfg.immutable,
+            bibleStorageMode: 'private_kv_only',
+            githubRuntimeBibleFetch: false,
+            experimentalAiEnabled,
             aiControlDbBound: Boolean(env && env.AI_CONTROL_DB),
             oauthDiagnosticsEnabled: env && env.MCP_OAUTH_DIAGNOSTICS === '1',
             mcpEnabled: true,
             mcpToolsCount: 10,
             aiProviderStatus: 'NOT_CONFIGURED',
             authRequired: true,
+            authNotConfigured: !auth.googleConfigured && !auth.googleOwnerConfigured && !auth.pinConfigured,
             googleConfigured: auth.googleConfigured,
             googleOwnerConfigured: auth.googleOwnerConfigured,
+            pinAllowed: auth.pinAllowed,
             pinConfigured: auth.pinConfigured,
+            cfAccessEnabled: auth.cfAccessEnabled,
+            cfAccessVerified: auth.cfAccessVerified,
             unlocked: auth.unlocked,
             authMethod: auth.authMethod,
             user: auth.unlocked ? auth.user : null,
@@ -1152,17 +1411,31 @@ const routes = {
         }
       }
 
-      /* 7. PIN Auth Endpoints (Cadangan) */
+      /* 7. PIN Auth Endpoints (Cadangan — dinonaktifkan di staging & wajib OAuth aktif) */
       if (pathname === '/api/auth/setup' && method === 'POST') {
         if (!checkCsrfRequest(request, url)) {
           return jsonResponse({ ok: false, error: 'Permintaan lintas origin ditolak.' }, 403);
+        }
+        if (!isPinAllowedInRuntime(env)) {
+          return jsonResponse({
+            ok: false,
+            code: 'PIN_AUTH_DISABLED_IN_STAGING',
+            error: 'Autentikasi PIN / X-Writer-Key dinonaktifkan pada lingkungan staging / SYNTHETIC_ONLY. Gunakan Google OAuth + Cloudflare Access.'
+          }, 403);
         }
         const existing = await env.TW_KV.get(PIN_KEY, 'json');
         if (existing) {
           return jsonResponse({ ok: false, error: 'Kunci Penulis sudah diatur sebelumnya.' }, 409);
         }
         const auth = await getAuthStatus(request, env, isSecure);
-        if ((auth.googleConfigured || auth.googleOwnerConfigured) && !auth.unlocked) {
+        if (!auth.googleConfigured || !auth.googleOwnerConfigured) {
+          return jsonResponse({
+            ok: false,
+            code: 'OAUTH_CONFIGURATION_REQUIRED',
+            error: 'Google OAuth dan whitelist email owner wajib dikonfigurasi sebelum menyiapkan Kunci/PIN cadangan (fail-closed).'
+          }, 403);
+        }
+        if (!auth.unlockedByGoogle) {
           return jsonResponse({
             ok: false,
             code: 'AUTH_REQUIRED',
@@ -1183,7 +1456,14 @@ const routes = {
         if (!checkCsrfRequest(request, url)) {
           return jsonResponse({ ok: false, error: 'Permintaan lintas origin ditolak.' }, 403);
         }
-        if (isPinRateLimited(request)) {
+        if (!isPinAllowedInRuntime(env)) {
+          return jsonResponse({
+            ok: false,
+            code: 'PIN_AUTH_DISABLED_IN_STAGING',
+            error: 'Autentikasi PIN / X-Writer-Key dinonaktifkan pada lingkungan staging / SYNTHETIC_ONLY.'
+          }, 403);
+        }
+        if (await isPinRateLimited(request, env)) {
           return jsonResponse({ ok: false, error: 'Terlalu banyak percobaan salah. Coba lagi dalam 15 menit.' }, 429);
         }
         const pinRecord = await env.TW_KV.get(PIN_KEY, 'json');
@@ -1194,17 +1474,27 @@ const routes = {
         const pin = body && typeof body.pin === 'string' ? body.pin.trim() : '';
         const ok = await verifyPinRecord(pin, pinRecord);
         if (!ok) {
-          recordPinFailure(request);
+          await recordPinFailure(request, env);
           return jsonResponse({ ok: false, error: 'Kunci / PIN Penulis salah.' }, 401);
         }
-        clearPinFailures(request);
+        await clearPinFailures(request, env);
         return jsonResponse({ ok: true, unlocked: true });
       }
 
       if (pathname === '/api/auth/change' && method === 'POST') {
+        if (!checkCsrfRequest(request, url)) {
+          return jsonResponse({ ok: false, error: 'Permintaan lintas origin ditolak.' }, 403);
+        }
+        if (!isPinAllowedInRuntime(env)) {
+          return jsonResponse({
+            ok: false,
+            code: 'PIN_AUTH_DISABLED_IN_STAGING',
+            error: 'Autentikasi PIN / X-Writer-Key dinonaktifkan pada lingkungan staging / SYNTHETIC_ONLY.'
+          }, 403);
+        }
         const { denied, status } = await requireAuth(request, env, url, true);
         if (denied) return denied;
-        if (isPinRateLimited(request)) {
+        if (await isPinRateLimited(request, env)) {
           return jsonResponse({ ok: false, error: 'Terlalu banyak percobaan salah. Coba lagi dalam 15 menit.' }, 429);
         }
         const pinRecord = status.pinRecord;
@@ -1216,13 +1506,13 @@ const routes = {
         const newPin = body && typeof body.newPin === 'string' ? body.newPin.trim() : '';
         const validOld = oldPin ? await verifyPinRecord(oldPin, pinRecord) : false;
         if (!validOld && !status.unlockedByGoogle) {
-          recordPinFailure(request);
+          await recordPinFailure(request, env);
           return jsonResponse({ ok: false, error: 'Kunci lama tidak cocok.' }, 401);
         }
         if (newPin.length < 4 || newPin.length > 128) {
           return jsonResponse({ ok: false, error: 'Kunci Baru harus terdiri dari 4–128 karakter.' }, 400);
         }
-        clearPinFailures(request);
+        await clearPinFailures(request, env);
         const nextRecord = await createPinRecord(newPin);
         await env.TW_KV.put(PIN_KEY, JSON.stringify(nextRecord));
         return jsonResponse({ ok: true, changed: true });
@@ -1233,7 +1523,12 @@ const routes = {
         const { denied } = await requireAuth(request, env, url, false);
         if (denied) return denied;
         if (pathname === '/data/bible.md' && method === 'GET') {
-          const md = await loadOrSeedBible(env);
+          let md = null;
+          try {
+            md = await loadOrSeedBible(env);
+          } catch (err) {
+            return jsonResponse({ ok: false, code: (err && err.code) || 'SYNTHETIC_ONLY_VIOLATION', error: err && err.message ? err.message : 'Akses canon ditolak.' }, (err && err.status) || 403);
+          }
           if (!md) return jsonResponse({ ok: false, error: 'Story Bible belum ditemukan.' }, 404);
           return new Response(md, {
             status: 200,
@@ -1251,7 +1546,12 @@ const routes = {
         if (method === 'GET') {
           const { denied } = await requireAuth(request, env, url, false);
           if (denied) return denied;
-          const md = await loadOrSeedBible(env);
+          let md = null;
+          try {
+            md = await loadOrSeedBible(env);
+          } catch (err) {
+            return jsonResponse({ ok: false, code: (err && err.code) || 'SYNTHETIC_ONLY_VIOLATION', error: err && err.message ? err.message : 'Akses canon ditolak.' }, (err && err.status) || 403);
+          }
           if (!md) return jsonResponse({ ok: false, error: 'Story Bible belum ditemukan.' }, 404);
           return new Response(md, {
             status: 200,
@@ -1264,6 +1564,13 @@ const routes = {
         if (method === 'PUT') {
           const { denied } = await requireAuth(request, env, url, true);
           if (denied) return denied;
+          if (isSyntheticOnlyRuntime(env)) {
+            return jsonResponse({
+              ok: false,
+              code: 'SYNTHETIC_ONLY_VIOLATION',
+              error: 'Penulisan Story Bible via API dinonaktifkan pada runtime SYNTHETIC_ONLY / staging.'
+            }, 403);
+          }
           const md = await request.text();
           if (!md || md.trim().length < 20) {
             return jsonResponse({ ok: false, error: 'Konten story bible tidak valid.' }, 400);
@@ -1288,7 +1595,8 @@ const routes = {
           if (!body || typeof body !== 'object') {
             return jsonResponse({ ok: false, error: 'Payload ruang kerja tidak valid.' }, 400);
           }
-          const merged = mergeWorkspace(body);
+          const existingWs = await readWorkspaceFromKv(env);
+          const merged = mergeWorkspace({ ...body, aiConfig: existingWs.aiConfig }, env);
           await env.TW_KV.put(WORKSPACE_KEY, JSON.stringify(merged));
           return jsonResponse({ ok: true, savedAt: new Date().toISOString() });
         }
@@ -1302,7 +1610,7 @@ const routes = {
         if (method === 'GET') {
           const { denied } = await requireAuth(request, env, url, false);
           if (denied) return denied;
-          const raw = await env.TW_KV.get(key, 'json');
+          const raw = await readChapterFromKv(env, id);
           if (raw && typeof raw === 'object') return jsonResponse(raw);
           return jsonResponse({
             id,
@@ -1348,6 +1656,7 @@ const routes = {
 
       /* 11b. Phase 5A Hardening AI Knowledge Engine & Multi-Provider API (Privat, wajib login + CSRF + version sync + AI_CONTROL_DB) */
       if (pathname.startsWith('/api/ai-agent')) {
+        if (!experimentalAiEnabled) return jsonResponse({ ok: false, code: 'AI_EXPERIMENTAL_DISABLED' }, 404);
         const versionMismatch = checkFrontendVersionSync(request, env);
         if (versionMismatch) return versionMismatch;
       }
@@ -1368,8 +1677,32 @@ const routes = {
           if (!body || typeof body !== 'object') {
             return jsonResponse({ ok: false, error: 'Payload konfigurasi AI tidak valid.' }, 400);
           }
+          try {
+            inspectClientPolicyTampering(body, {
+              source: 'http:/api/ai-agent/config',
+              rejectKeys: [
+                'verifiedByServer',
+                'pricing',
+                'strictZdrProviders',
+                'configOverride',
+                'reservationTtlMs',
+                'experimentKey',
+                'isSmokeTest'
+              ]
+            });
+          } catch (err) {
+            return jsonResponse(
+              { ok: false, code: (err && err.code) || 'CLIENT_POLICY_OVERRIDE_FORBIDDEN', error: err && err.message ? err.message : 'Override kebijakan klien ditolak.' },
+              (err && err.status) || 403,
+              { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) }
+            );
+          }
           const ws = await readWorkspaceFromKv(env);
-          ws.aiConfig = sanitizeAiConfig(body, ws.aiConfig);
+          ws.aiConfig = sanitizeAiConfig(body, ws.aiConfig, {
+            enforceHardBudgetCeilings: true,
+            enforceExperimentPrivacyPolicy: true,
+            env
+          });
           await env.TW_KV.put(WORKSPACE_KEY, JSON.stringify(ws));
           const summary = await AI_AGENT_SERVICE.getConfigSummary(ws, env, { controlStore });
           return jsonResponse(
@@ -1392,7 +1725,12 @@ const routes = {
       if (pathname === '/api/ai-agent/audit-report' && method === 'GET') {
         const { denied } = await requireAuth(request, env, url, false);
         if (denied) return denied;
-        const md = await loadOrSeedBible(env);
+        let md = null;
+        try {
+          md = await loadOrSeedBible(env);
+        } catch (err) {
+          return jsonResponse({ ok: false, code: (err && err.code) || 'SYNTHETIC_ONLY_VIOLATION', error: err && err.message ? err.message : 'Akses canon ditolak.' }, (err && err.status) || 403);
+        }
         if (!md) return jsonResponse({ ok: false, error: 'Story Bible belum tersedia.' }, 404);
         const doc = TWParser.parse(md);
         return jsonResponse({
@@ -1410,8 +1748,12 @@ const routes = {
         const controlStore = getRequestAiControlStore(env);
         const updatedBy = (authStatus && authStatus.user && authStatus.user.email) || getClientIp(request);
         const ws = await readWorkspaceFromKv(env);
-        ws.aiConfig = sanitizeAiConfig({ ...(ws.aiConfig || {}), emergencyStop: active }, ws.aiConfig);
-        await env.TW_KV.put(WORKSPACE_KEY, JSON.stringify(ws));
+        ws.aiConfig = sanitizeAiConfig(
+          { ...(ws.aiConfig || {}), emergencyStop: active },
+          ws.aiConfig,
+          { enforceHardBudgetCeilings: true, enforceExperimentPrivacyPolicy: true, env }
+        );
+        if (!isSyntheticOnlyRuntime(env)) await env.TW_KV.put(WORKSPACE_KEY, JSON.stringify(ws));
         const res = await AI_AGENT_SERVICE.setEmergencyStop(active, { controlStore, updatedBy, env });
         const summary = await AI_AGENT_SERVICE.getConfigSummary(ws, env, { controlStore });
         return jsonResponse({ ...res, summary }, 200, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
@@ -1451,23 +1793,87 @@ const routes = {
       }
 
       if (pathname === '/api/ai-agent/benchmark' && method === 'POST') {
-        const { denied } = await requireAuth(request, env, url, true);
+        const { denied, status: authStatus } = await requireAuth(request, env, url, true);
         if (denied) return denied;
         const body = await parseJsonBody(request);
+        let cleanBenchmark = null;
+        try {
+          cleanBenchmark = sanitizeClientBenchmarkBody(body || {}, env);
+        } catch (err) {
+          return jsonResponse(
+            { ok: false, code: (err && err.code) || 'CLIENT_POLICY_OVERRIDE_FORBIDDEN', error: err && err.message ? err.message : 'Payload benchmark ditolak gateway.' },
+            (err && err.status) || 403,
+            { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) }
+          );
+        }
+        const ws = await readWorkspaceFromKv(env);
         const controlStore = getRequestAiControlStore(env);
+        const actorKey = (authStatus && authStatus.user && authStatus.user.email) || getClientIp(request);
         const result = await AI_AGENT_SERVICE.runBenchmark({
-          candidates: body && Array.isArray(body.candidates) ? body.candidates : null,
+          candidates: cleanBenchmark.candidates,
+          suite: cleanBenchmark.suite,
+          includeNegativeControls: cleanBenchmark.includeNegativeControls,
+          caseIds: cleanBenchmark.caseIds,
+          idempotencyKey: cleanBenchmark.idempotencyKey,
+          requestBody: body || {},
+          actorKey,
+          workspace: ws,
           controlStore,
           env
         });
         return jsonResponse(result.payload, result.status, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
       }
 
+      if (pathname === '/api/ai-agent/smoke' && method === 'POST') {
+        const { denied, status: authStatus } = await requireAuth(request, env, url, true);
+        if (denied) return denied;
+        const body = await parseJsonBody(request);
+        let cleanSmoke = null;
+        try {
+          cleanSmoke = sanitizeClientSmokeBody(body || {}, env).sanitized;
+        } catch (err) {
+          return jsonResponse(
+            { ok: false, code: (err && err.code) || 'CLIENT_POLICY_OVERRIDE_FORBIDDEN', error: err && err.message ? err.message : 'Payload smoke test ditolak gateway.' },
+            (err && err.status) || 403,
+            { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) }
+          );
+        }
+        const ws = await readWorkspaceFromKv(env);
+        const controlStore = getRequestAiControlStore(env);
+        const actorKey = (authStatus && authStatus.user && authStatus.user.email) || getClientIp(request);
+        const exactTarget = Boolean(getExactEditorRoute(cleanSmoke.targetModel));
+        const smokeRes = await runOpenRouterSmokePlan({
+          controlStore,
+          env,
+          config: ws.aiConfig,
+          requestBody: body || {},
+          explicitOwnerApproval: exactTarget && Boolean(authStatus?.user?.email) && cleanSmoke.mode === 'live' && cleanSmoke.dryRun !== true &&
+            cleanSmoke.confirmLiveSmoke === true && cleanSmoke.confirmCost === true,
+          modelId: exactTarget ? cleanSmoke.targetModel : undefined,
+          actorKey,
+          idempotencyKey: cleanSmoke.idempotencyKey || ''
+        });
+        return jsonResponse(
+          smokeRes.payload || smokeRes,
+          smokeRes.status || (smokeRes.ok ? 200 : 400),
+          { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) }
+        );
+      }
+
       if (pathname === '/api/ai-agent' && method === 'POST') {
         const { denied, status: authStatus } = await requireAuth(request, env, url, true);
         if (denied) return denied;
         const body = await parseJsonBody(request);
-        const md = await loadOrSeedBible(env);
+        let md = null;
+        try {
+          md = await loadOrSeedBible(env);
+        } catch (err) {
+          return jsonResponse(
+            { ok: false, code: (err && err.code) || 'SYNTHETIC_ONLY_VIOLATION', error: err && err.message ? err.message : 'Akses canon ditolak.' },
+            (err && err.status) || 403,
+            { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) }
+          );
+        }
         const doc = md ? TWParser.parse(md) : null;
         const ws = await readWorkspaceFromKv(env);
         const actorKey = (authStatus && authStatus.user && authStatus.user.email) || getClientIp(request);
@@ -1480,12 +1886,46 @@ const routes = {
           rawMarkdown: md || '',
           sourceKind: 'cloud_kv',
           workspace: ws,
-          loadChapter: async (cid) => await env.TW_KV.get(CHAPTER_PREFIX + cid, 'json'),
+          loadChapter: (cid) => readChapterFromKv(env, cid),
           env,
           signal: request.signal,
           controlStore
         });
         return jsonResponse(result.payload, result.status, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+      }
+
+      if (pathname === '/api/ai-agent/reconcile') {
+        if (method === 'GET') {
+          const { denied } = await requireAuth(request, env, url, false);
+          if (denied) return denied;
+          const controlStore = getRequestAiControlStore(env);
+          const limit = Math.max(1, Math.min(200, Number(url.searchParams.get('limit') || 50) || 50));
+          const list = await AI_AGENT_SERVICE.getPendingReconciliations({ controlStore, limit });
+          return jsonResponse(list, 200, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+        }
+        if (method === 'POST') {
+          const { denied } = await requireAuth(request, env, url, true);
+          if (denied) return denied;
+          const body = await parseJsonBody(request);
+          if (!body || typeof body !== 'object' || !body.reservationId) {
+            return jsonResponse({ ok: false, code: 'BAD_REQUEST', error: 'reservationId wajib disertakan untuk rekonsiliasi.' }, 400);
+          }
+          const controlStore = getRequestAiControlStore(env);
+          const res = await AI_AGENT_SERVICE.reconcileReservation({
+            reservationId: String(body.reservationId).trim(),
+            reconciliationId: typeof body.reconciliationId === 'string' ? body.reconciliationId.trim() : null,
+            outcome: typeof body.outcome === 'string' ? body.outcome.trim() : 'settled',
+            actualUsd: Number(body.actualUsd || 0),
+            estimatedUsd: Number(body.estimatedUsd || 0),
+            stagesCompleted: body.stagesCompleted === undefined || body.stagesCompleted === null ? null : Number(body.stagesCompleted),
+            stageLedger: Array.isArray(body.stageLedger) ? body.stageLedger : null,
+            note: typeof body.note === 'string' ? body.note : '',
+            idempotencyStatus: typeof body.idempotencyStatus === 'string' ? body.idempotencyStatus : null,
+            controlStore
+          });
+          return jsonResponse(res.payload, res.status, { 'X-TW-Backend-Version': getEffectiveBackendVersion(env) });
+        }
+        return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405);
       }
 
       if (pathname.startsWith('/api/')) {
@@ -1533,7 +1973,8 @@ const routes = {
         status: 404,
         headers: withSecurityHeaders({ 'Content-Type': 'text/plain; charset=utf-8' })
       });
-    } catch {
+    } catch (err) {
+      if (err instanceof GatewayError) return jsonResponse({ ok: false, code: err.code, error: err.message }, err.status);
       const path = new URL(request.url).pathname;
       if (path.startsWith('/oauth/') || path.startsWith('/api/auth/google/') || path === '/mcp') {
         await oauthTrace(request, env, 'worker', 'request_failed', null, { storage: 'unknown' });

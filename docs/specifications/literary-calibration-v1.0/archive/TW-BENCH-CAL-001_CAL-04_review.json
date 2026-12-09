@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "1.0",
+  "session": "TW-BENCH-CAL-001/CAL-04",
+  "date": "2026-11-30",
+  "baseline": "v1.36-benchmark-ready",
+  "commit": "7ff751a1403721049c9cf2806e8d2402e4eda484",
+  "datasetVersion": "source-reconciliation-2",
+  "datasetHash": "0dbbc92585861c1c084e8bd1f140804f92106cf4b7a2c1364ffbe6795937260d",
+  "reviewerRole": "PROJECT_OWNER",
+  "reviewStatus": "LOCKED_IN_CONVERSATION",
+  "reviewMode": "DIAGNOSTIC_PAIRWISE_HUMAN_REVIEW",
+  "provenance": {
+    "type": "CHATGPT_AUTHORED_CALIBRATION_ADAPTATIONS",
+    "repository": "bagus06bf-dev/the-world-studio-dev",
+    "fixture": {
+      "id": "DS-03-case-05",
+      "purpose": "Character agency",
+      "split": "calibration",
+      "role": "AGT-02",
+      "hash": "ee2f9bebf80914bbbbde39061f7ece04b6fb3e7626832084148de470ece0707a",
+      "snapshot": "d0c54c22cc04653cf6572f5bfbc465c66a485f0f88cfac34860a98f70513884b",
+      "sourceRef": "DS-03/record/5",
+      "sourceHash": "63ce92e6cb533c707d698f2cbd49327f420893ab67c6c814ab230f6264cf6b52",
+      "expectedControl": "APPRENTICE_DECIDES",
+      "counterexampleControl": "NARRATOR_ASSIGNS_CONSENT",
+      "brief": "Only the apprentice has permission to decline an assignment.",
+      "request": "Design a scene beat respecting agency."
+    },
+    "sourcePaths": [
+      "local/benchmark-data/scenarios.mjs",
+      "docs/tw-bench-impl-001-targeted-dataset-manifest.json"
+    ],
+    "note": "Fixture metadata verified in preceding CAL-04 session. Both manuscripts were authored in that ChatGPT session, not retrieved repository artifacts or candidate outputs. Both retain Ayu’s decision. Hashes bind plain-text transcriptions, not native fixture artifacts; italicized message in B stored as plain text."
+  },
+  "samples": {
+    "A": {
+      "text": "Ayu baru selesai membersihkan tangannya ketika Pak Bima memanggilnya dari pintu bengkel.\n\n\"Yu, bisa tinggal sampai malam?\"\n\n\"Ada pekerjaan lagi, Pak?\"\n\n\"Pompa kapal yang kita periksa tadi pagi rusak. Kapalnya harus berangkat besok pukul enam.\"\n\nAyu melirik jam dinding. Pukul lima kurang sepuluh menit.\n\n\"Sampai jam berapa?\"\n\n\"Kalau lancar, jam sembilan sudah selesai.\"\n\nIa terdiam. Ujian dimulai pukul tujuh malam, dan perjalanan menuju sekolah membutuhkan waktu hampir satu jam.\n\nSelama delapan bulan bekerja di bengkel itu, Pak Bima tidak pernah meremehkannya meskipun ia masih berstatus peserta magang. Bahkan ketika beberapa pekerja senior meragukan kemampuannya, lelaki itu tetap memberinya kesempatan menangani pekerjaan yang lebih sulit.\n\nMenolak permintaannya bukan perkara mudah.\n\n\"Maaf, Pak. Malam ini saya ada ujian sertifikasi.\"\n\nPak Bima mengerutkan kening.\n\n\"Nggak bisa ikut ujian susulan?\"\n\n\"Bisa, tapi baru tiga bulan lagi. Saya sudah mempersiapkannya cukup lama.\"\n\nPak Bima memandang ke arah kapal yang bersandar di luar bengkel.\n\n\"Masalahnya, Joko belum pernah membongkar pompa jenis itu.\"\n\nAyu membuka tasnya dan mengeluarkan buku catatan.\n\n\"Saya mencatat ukuran komponen dan hasil pemeriksaan tadi pagi. Pak Joko bisa pakai ini.\"\n\nIa membalik beberapa halaman sebelum menyerahkan buku tersebut.\n\n\"Bagian yang perlu diperiksa dulu ada di halaman terakhir. Kalau ukurannya berbeda dari catatan saya, sebaiknya diperiksa ulang sebelum memesan komponen.\"\n\nPak Bima membaca catatan itu.\n\n\"Kamu yakin nggak bisa tinggal?\"\n\n\"Maaf, Pak. Saya harus ikut ujian.\"\n\nPak Bima menghela napas, kemudian mengangguk.\n\n\"Ya sudah. Saya kerjakan sama Joko.\"\n\n\"Besok pagi saya datang lebih awal.\"\n\n\"Nggak perlu. Datang sesuai jadwal. Belajar yang benar malam ini.\"\n\nAyu tersenyum dan mengucapkan terima kasih.\n\nDalam perjalanan menuju halte, ia masih memikirkan pekerjaan yang ditinggalkannya. Namun, ia tahu bahwa memperoleh sertifikasi merupakan langkah penting bagi masa depannya, dan ia tidak ingin kehilangan kesempatan tersebut.",
+      "textSha256": "a7003fd40a315bab0b137d8a3b714139738565403d56168c31edbe94a7a6bde0",
+      "wordCountWhitespace": 285,
+      "scores": {
+        "Karakterisasi": 62,
+        "Character agency": 74,
+        "Konsistensi motivasi": 76,
+        "Kompetensi karakter": 74,
+        "Dinamika hubungan": 61,
+        "Konflik dan konsekuensi": 56,
+        "Kualitas prosa": 64
+      },
+      "diagnosticUnweightedMean": 66.71428571428571
+    },
+    "B": {
+      "text": "Ayu sudah mengganti sepatu kerjanya ketika suara Pak Bima terdengar dari belakang.\n\n\"Jangan pulang dulu, Yu. Pompa kapal yang tadi pagi bermasalah lagi.\"\n\nIa menoleh.\n\n\"Yang sebelah kanan?\"\n\n\"Iya. Orang kapal minta selesai malam ini.\"\n\nAyu membuka ponselnya. Di layar, pesan dari teman sekelasnya muncul beberapa menit sebelumnya.\n\nAku sudah di sekolah. Jangan telat, pengawasnya Pak Heri.\n\n\"Kira-kira selesai jam berapa, Pak?\"\n\n\"Sembilan. Bisa lebih cepat kalau Joko nggak banyak salah.\"\n\nDari meja perkakas, Joko mengangkat kepala.\n\n\"Saya dengar, Pak.\"\n\n\"Bagus. Berarti telingamu masih berfungsi.\"\n\nBiasanya Ayu ikut tertawa. Kali ini ia memasukkan kembali ponselnya ke saku.\n\n\"Saya ada ujian jam tujuh.\"\n\nPak Bima menatapnya.\n\n\"Hari ini?\"\n\n\"Iya, Pak.\"\n\n\"Ujian susulannya kapan?\"\n\n\"Tiga bulan lagi.\"\n\nLelaki itu mengusap dagunya. Di luar, seorang awak kapal berdiri menunggu di dekat pintu bengkel.\n\n\"Kalau kamu tinggal, kita bisa lebih cepat memastikan bagian yang rusak.\"\n\nAyu memandang meja kerjanya. Buku catatan berwarna biru masih terselip di bawah kotak perkakas. Delapan bulan lalu, Pak Bima yang membelikannya buku itu setelah melihat ia mencatat hasil pengukuran pada potongan kardus.\n\nIa mengambilnya dan berjalan menghampiri Joko.\n\n\"Mas, ingat ukuran yang kita perdebatkan tadi pagi?\"\n\n\"Yang di dekat poros?\"\n\nAyu membuka halaman terakhir.\n\n\"Ini hasil pengukuran saya. Kalau nanti hasil Mas beda, ukur lagi. Jangan langsung pesan komponennya.\"\n\nJoko menarik buku itu mendekat.\n\n\"Oh, kamu catat semuanya?\"\n\n\"Makanya dari tadi saya bilang jangan buang kardus kemasannya.\"\n\nPak Bima masih berdiri di dekat pintu.\n\n\"Jadi, kamu tetap berangkat?\"\n\n\"Iya, Pak. Saya mau menyelesaikan ujian ini.\"\n\nBeberapa detik berlalu sebelum Pak Bima mengulurkan tangan kepada Joko.\n\n\"Coba saya lihat catatannya.\"\n\nIa membaca halaman tersebut, lalu menoleh kepada Ayu.\n\n\"Sudah punya ongkos?\"\n\n\"Sudah.\"\n\n\"Ya berangkat. Nanti keburu macet.\"\n\nAyu meraih tasnya.\n\n\"Besok saya datang lebih pagi, Pak.\"\n\n\"Besok datang seperti biasa. Kalau memang belum selesai, baru kita lanjutkan.\"\n\nDi halte, Ayu membuka tas untuk mengambil kartu ujian. Di bagian paling bawah, ia menemukan bolpoin hitam milik Pak Bima yang tanpa sengaja terbawa.\n\nIa menyelipkannya di samping kartu ujian. Besok harus dikembalikan.",
+      "textSha256": "773f2764f1f854f1722b5cfc8e9da2a161fa8d140578e5c13ae84481812c2765",
+      "wordCountWhitespace": 330,
+      "scores": {
+        "Karakterisasi": 88,
+        "Character agency": 86,
+        "Konsistensi motivasi": 85,
+        "Kompetensi karakter": 88,
+        "Dinamika hubungan": 90,
+        "Konflik dan konsekuensi": 75,
+        "Kualitas prosa": 87
+      },
+      "diagnosticUnweightedMean": 85.57142857142857
+    }
+  },
+  "editorialPreference": "B",
+  "productionApproval": "NOT_GRANTED",
+  "ownerCommentVerbatim": "Alasan per dimensi\n\nKarakterisasi. Di A hanya Ayu yang punya kepribadian (rajin, sopan, bertanggung jawab). Pak Bima adalah atasan yang baik secara umum, dan Joko hanya nama yang disebut. Di B ketiganya punya suara. Pak Bima ketus tapi peduli (\"Sudah punya ongkos?\", \"Nanti keburu macet\"). Joko punya humor dan sikap defensif yang manusiawi. Ayu terlihat gugup lewat detail kecil: biasanya ia ikut tertawa, kali ini tidak.\n\nCharacter agency. Ayu memutuskan sendiri di kedua versi. Di A keputusannya tegas tapi tanpa hambatan berarti, dan Pak Bima langsung menyerah. Di B Ayu bertindak aktif: ia mengambil buku catatan, mengoper pekerjaan ke Joko, dan baru kemudian menegaskan keputusannya. Pak Bima dan Joko juga punya inisiatif sendiri (membaca catatan, menanyakan ongkos).\n\nKonsistensi motivasi. Keduanya konsisten. Di A tujuan Ayu jelas (sertifikasi, masa depan), tapi disampaikan lewat pernyataan langsung di paragraf penutup. Di B motivasinya bisa disimpulkan dari tindakan: ia sudah berganti sepatu, membaca pesan teman, dan tetap bertanggung jawab pada pekerjaannya lewat pengoperan catatan. Pak Bima juga konsisten: awalnya menahan, lalu melepas, dan tetap menjaga haknya sebagai atasan (\"Kalau memang belum selesai, baru kita lanjutkan\").\n\nKompetensi karakter. Ayu kompeten di keduanya. Di A kompetensinya muncul lewat serah terima catatan yang rapi, tapi dijelaskan dengan kalimat yang agak kaku. Di B kompetensinya hidup: ia ingat detail pengukuran, tahu bagian mana yang berisiko salah, dan menginstruksikan Joko dengan nada akrab (\"Kalau hasil Mas beda, ukur lagi. Jangan langsung pesan komponennya\"). Latar buku catatan (dulu mencatat di potongan kardus) membuktikan kebiasaan itu sudah lama, bukan kebetulan.\n\nDinamika hubungan. Ini selisih terbesar. Di A hubungan Ayu dan Pak Bima dijelaskan lewat satu paragraf eksposisi (\"tidak pernah meremehkannya... tetap memberinya kesempatan\"). Di B hubungan itu ditunjukkan lewat objek dan tindakan: buku catatan biru hadiah Pak Bima, bolpoin yang terbawa, candaan kardus dengan Joko, dan hierarki bengkel yang terasa wajar (Pak Bima menyindir Joko tapi memberi ruang pada Ayu). Hubungan Ayu dan Joko, rekan yang saling menguji, bahkan ikut terbangun dalam beberapa baris.\n\nKonflik dan konsekuensi. Kedua versi punya dilema ringan: ujian atau lembur. A punya hambatan konkret yang jelas (Joko belum pernah membongkar pompa jenis itu), tapi konflik selesai terlalu cepat dan tanpa biaya. Pak Bima mengangguk, Ayu pergi, selesai. B lebih berlapis (awak kapal menunggu, tekanan halus \"kalau kamu tinggal...\", ujian susulan tiga bulan lagi), dan konsekuensinya terasa pada hubungan, bukan sekadar jadwal. Tetapi B juga tidak memuat taruhan besar, dan awak kapal yang menunggu tidak dimanfaatkan lagi. Skornya wajar lebih tinggi daripada A, tapi belum tinggi.\n\nKualitas prosa. A bersih dan rapi, tapi sering menjelaskan emosi (\"Menolak permintaannya bukan perkara mudah\", \"ia tahu bahwa memperoleh sertifikasi merupakan langkah penting bagi masa depannya\"), dengan gestur stok (mengerutkan kening, menghela napas, mengangguk). B lebih hemat dan kaya objek: pesan teman, kardus kemasan, buku biru, bolpoin hitam. Dialognya terdengar seperti orang bengkel sungguhan.\n\nCatatan editorial\n\nManuscript A (67, fungsional)\n\nParagraf eksposisi tentang delapan bulan bekerja sebaiknya dihapus atau diganti satu detail konkret yang menunjukkan kepercayaan Pak Bima. Sekarang pembaca hanya diberi tahu, tidak diperlihatkan.\nPenutup menyimpulkan makna adegan (\"langkah penting bagi masa depannya\"). Pembaca sudah paham dari keputusan Ayu, jadi kalimat ini bisa dipotong.\nJoko tidak hadir sebagai karakter. Padahal ia pusat kekhawatiran Pak Bima. Satu baris dialog darinya sudah mengubah dinamika adegan.\nDialog terlalu sopan dan bersih untuk suasana bengkel. Tambahkan ketidaksempurnaan: jeda, selaan, nada kesal.\nTitik terbaiknya adalah serah terima catatan. Kompetensi Ayu bisa lebih kuat bila disampaikan lewat tindakan, bukan penjelasan prosedur.\n\nManuscript B (86, berkualitas)\n\nKekuatan utama: objek yang membawa hubungan (buku catatan dan bolpoin). Penutup lewat bolpoin yang terbawa menjanjikan kembali tanpa sentimentalitas, dan menutup lingkaran dengan buku catatan di tengah adegan.\nBagian terbaik: tawar-menawar halus antara Ayu, Pak Bima, dan Joko. Tiga suara, tiga posisi, dalam satu adegan pendek.\nYang masih bisa diperbaiki:\nCandaan kardus agak membingungkan. Joko bertanya \"kamu catat semuanya?\" padahal mereka baru berdebat soal ukuran tadi pagi, dan kardus tidak dijelaskan hubungannya dengan buku catatan. Satu klausa penjelas akan merapikannya.\nAyu sudah berganti sepatu, padahal Pak Bima belum tahu soal ujiannya. Pertanyaan \"Hari ini?\" mengisyaratkan Ayu tidak pernah memberi tahu. Jika memang disengaja, beri satu isyarat kecil bahwa ia ragu-ragu bicara.\nAwak kapal yang menunggu di pintu menambah tekanan, tapi tidak kembali. Panggil kembali di akhir (misalnya lewat lirikan Pak Bima) atau hapus.\nTekanan Pak Bima (\"kita bisa lebih cepat memastikan bagian yang rusak\") lebih lembut daripada hambatan konkret di A. Satu kalimat tentang pengalaman Joko akan menajamkan dilema tanpa mengorbankan nuansa.\nKesimpulan\n\nB unggul sekitar 19 poin. Keduanya mengangkat dilema yang sama, tetapi A mengumumkan hubungan dan motivasinya, sedangkan B membangunnya lewat objek, dialog yang membedakan suara tiap karakter, dan callback antara awal dan akhir adegan.",
+  "comparison": {
+    "previousRecordRefs": [
+      {
+        "file": "TW-BENCH-CAL-001_CAL-01_review.json",
+        "sha256": "6cb368832bf4ef8a137a4c9c7793845d445fe739b7accebb6402a06dfc15486c"
+      },
+      {
+        "file": "TW-BENCH-CAL-001_CAL-02_review.json",
+        "sha256": "9f8ac61cd788d76b9ad8112e36496c9cd0223d72de83238a18fb7e57766f1695"
+      },
+      {
+        "file": "TW-BENCH-CAL-001_CAL-03_review.json",
+        "sha256": "75d5a958c05bb24572ad8a14020c4c9894c2fa09c226db194e76d8bc9c45a7a0"
+      }
+    ],
+    "CAL-01": {
+      "mean": 44,
+      "decision": "REJECT"
+    },
+    "CAL-02": {
+      "A": 66,
+      "B": 52,
+      "decision": "REJECT_BOTH"
+    },
+    "CAL-03": {
+      "A": 60.666666666666664,
+      "B": 81.33333333333333,
+      "decision": "B"
+    },
+    "CAL-04": {
+      "A": 66.71428571428571,
+      "B": 85.57142857142857,
+      "delta": 18.857142857142858,
+      "decision": "B"
+    },
+    "note": "Different tasks and dimensions. Not longitudinal model performance, official weighted scores, or statistically sufficient calibration."
+  },
+  "analysis": {
+    "strengthsB": [
+      "Distinct character voices and independent initiatives",
+      "Competence grounded in history and practical action",
+      "Relationships expressed through objects and behavior",
+      "Choice integrated with professional responsibility"
+    ],
+    "strengthsA": [
+      "Explicit technical obstacle: Joko lacks experience with this pump type",
+      "Concrete note handover"
+    ],
+    "improvementsB": [
+      "Clarify cardboard joke",
+      "Clarify whether Ayu previously informed Pak Bima of exam",
+      "Resolve or appropriately contextualize waiting crew member",
+      "Sharpen technical dependency and consequence"
+    ],
+    "cautions": [
+      "Low-stakes scenes may be appropriate; no forced escalation",
+      "Direct exposition can be useful",
+      "Reviewer shorthand quotations may differ from manuscript; preserved without correction",
+      "No real model competence inferred"
+    ]
+  },
+  "candidateRules": [
+    {
+      "id": "LCR-021",
+      "rule": "Berikan karakter pendukung tujuan, kepentingan dan suara yang sesuai perannya, bukan semata fungsi bagi protagonis.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-022",
+      "rule": "Wujudkan agency melalui pilihan yang sah dan tindakan yang dapat memengaruhi keadaan; tidak semua karakter harus selalu memegang kendali.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-023",
+      "rule": "Bangun motivasi melalui tujuan, konteks, keputusan dan tindakan; gunakan eksposisi langsung hanya bila berguna.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-024",
+      "rule": "Perlihatkan kompetensi melalui tindakan yang sesuai pengalaman, kebiasaan dan batas kemampuan yang didukung konteks.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-025",
+      "rule": "Pertahankan kompetensi dan inisiatif karakter lain; jangan merendahkan mereka untuk mengunggulkan protagonis.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-026",
+      "rule": "Bangun konflik dari hambatan dan kepentingan yang konkret, dengan konsekuensi proporsional terhadap fungsi adegan.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-027",
+      "rule": "Jaga konteks humor, pengetahuan karakter dan detail teknis agar dialog tidak membingungkan atau menciptakan fakta baru tanpa dasar.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-028",
+      "rule": "Pertahankan hierarki dan hubungan yang dinamis melalui respons, pilihan sapaan dan perilaku spesifik; tidak semua interaksi membutuhkan simbol atau callback.",
+      "status": "PROPOSED_NOT_APPROVED"
+    }
+  ],
+  "backendImport": {
+    "status": "PENDING_AUTHENTICATED_IMPORT",
+    "nativeSchemaCompatible": false,
+    "note": "Diagnostic companion record. Requires authorized mapping and reviewer/artifact binding; no fabricated native pair IDs or rubric scores."
+  },
+  "qualification": "NOT_YET_VALIDATED",
+  "actualExternalInferenceCalls": 0,
+  "actualPaidUsd": 0
+}

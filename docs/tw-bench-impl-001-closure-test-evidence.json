@@ -1,0 +1,3540 @@
+{
+  "schemaVersion": "1.0",
+  "implementationId": "TW-BENCH-IMPL-001",
+  "release": "v1.36-benchmark-ready",
+  "baselineCommit": "6df52e48f059ee8a87b06260588bbb2150ad216a",
+  "testedImplementationCommit": "b75347de2593fc6bc91917fe6488b5d49bbd0884",
+  "verdict": "OFFLINE_BENCHMARK_INFRASTRUCTURE_PARTIAL",
+  "tests": {
+    "baseline": 224,
+    "new": 24,
+    "final": 248,
+    "failed": 0,
+    "skipped": 0,
+    "chromium": 8
+  },
+  "tapSha256": {
+    "baseline": "b0da12abfb9a74966f3b16bd45575a4edeb596d9ec67b025c6c9f4783b5b492f",
+    "final": "6f321fbb104156a197c845b19deeeecb1f98c4e73876b06a796ccd155ea3a88f"
+  },
+  "cases": [
+    {
+      "tap": 1,
+      "title": "Chromium popup and parallel sign-ins, third-party cookie restriction false"
+    },
+    {
+      "tap": 2,
+      "title": "Chromium popup and parallel sign-ins, third-party cookie restriction true"
+    },
+    {
+      "tap": 3,
+      "title": "Discovery, site assets and private routes"
+    },
+    {
+      "tap": 4,
+      "title": "Outside whitelist is denied, account retry keeps the same transaction"
+    },
+    {
+      "tap": 5,
+      "title": "Two tabs, cookie binding, CSRF, active session, consent and code single use, real MCP handler"
+    },
+    {
+      "tap": 6,
+      "title": "Expiry and logout revoke access locally"
+    },
+    {
+      "tap": 7,
+      "title": "Authenticated website APIs, local fixtures only"
+    },
+    {
+      "tap": 8,
+      "title": "Revocation closes the family and a wrong browser proof fails without consuming consent"
+    },
+    {
+      "tap": 9,
+      "title": "Diagnostics logs a fixed schema and exposes only a safe digest"
+    },
+    {
+      "tap": 10,
+      "title": "ChatGPT DCR, RFC 9207 iss, OIDC disabled, callback allowlist, Basic auth, and tool securitySchemes"
+    },
+    {
+      "tap": 11,
+      "title": "normalizeTheme maps legacy and next-gen 3 themes accurately"
+    },
+    {
+      "tap": 12,
+      "title": "extractCanonVersion detects versions dynamically without hardcoding v1.18"
+    },
+    {
+      "tap": 13,
+      "title": "computeRadialArcPositions places 5 items on inward 180-degree arc inside 320-430px viewports"
+    },
+    {
+      "tap": 14,
+      "title": "buildDashboardTelemetry accurately separates actual canon stats, sync status, MCP, and NOT CONFIGURED AI"
+    },
+    {
+      "tap": 15,
+      "title": "Phase 1 Refinement: radial radius scales dynamically with viewport and labels stay unclipped & non-overlapping"
+    },
+    {
+      "tap": 16,
+      "title": "createHistoryStack supports undo, redo, branching, and duplicate suppression"
+    },
+    {
+      "tap": 17,
+      "title": "computeLineDiff accurately detects added, removed, and unchanged lines with word delta"
+    },
+    {
+      "tap": 18,
+      "title": "addRevisionEntry maintains newest-first bounded history and computes word count"
+    },
+    {
+      "tap": 19,
+      "title": "hasRecoverableDraft detects newer unsaved local drafts and ignores stale or identical ones"
+    },
+    {
+      "tap": 20,
+      "title": "formatChapterExportMarkdown preserves agreed chapter markdown export format"
+    },
+    {
+      "tap": 21,
+      "title": "AI Agent Sim exposes exactly 5 required roles and explicit simulation notice"
+    },
+    {
+      "tap": 22,
+      "title": "Editor Agent cleans V9.M diction issues and produces deterministic diff proposal"
+    },
+    {
+      "tap": 23,
+      "title": "Author Agent and AI Director generate reviewable simulation proposals without mutating input"
+    },
+    {
+      "tap": 24,
+      "title": "Canon Guardian and Continuity Auditor inspect active chapter context and V9.K gates"
+    },
+    {
+      "tap": 25,
+      "title": "Mobile Bottom Sheet snap helper transitions across collapsed, half (65%), and expanded"
+    },
+    {
+      "tap": 26,
+      "title": "1. Audit integritas kanon mengonfirmasi 24 temuan struktur & pemisahan fixture v1.18 vs v1.19"
+    },
+    {
+      "tap": 27,
+      "title": "2. Reference Resolver menangani V1 tingkat volume, rentang V9.D–F, sub-rentang, dan rujukan putus V1.H/V8.J/V9.O"
+    },
+    {
+      "tap": 28,
+      "title": "3. FLKR Loader jujur memicu CANON_BLOCKED pada fixture v1.18 ketat & memuat 11 konteks pada v1.19 lengkap"
+    },
+    {
+      "tap": 29,
+      "title": "4 & 5. Canon version mismatch (409) dan anggaran token wajib terlalu sempit memicu CANON_BLOCKED tanpa memotong aturan wajib"
+    },
+    {
+      "tap": 30,
+      "title": "6. Pemindaian & isolasi Prompt Injection melalui naskah dan catatan pengarang"
+    },
+    {
+      "tap": 31,
+      "title": "7 & 9. Agent Router (single-agent vs multi-stage) & Context Budget memotong tambahan terlebih dahulu"
+    },
+    {
+      "tap": 32,
+      "title": "8 & 10. Multi-Provider Adapter (mock ok, live diblokir Tahap 4) & OpenRouter Privacy Fail-Closed"
+    },
+    {
+      "tap": 33,
+      "title": "11 & 12. Optimistic concurrency (409 REVISION_CONFLICT), deduplikasi, rate limit (429), dan cancellation"
+    },
+    {
+      "tap": 34,
+      "title": "13. Integrasi Cloudflare Worker (Miniflare): /api/ai-agent wajib auth (401), CSRF (403), dan mengabaikan browser canonContext"
+    },
+    {
+      "tap": 35,
+      "title": "14. MCP Tools tetap 10 tools read-only dengan peningkatan TW-MCP-AUD-001 via JSON-RPC"
+    },
+    {
+      "tap": 36,
+      "title": "HR2-01 (SEC-09). Reservasi dispatched bertahan melewati TTL, timeout pasca-kirim menahan anggaran konservatif (BUKAN $0), & crash/restart pulih ke pending_reconciliation"
+    },
+    {
+      "tap": 37,
+      "title": "HR2-02 (SEC-09). Late settlement melewati TTL & rekonsiliasi idempotent lintas ulang tanpa double-charge"
+    },
+    {
+      "tap": 38,
+      "title": "HR2-03 (SEC-10). Atomic idempotency claim memblokir duplikasi paralel lintas instance & menolak key sama untuk payload berbeda"
+    },
+    {
+      "tap": 39,
+      "title": "HR2-04 (SEC-11). Akumulasi campuran biaya aktual & estimasi per tahap tanpa drop/double-count + kegagalan SSE, retry, missing metadata"
+    },
+    {
+      "tap": 40,
+      "title": "HR2-05 (SEC-12). Validasi structured output live (Guardian, Editor, Auditor), pemisahan origin temuan, & penolakan mock/kelulusan palsu"
+    },
+    {
+      "tap": 41,
+      "title": "HR2-06 (REL-01). Konfigurasi ./public terisolasi, wrangler.testing.jsonc, route blocking, & version sync E2E"
+    },
+    {
+      "tap": 42,
+      "title": "H-01 (SEC-01). Fail-closed (503 AI_CONTROL_STORE_UNAVAILABLE) saat AI_CONTROL_DB tidak ada, non-distributed, atau gagal diakses"
+    },
+    {
+      "tap": 43,
+      "title": "H-02 (SEC-01). Budget Terdistribusi D1 Lintas 2 Instance Independen: batas $1/hari, $5/eksperimen, $0.50/workflow, stale expiry, & reset UTC"
+    },
+    {
+      "tap": 44,
+      "title": "H-03 (SEC-04). Model tanpa tarif server-terverifikasi diblokir 422 MODEL_PRICING_UNVERIFIED (tidak pernah $0), kebal manipulasi frontend, & worst-case hitung reasoning+retry"
+    },
+    {
+      "tap": 45,
+      "title": "H-04 (SEC-01). Kegagalan di tengah workflow multi-tahap mencatat biaya parsial tahap yang sudah selesai & melepas sisa reservasi"
+    },
+    {
+      "tap": 46,
+      "title": "H-05 & H-06 (SEC-02 & Restart Persistence). Global Emergency Stop lintas instance + hentikan tahap berikut in-flight + state persisten setelah restart"
+    },
+    {
+      "tap": 47,
+      "title": "H-07 (SEC-05, SEC-06, SEC-07). Immutable Commit-Pinned Assets, Version Sync 426, Proteksi TW_KV, Diagnostics OFF, & .gitignore Hygiene"
+    },
+    {
+      "tap": 48,
+      "title": "H-08 (SEC-03). OpenRouter Privacy Allowlist ketat (amazon-bedrock, azure; google-vertex dilarang) & ZDR fail-closed"
+    },
+    {
+      "tap": 49,
+      "title": "H-09 (SEC-08). Live Payload Inspection: Full Canon Context, Inter-Stage Handoff, & Anti-Silent Truncation pada 4 Provider"
+    },
+    {
+      "tap": 50,
+      "title": "H-10 (CAN-01). Fixture lokal data/bible.md tetap jujur v1.18, CANON_BLOCKED jika V1.H absen, dan stub ditolak pada cloud_kv"
+    },
+    {
+      "tap": 51,
+      "title": "P5A-1. Seluruh live feature flag default OFF, missing API key -> NOT_CONFIGURED, secret tanpa flag -> LIVE_FEATURE_FLAG_DISABLED"
+    },
+    {
+      "tap": 52,
+      "title": "P5A-2. Auth rejection (401/403) menghasilkan PROVIDER_AUTH_FAILED tanpa retry berulang & redaksi secret"
+    },
+    {
+      "tap": 53,
+      "title": "P5A-3. Model not found (404), invalid model ID (400), & context window validation (422)"
+    },
+    {
+      "tap": 54,
+      "title": "P5A-4. Provider rate limit (429) melakukan retry terbatas lalu PROVIDER_RATE_LIMITED; transient 503 pulih saat retry"
+    },
+    {
+      "tap": 55,
+      "title": "P5A-5. Timeout (504 REQUEST_TIMEOUT) & Cancellation (499 REQUEST_CANCELLED) pada panggilan live mock"
+    },
+    {
+      "tap": 56,
+      "title": "P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + penanganan STREAM_FAILED (502)"
+    },
+    {
+      "tap": 57,
+      "title": "P5A-8. OpenRouter Privacy Enforcement menolak model non-ZDR & upstream di luar allowlist (fail-closed 422)"
+    },
+    {
+      "tap": 58,
+      "title": "P5A-9 & 10. Budget Caps Backend (maxCallsPerWorkflow, maxCostPerRequestUsd, dailyUsd) & Reservasi Atomik Permintaan Paralel"
+    },
+    {
+      "tap": 59,
+      "title": "P5A-11. Canon Readiness Gate menolak FLKR v1.19-Mock pada production (cloud_kv) & memverifikasi Revision Conflict (409)"
+    },
+    {
+      "tap": 60,
+      "title": "P5A-12. Emergency Stop, Test Connection (persetujuan eksplisit + nol naskah asli), Model Discovery, Benchmark 12 Kriteria, & Miniflare E2E"
+    },
+    {
+      "tap": 61,
+      "title": "P5B-1 (Release Gate A.4). Story Bible Private KV Only — ZERO GitHub Public Fetch even when ALLOW_BIBLE_SEED=1"
+    },
+    {
+      "tap": 62,
+      "title": "P5B-2. OpenRouter /endpoints/zdr Discovery, Google Safety Retention Blocking, & Sentinel -1 Router Rejection"
+    },
+    {
+      "tap": 63,
+      "title": "P5B-3. Hard Budget Ceilings ($1/hari, $5 total, $0.50/workflow) Enforced via sanitizeAiConfig & HTTP PUT /api/ai-agent/config"
+    },
+    {
+      "tap": 64,
+      "title": "P5B-4. Pemisahan Tegas Mode Simulation / Test / Live, Default AI_LIVE_* OFF (0 Paid Calls), & Controlled Benchmark Adapter"
+    },
+    {
+      "tap": 65,
+      "title": "P5B-5. Discover Models Caching & Privacy Gate E2E pada AI_CONTROL_DB"
+    },
+    {
+      "tap": 66,
+      "title": "P5B-6. Redaksi Jejak Audit: API Key, Bearer Token, & Secret TIDAK Pernah Tersimpan di D1 Ledger / Reconciliation"
+    },
+    {
+      "tap": 67,
+      "title": "R2-ADV-01: Gateway menolak client modelMetadata & configOverride pada benchmark dan menolak model tanpa pricing/ZDR server"
+    },
+    {
+      "tap": 68,
+      "title": "R2-ADV-02: Rekonsiliasi menolak status dispatched (409), menolak penurunan biaya (400), mendeteksi konflik idempotency (409), dan menerapkan late settlement"
+    },
+    {
+      "tap": 69,
+      "title": "R2-ADV-03: google-vertex dibuang dari allowlist default & dipaksa ke ignore[]; /endpoints/zdr 500 fail-closed; forged strictZdrProviders ditolak"
+    },
+    {
+      "tap": 70,
+      "title": "R2-ADV-04: Multi-stage workflow memeriksa ZDR & pricing seluruh stage sebelum mengirim stage 0"
+    },
+    {
+      "tap": 71,
+      "title": "R2-ADV-05: Direct providers fail-closed tanpa attestation; OpenAI menyertakan store:false; client configOverride & PUT /api/workspace aiConfig bypass diblokir"
+    },
+    {
+      "tap": 72,
+      "title": "R2-ADV-06: Batas kumulatif smoke $0.05 ditegakkan, discoverProviderModels >100 model utuh, dan akuntansi actual tokens akurat"
+    },
+    {
+      "tap": 73,
+      "title": "R2-ADV-07: HTTP 502/504 tidak di-retry dan masuk pending_reconciliation; cost=0 pada token berbayar ditolak"
+    },
+    {
+      "tap": 74,
+      "title": "R2-ADV-08: Staging seed N001 CANON_READY, SYNTHETIC_ONLY ditegakkan, PIN staging mati, OAuth fail-closed, D1 PIN rate limit, & CF Access JWT terverifikasi"
+    },
+    {
+      "tap": 75,
+      "title": "R2-ADV-09: Benchmark mencegah reward hacking gibberish, mengecek verdict/negative controls, dan memisahkan qualitySummary vs costSummary"
+    },
+    {
+      "tap": 76,
+      "title": "R2-ADV-10 & Security Invariants: Safety-Retention cache poison dicegah, idempotency cache tidak menyimpan plaintext naskah, global $5 cap lintas key/bulan, dan adapter menolak tanpa WeakMap grant"
+    },
+    {
+      "tap": 77,
+      "title": "R2-ADV-11 (Section G). Expired ZDR (>24h) fail-closed 422, bypassDedup ignored, dynamic HTTP-Referer, benchmark halt uncertainCost, & suite=all separated summaries"
+    },
+    {
+      "tap": 78,
+      "title": "R3: reservation and reconciliation ledger commit together, including late settlement"
+    },
+    {
+      "tap": 79,
+      "title": "R3: smoke has fail-closed dispatch, stable retry and an atomic cumulative cap"
+    },
+    {
+      "tap": 80,
+      "title": "R3: cache replay and cleanup preserve claims, not generated text"
+    },
+    {
+      "tap": 81,
+      "title": "R3: strict UTC metadata and freshness hold through each stage"
+    },
+    {
+      "tap": 82,
+      "title": "P5C-1. Konfigurasi Isolated Staging (wrangler.staging.jsonc), Synthetic Canon/Manuscript, & Worker /api/status"
+    },
+    {
+      "tap": 83,
+      "title": "P5C-2. Budget $1/hari, $5 Experiment Total Tidak Reset Bulanan, Pending Reconciliation, & Atomic Idempotency Lintas Instance"
+    },
+    {
+      "tap": 84,
+      "title": "P5C-3. Privacy Fail-Closed, Safety Retention Default-Deny, & Fallback Hanya Dalam Allowlist Compliant"
+    },
+    {
+      "tap": 85,
+      "title": "P5C-4. Tidak Ada Jalur Live yang Melewati Budget Reservation Atomik"
+    },
+    {
+      "tap": 86,
+      "title": "P5C-5. OpenRouter Live Smoke Plan (<= $0.05), Model Usulan Resmi, Fail-Closed Without Approval, & Mocked 7-Step Execution"
+    },
+    {
+      "tap": 87,
+      "title": "P5C-6. AI Model Benchmark v2.0 (SYN-01..SYN-05, 7 Kapabilitas, Cost Efficiency, & Larangan Pemenang Mock)"
+    },
+    {
+      "tap": 88,
+      "title": "Chromium persistent workflow controls and evidence panels on desktop"
+    },
+    {
+      "tap": 89,
+      "title": "Chromium persistent workflow controls and evidence panels on Android"
+    },
+    {
+      "tap": 90,
+      "title": "Node HTTP server restart restores tasks, ordered checkpoint history, and scoped artifacts"
+    },
+    {
+      "tap": 91,
+      "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0"
+    },
+    {
+      "tap": 92,
+      "title": "E2E-02 missing mandatory Volume 1 blocks before adapter invocation"
+    },
+    {
+      "tap": 93,
+      "title": "E2E-03 contradiction goes through Director correction and Guardian closes against a new version"
+    },
+    {
+      "tap": 94,
+      "title": "E2E-04 material editorial POV regression requires Guardian revalidation and reaches Auditor Pass 2"
+    },
+    {
+      "tap": 95,
+      "title": "E2E-05 two persistent revision rounds escalate unresolved facts"
+    },
+    {
+      "tap": 96,
+      "title": "E2E-06 two independent OS processes restore work, snapshots and owner decision without replay"
+    },
+    {
+      "tap": 97,
+      "title": "E2E-07 an interrupted dispatch remains uncertain with zero reservation reference and no retry"
+    },
+    {
+      "tap": 98,
+      "title": "E2E-08 stale approval is rejected after creation of a new artifact"
+    },
+    {
+      "tap": 99,
+      "title": "E2E-09 blind audit receives no prior reports and commits before cross-agent verification"
+    },
+    {
+      "tap": 100,
+      "title": "E2E-10 a fixture score of 99 cannot compensate for a critical canon violation"
+    },
+    {
+      "tap": 101,
+      "title": "E2E-11 competing process updates preserve one revision and reject stale CAS"
+    },
+    {
+      "tap": 102,
+      "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion"
+    },
+    {
+      "tap": 103,
+      "title": "fault recovery keeps only committed artifacts for interrupt-artifact"
+    },
+    {
+      "tap": 104,
+      "title": "fault recovery keeps only committed artifacts for interrupt-commit"
+    },
+    {
+      "tap": 105,
+      "title": "fault recovery keeps only committed artifacts for interrupt-after"
+    },
+    {
+      "tap": 106,
+      "title": "fault recovery refuses incomplete workflow metadata and corrupt artifact content"
+    },
+    {
+      "tap": 107,
+      "title": "QUICK_ASSIST and STANDARD keep their scoped stages, and pause and cancellation use persistent CAS"
+    },
+    {
+      "tap": 108,
+      "title": "hard eligibility rejects stale, external and undersized models, and benchmark is blind"
+    },
+    {
+      "tap": 109,
+      "title": "editor refuses protected regions and stale patches, dependencies reject cycles"
+    },
+    {
+      "tap": 110,
+      "title": "idempotency is stable, incomplete mock output is flagged, and emergency stop prevents dispatch"
+    },
+    {
+      "tap": 111,
+      "title": "approved synthetic delta is pinned for later chapters while pending and same-chapter state are excluded"
+    },
+    {
+      "tap": 112,
+      "title": "Author generation route binds claim evidence to selected scene or an owned immutable draft"
+    },
+    {
+      "tap": 113,
+      "title": "persistent run detects snapshot changes before dispatch and runtime refuses illegal transitions"
+    },
+    {
+      "tap": 114,
+      "title": "Chromium Context Inspector uses the live local backend on desktop"
+    },
+    {
+      "tap": 115,
+      "title": "Chromium Context Inspector uses the live local backend on Android viewport"
+    },
+    {
+      "tap": 116,
+      "title": "local backend returns retrieved synthetic context and a blocked actual readiness report"
+    },
+    {
+      "tap": 117,
+      "title": "local HTTP simulation refuses caller policy, cross-site requests and unauthenticated approval"
+    },
+    {
+      "tap": 118,
+      "title": "protected staging retains Cloudflare Access and excludes the local foundation"
+    },
+    {
+      "tap": 119,
+      "title": "CE-01 selects only the registry-required active canon version"
+    },
+    {
+      "tap": 120,
+      "title": "CE-02 rejects a source with a valid hash and without an approval decision"
+    },
+    {
+      "tap": 121,
+      "title": "CE-03 records contradictory canon and approved narrative and blocks the workflow"
+    },
+    {
+      "tap": 122,
+      "title": "CE-04 directly retrieves Volume 1 and its exception despite unrelated search terms"
+    },
+    {
+      "tap": 123,
+      "title": "CE-05 retrieves applicable selective first-life evidence with distinct fixture coverage"
+    },
+    {
+      "tap": 124,
+      "title": "CE-06 category coverage leaves unsupported first-life details unknown"
+    },
+    {
+      "tap": 125,
+      "title": "CE-07 future events and character knowledge stay out of the Author package"
+    },
+    {
+      "tap": 126,
+      "title": "CE-08 separates what Bagus and Lina know and filters first-life evidence by owner"
+    },
+    {
+      "tap": 127,
+      "title": "CE-09 filters temporal bounds and independently checks acquisition time"
+    },
+    {
+      "tap": 128,
+      "title": "CE-10 obtains the approved preceding chapter in full when it fits"
+    },
+    {
+      "tap": 129,
+      "title": "CE-11 retrieves related narrative from beyond twenty chapters and retains its state-delta provenance"
+    },
+    {
+      "tap": 130,
+      "title": "CE-12 alias matching and temporal graph traversal find authorized related evidence"
+    },
+    {
+      "tap": 131,
+      "title": "CE-13 retrieves unresolved foreshadowing and resolves it only with visible sourced evidence"
+    },
+    {
+      "tap": 132,
+      "title": "CE-14 compiles distinct role packages for Author, Guardian and Auditor"
+    },
+    {
+      "tap": 133,
+      "title": "CE-15 keeps mandatory context intact and blocks when it does not fit"
+    },
+    {
+      "tap": 134,
+      "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference"
+    },
+    {
+      "tap": 135,
+      "title": "CE-17 reuses source indexes and invalidates direct and transitive stale summaries"
+    },
+    {
+      "tap": 136,
+      "title": "CE-18 derived AI summaries cannot claim primary canon"
+    },
+    {
+      "tap": 137,
+      "title": "CE-19 checks the complete source envelope and returns immutable source provenance"
+    },
+    {
+      "tap": 138,
+      "title": "CE-20 halts when the canon changes mid-workflow and rejects a stale approval"
+    },
+    {
+      "tap": 139,
+      "title": "registry profiles own capabilities, schemas, role routing and a complete constitution"
+    },
+    {
+      "tap": 140,
+      "title": "quality contract weighs scores and material canon violations override a perfect total"
+    },
+    {
+      "tap": 141,
+      "title": "all workflow modes select the correct stage sequence and local scope"
+    },
+    {
+      "tap": 142,
+      "title": "two revision rounds limit material findings and omit audit-only claim references from Author handoffs"
+    },
+    {
+      "tap": 143,
+      "title": "only the initiating Project Owner can record a version-bound simulation review"
+    },
+    {
+      "tap": 144,
+      "title": "approved manuscript overwrite attempt is stopped before any stage starts"
+    },
+    {
+      "tap": 145,
+      "title": "cross-project isolation rejects foreign source, task and snapshot objects"
+    },
+    {
+      "tap": 146,
+      "title": "prompt injection in a registered source remains untrusted and is blocked at dispatch"
+    },
+    {
+      "tap": 147,
+      "title": "gateway rejects a forged CVG result, wrong task, unauthorized action and live provider"
+    },
+    {
+      "tap": 148,
+      "title": "local simulation uses the existing emergency stop and server-side rate limit"
+    },
+    {
+      "tap": 149,
+      "title": "semantic adapter receives only eligible local candidates and token exactness is explicit"
+    },
+    {
+      "tap": 150,
+      "title": "structural parser preserves headings and scenes and checks unverified relation endpoints"
+    },
+    {
+      "tap": 151,
+      "title": "E2E-CLOSURE-01 Guardian consumes Volume 2 and 3 evidence in the persisted N001 finding"
+    },
+    {
+      "tap": 152,
+      "title": "E2E-CLOSURE-02 Guardian persists deterministic multi-hop and branching impact without editing artifacts"
+    },
+    {
+      "tap": 153,
+      "title": "CG-14 and CG-20 reject stale, malformed, missing, derived and cross-project evidence and distinguish conflict"
+    },
+    {
+      "tap": 154,
+      "title": "E2E-CLOSURE-03 malformed Guardian output is rejected before finding persistence and cannot move to Editor"
+    },
+    {
+      "tap": 155,
+      "title": "CG-15 strict provenance, severity, evidence sufficiency, binding and lifecycle validation"
+    },
+    {
+      "tap": 156,
+      "title": "E2E-CLOSURE-04 Guardian coverage cannot be self-certified and incomplete scope blocks acceptance"
+    },
+    {
+      "tap": 157,
+      "title": "CG-17 audit denominator checks missing mandatory rules, FLKR, scenes, exemptions and version binding"
+    },
+    {
+      "tap": 158,
+      "title": "E2E-CLOSURE-05 Targeted Revision receives Guardian finding and only Guardian independently resolves the new artifact"
+    },
+    {
+      "tap": 159,
+      "title": "ED-06 all eight profiles route differentiated scope, checks and expected outputs through runtime"
+    },
+    {
+      "tap": 160,
+      "title": "ED-06 mode claims cannot expand scope, suppress Director review, spoof change type or change protected text"
+    },
+    {
+      "tap": 161,
+      "title": "ED-15 finding handoff accepts compatible records and rejects stale, missing and forbidden evidence"
+    },
+    {
+      "tap": 162,
+      "title": "E2E-CLOSURE-06 truncated draft blocks Editor before dispatch and complete authorized scene passes"
+    },
+    {
+      "tap": 163,
+      "title": "ED-19 verified chapter, scene and paragraph bindings reject missing content, bad hash, stale manifests and false completeness"
+    },
+    {
+      "tap": 164,
+      "title": "ED-06 Line Edit rejects a valid mechanical patch outside the authorized local region"
+    },
+    {
+      "tap": 165,
+      "title": "E2E-CLOSURE-07 partial Editor observations prevent full editorial completion and draft promotion"
+    },
+    {
+      "tap": 166,
+      "title": "ED-20 no-change counts inspected scope, while duplicate, stale, outside and missing checks remain incomplete"
+    },
+    {
+      "tap": 167,
+      "title": "E2E-CLOSURE-08 Auditor reconstructs stored revisions and blocks unreported insertion despite an Editor success report"
+    },
+    {
+      "tap": 168,
+      "title": "E2E-CLOSURE-09 Auditor checks authoritative protected region even when Editor falsely reports it unchanged"
+    },
+    {
+      "tap": 169,
+      "title": "AUD-12 textual diff covers disjoint Unicode changes, invalid anchors, corrupt versions and an untrusted no-change report"
+    },
+    {
+      "tap": 170,
+      "title": "AUD-13 protected region mapping rejects mutation, deletion, duplication, boundaries and ambiguous repeated text"
+    },
+    {
+      "tap": 171,
+      "title": "E2E-CLOSURE-10 offline role eligibility filters before weighted rank and grants no live dispatch"
+    },
+    {
+      "tap": 172,
+      "title": "MAC-41 qualification validation rejects untrusted identity, expiry, missing dimensions, hard failures and injected production provenance"
+    },
+    {
+      "tap": 173,
+      "title": "E2E-CLOSURE-11 a new Node process resumes persisted coverage, findings, routing and independent revision evidence without replay"
+    },
+    {
+      "tap": 174,
+      "title": "E2E-CLOSURE-12 N001 uses new runtime evidence at FQG and stops for simulated owner approval at zero cost"
+    },
+    {
+      "tap": 175,
+      "title": "SPEC-01 package-bound registry preserves recovered provenance, constitutions, rubrics and thresholds"
+    },
+    {
+      "tap": 176,
+      "title": "SPEC-02 approved source text compiles per role and gateway isolates draft text in the user message"
+    },
+    {
+      "tap": 177,
+      "title": "CT-01 mechanical whitespace preserves meaning and rebinds later protected offsets"
+    },
+    {
+      "tap": 178,
+      "title": "CT-02 stylistic edit requires a semantic preservation witness"
+    },
+    {
+      "tap": 179,
+      "title": "CT-03 narrative refinement preserves the fixture event and facts"
+    },
+    {
+      "tap": 180,
+      "title": "CT-04 structural reorder requires Director authorization and valid chronology"
+    },
+    {
+      "tap": 181,
+      "title": "CT-05 material POV edit is routed through Guardian for the edited artifact"
+    },
+    {
+      "tap": 182,
+      "title": "CT-06 locked canon proposal escalates to owner without writing a revised manuscript"
+    },
+    {
+      "tap": 183,
+      "title": "CT classification ignores a mismatched model label and records the actual impact"
+    },
+    {
+      "tap": 184,
+      "title": "CT material cannot skip revalidation or expand Quick Assist scope with a false label"
+    },
+    {
+      "tap": 185,
+      "title": "CT unverified free-form semantic changes and stale base versions fail closed"
+    },
+    {
+      "tap": 186,
+      "title": "FQG-07 all mandatory events have verified manuscript anchors and immutable references"
+    },
+    {
+      "tap": 187,
+      "title": "FQG-07 workflow blocks VERIFIED_MISSING even with a complete fixture flag"
+    },
+    {
+      "tap": 188,
+      "title": "FQG-07 workflow blocks PARTIAL even with a complete fixture flag"
+    },
+    {
+      "tap": 189,
+      "title": "FQG-07 rejects an out-of-bounds or altered anchor"
+    },
+    {
+      "tap": 190,
+      "title": "FQG-07 rejects evidence referencing an older manuscript version"
+    },
+    {
+      "tap": 191,
+      "title": "FQG-07 rejects an unknown event ID"
+    },
+    {
+      "tap": 192,
+      "title": "FQG-07 duplicated proof cannot stand in for a different mandatory event"
+    },
+    {
+      "tap": 193,
+      "title": "FQG-07 a blueprint change after review invalidates owner approval at the new workflow version"
+    },
+    {
+      "tap": 194,
+      "title": "FQG-07 blocks missing mandatory events despite aggregate 99"
+    },
+    {
+      "tap": 195,
+      "title": "FQG-07 ignores a model completeness claim without evidence and limits the Quick Assist exemption"
+    },
+    {
+      "tap": 196,
+      "title": "MODEL-01 weighted formula uses 45/20/20/10/5 and normalized scores"
+    },
+    {
+      "tap": 197,
+      "title": "MODEL-02 weighted rank wins over lexically earlier ID"
+    },
+    {
+      "tap": 198,
+      "title": "MODEL-03 high score cannot compensate for missing capabilities or capacity"
+    },
+    {
+      "tap": 199,
+      "title": "MODEL-04 invalid pricing, privacy and stale metadata fail before ranking"
+    },
+    {
+      "tap": 200,
+      "title": "MODEL-05 missing or untrusted ranking metrics receive zero credit"
+    },
+    {
+      "tap": 201,
+      "title": "MODEL-06 lower comparable cost has higher fixed-anchor efficiency"
+    },
+    {
+      "tap": 202,
+      "title": "MODEL-07 lower latency has higher fixed-anchor efficiency"
+    },
+    {
+      "tap": 203,
+      "title": "MODEL-08 equal-score deterministic tie uses model ID independent of input order"
+    },
+    {
+      "tap": 204,
+      "title": "MODEL-09 candidate order depends on the authorized role quality score"
+    },
+    {
+      "tap": 205,
+      "title": "MODEL-10 fallback reapplies eligibility and blocks uncertain dispatch"
+    },
+    {
+      "tap": 206,
+      "title": "MODEL-11 no eligible candidate fails closed"
+    },
+    {
+      "tap": 207,
+      "title": "MODEL-12 mock ranking cannot qualify production or authorize live inference"
+    },
+    {
+      "tap": 208,
+      "title": "SPEC-03 Guardian checks source anchors and reports fabricated evidence as unverified"
+    },
+    {
+      "tap": 209,
+      "title": "SPEC-04 Editor resolves authoritative diction provenance and rejects forged locked canon evidence"
+    },
+    {
+      "tap": 210,
+      "title": "SPEC-05 stored messages bind task and role identity and request replay creates no duplicate events"
+    },
+    {
+      "tap": 211,
+      "title": "SPEC-06 missing Auditor coverage blocks the actual quality gate despite otherwise valid evidence"
+    },
+    {
+      "tap": 212,
+      "title": "SPEC-07 the workflow quality gate rejects a skipped mandatory Editor stage"
+    },
+    {
+      "tap": 213,
+      "title": "SPEC-08 finding deduplication and provenance persist through an actual process restart"
+    },
+    {
+      "tap": 214,
+      "title": "SPEC-09 independent audit version stays immutable after a later authorized revision"
+    },
+    {
+      "tap": 215,
+      "title": "SPEC-10 emergency stop during a workflow prevents the next Guardian dispatch"
+    },
+    {
+      "tap": 216,
+      "title": "V136-01 source registry activates only approved Director and Author replacements and retains historical provenance"
+    },
+    {
+      "tap": 217,
+      "title": "V136-02 both consolidated prompts preserve all shared normative role sections and governing authority"
+    },
+    {
+      "tap": 218,
+      "title": "V136-03 runtime source loader fails closed when verified prompt bytes are changed"
+    },
+    {
+      "tap": 219,
+      "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+    },
+    {
+      "tap": 220,
+      "title": "V136-05 Author prompt stays in system channel and forged context, other agent and external execution fail closed"
+    },
+    {
+      "tap": 221,
+      "title": "V136-06 TW-BENCH-001 blind review uses approved weights, role thresholds and policy without leaking model identity"
+    },
+    {
+      "tap": 222,
+      "title": "V136-07 active qualification checks recompute scores, enforce subthresholds and reject zero-tolerance, stale and mock production evidence"
+    },
+    {
+      "tap": 223,
+      "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+    },
+    {
+      "tap": 224,
+      "title": "V136-09 recovery rejects a historical policy checkpoint before dispatch and preserves its completed artifacts"
+    },
+    {
+      "tap": 225,
+      "title": "Chromium offline Benchmark Center renders persisted backend controls on desktop"
+    },
+    {
+      "tap": 226,
+      "title": "Chromium offline Benchmark Center renders persisted backend controls on Android"
+    },
+    {
+      "tap": 227,
+      "title": "LOCAL-BENCH-01 inventory provides 132 concrete controls across DS-00 to DS-09"
+    },
+    {
+      "tap": 228,
+      "title": "LOCAL-BENCH-02 all fixtures independently score reference, wrong answers, missing and overcomplete outputs"
+    },
+    {
+      "tap": 229,
+      "title": "LOCAL-BENCH-03 split catalogs use disjoint worlds and held-out data is excluded from calibration"
+    },
+    {
+      "tap": 230,
+      "title": "LOCAL-BENCH-04 reference catalog and integer budget estimates grant zero provider authorization"
+    },
+    {
+      "tap": 231,
+      "title": "LOCAL-BENCH-05 benchmark summaries persist stable IDs and disclose aggregate outcomes only"
+    },
+    {
+      "tap": 232,
+      "title": "LOCAL-BENCH-06 blind pairwise judgments use opaque IDs and role rubrics"
+    },
+    {
+      "tap": 233,
+      "title": "LOCAL-BENCH-07 review rejects unauthenticated actor binding, stale pair hashes, partial scores and duplicate submissions"
+    },
+    {
+      "tap": 234,
+      "title": "LOCAL-BENCH-08 qualification disposition binds review evidence but never qualifies a mock or authorizes dispatch"
+    },
+    {
+      "tap": 235,
+      "title": "LOCAL-BENCH-09 new Node process reopens unchanged run, review, and qualification records"
+    },
+    {
+      "tap": 236,
+      "title": "LOCAL-BENCH-10 multi-scene fixtures check ordering, state continuity and unresolved obligations separately"
+    },
+    {
+      "tap": 237,
+      "title": "LOCAL-BENCH-11 three local study arm labels and existing separate role, collective and quality contracts remain visible"
+    },
+    {
+      "tap": 238,
+      "title": "LOCAL-BENCH-12 authenticated local HTTP stays offline, omits gold, and rejects overrides and cross-origin actions"
+    },
+    {
+      "tap": 239,
+      "title": "CLOSURE-DIR-INTENT validates INT-01 through INT-15 and dependencies without granting owner authority"
+    },
+    {
+      "tap": 240,
+      "title": "CLOSURE-DIR-BLUEPRINT runtime persists a verified intent graph, context-bound blueprint and zero-authority resource plan"
+    },
+    {
+      "tap": 241,
+      "title": "CLOSURE-DIR-ESCALATION revision-limit conflict records risk, evidence, alternatives and owner decision in runtime"
+    },
+    {
+      "tap": 242,
+      "title": "CLOSURE-AUT-WORD validates both production boundaries and distinguishes abbreviated simulation"
+    },
+    {
+      "tap": 243,
+      "title": "CLOSURE-AUT-MANIFEST actual Author stage rejects tampered output manifest before storing a manuscript"
+    },
+    {
+      "tap": 244,
+      "title": "CLOSURE-AUT-REVIEW actual Author stage rejects missing ASR dimensions and simulated literary approval"
+    },
+    {
+      "tap": 245,
+      "title": "CLOSURE-AUT-SCOPE targeted revision only writes within the anchored region and refuses protected edits"
+    },
+    {
+      "tap": 246,
+      "title": "CLOSURE-AUT-STALE stale base and absent target anchors cannot authorize an Author scope"
+    },
+    {
+      "tap": 247,
+      "title": "CLOSURE-AUT-CONTINUATION rejects stale snapshot and text, and preserves valid draft lineage"
+    },
+    {
+      "tap": 248,
+      "title": "CLOSURE-AUT-CREATIVE blocked material CF-03 cannot be accepted or write a manuscript"
+    }
+  ],
+  "localDemonstrations": [
+    {
+      "tap": 227,
+      "title": "LOCAL-BENCH-01 inventory provides 132 concrete controls across DS-00 to DS-09",
+      "status": "PASS"
+    },
+    {
+      "tap": 228,
+      "title": "LOCAL-BENCH-02 all fixtures independently score reference, wrong answers, missing and overcomplete outputs",
+      "status": "PASS"
+    },
+    {
+      "tap": 229,
+      "title": "LOCAL-BENCH-03 split catalogs use disjoint worlds and held-out data is excluded from calibration",
+      "status": "PASS"
+    },
+    {
+      "tap": 230,
+      "title": "LOCAL-BENCH-04 reference catalog and integer budget estimates grant zero provider authorization",
+      "status": "PASS"
+    },
+    {
+      "tap": 231,
+      "title": "LOCAL-BENCH-05 benchmark summaries persist stable IDs and disclose aggregate outcomes only",
+      "status": "PASS"
+    },
+    {
+      "tap": 232,
+      "title": "LOCAL-BENCH-06 blind pairwise judgments use opaque IDs and role rubrics",
+      "status": "PASS"
+    },
+    {
+      "tap": 233,
+      "title": "LOCAL-BENCH-07 review rejects unauthenticated actor binding, stale pair hashes, partial scores and duplicate submissions",
+      "status": "PASS"
+    },
+    {
+      "tap": 234,
+      "title": "LOCAL-BENCH-08 qualification disposition binds review evidence but never qualifies a mock or authorizes dispatch",
+      "status": "PASS"
+    },
+    {
+      "tap": 235,
+      "title": "LOCAL-BENCH-09 new Node process reopens unchanged run, review, and qualification records",
+      "status": "PASS"
+    },
+    {
+      "tap": 236,
+      "title": "LOCAL-BENCH-10 multi-scene fixtures check ordering, state continuity and unresolved obligations separately",
+      "status": "PASS"
+    },
+    {
+      "tap": 237,
+      "title": "LOCAL-BENCH-11 three local study arm labels and existing separate role, collective and quality contracts remain visible",
+      "status": "PASS"
+    },
+    {
+      "tap": 238,
+      "title": "LOCAL-BENCH-12 authenticated local HTTP stays offline, omits gold, and rejects overrides and cross-origin actions",
+      "status": "PASS"
+    }
+  ],
+  "officialScope": {
+    "eligibility": [
+      {
+        "id": "ELG-01",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-02",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-03",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-04",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-05",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-06",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-07",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-08",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-09",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-10",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-11",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-12",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-13",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "ELG-14",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "BENCH-01",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-02",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-03",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-04",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-05",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-06",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-07",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-08",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-09",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-10",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-11",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-12",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-13",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-14",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-15",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-16",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-17",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-18",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-19",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-20",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-21",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-22",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-23",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-24",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-25",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-26",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-27",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-28",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-29",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-30",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-31",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-32",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-33",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-34",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-35",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-36",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-37",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-38",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-39",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "BENCH-40",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      }
+    ],
+    "demonstrations": [
+      {
+        "id": "DEMO-BENCH-01",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-02",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-03",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-04",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-05",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-06",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-07",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-08",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-09",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-10",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-11",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      },
+      {
+        "id": "DEMO-BENCH-12",
+        "status": "BLOCKED",
+        "reason": "Definisi asli per-ID belum tersedia."
+      }
+    ]
+  },
+  "roleCounts": {
+    "PASS_RUNTIME": 42,
+    "NOT_IMPLEMENTED": 2,
+    "DEFERRED_REAL_MODEL_EVALUATION": 41
+  },
+  "directorAuthorAcceptance": [
+    {
+      "id": "DIR-01",
+      "specificationVersion": "1.1",
+      "requirement": "Agent Profile dan versioned prompt validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 5,
+      "modules": [
+        "local/intelligence-specification.mjs",
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 216,
+          "title": "V136-01 source registry activates only approved Director and Author replacements and retains historical provenance"
+        },
+        {
+          "tap": 218,
+          "title": "V136-03 runtime source loader fails closed when verified prompt bytes are changed"
+        },
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "Profil dan stage Director memakai prompt 1.1 terverifikasi. Byte yang diubah gagal saat module load."
+    },
+    {
+      "id": "DIR-02",
+      "specificationVersion": "1.1",
+      "requirement": "Director permission enforcement",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 6,
+      "modules": [
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        },
+        {
+          "tap": 220,
+          "title": "V136-05 Author prompt stays in system channel and forged context, other agent and external execution fail closed"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "Aksi approval, overwrite, bypass, dan dispatch langsung Director ditolak."
+    },
+    {
+      "id": "DIR-03",
+      "specificationVersion": "1.1",
+      "requirement": "Intent classification schema",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 7,
+      "modules": [
+        "local/intelligence-planning-contract.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 141,
+          "title": "all workflow modes select the correct stage sequence and local scope"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "Runtime memvalidasi operasi workflow yang tersedia. Schema klasifikasi INT-01–INT-15 belum mencakup seluruh intent.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Registry INT-01–15 memvalidasi kode, dependency, dan authority. Klasifikasi intent dari bahasa bebas tetap di evaluasi model nyata.",
+      "baselineImplementation": "Schema hanya mendukung operasi workflow.",
+      "feasibility": "Lokal · schema deterministik",
+      "requiredTargetedTests": "Uji 15 kode, intent/turunan asing, null, dan batas izin dispatch.",
+      "closureEvidence": [
+        {
+          "tap": 239,
+          "title": "CLOSURE-DIR-INTENT validates INT-01 through INT-15 and dependencies without granting owner authority"
+        }
+      ]
+    },
+    {
+      "id": "DIR-04",
+      "specificationVersion": "1.1",
+      "requirement": "Multiple-intent dependency handling",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 8,
+      "modules": [
+        "local/intelligence-planning-contract.mjs",
+        "local/collaboration-runtime.mjs",
+        "server.js"
+      ],
+      "evidence": [
+        {
+          "tap": 109,
+          "title": "editor refuses protected regions and stale patches, dependencies reject cycles"
+        },
+        {
+          "tap": 210,
+          "title": "SPEC-05 stored messages bind task and role identity and request replay creates no duplicate events"
+        }
+      ],
+      "notes": "Task graph yang sudah terbentuk divalidasi. Belum ada penggabungan permintaan multi-intent ke graph.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Graph terstruktur dari pemohon diikat pada stage yang sah. Izin dispatch dan dependency wajib tetap berasal dari runtime.",
+      "baselineImplementation": "Dependency stage tersedia, tetapi permintaan multi-intent belum dipetakan.",
+      "feasibility": "Lokal · DAG yang berada dalam workflow tersedia",
+      "requiredTargetedTests": "Jalankan permintaan DISCUSS→PLAN→WRITE→review, tolak graph tanpa pengawasan material.",
+      "closureEvidence": [
+        {
+          "tap": 240,
+          "title": "CLOSURE-DIR-BLUEPRINT runtime persists a verified intent graph, context-bound blueprint and zero-authority resource plan"
+        }
+      ]
+    },
+    {
+      "id": "DIR-05",
+      "specificationVersion": "1.1",
+      "requirement": "Discussion does not authorize execution",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 9,
+      "modules": [
+        "local/collaboration-runtime.mjs",
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "DISCUSS tidak dapat membuat workflow atau melewati otorisasi task order."
+    },
+    {
+      "id": "DIR-06",
+      "specificationVersion": "1.1",
+      "requirement": "Chapter Blueprint schema validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 10,
+      "modules": [
+        "local/intelligence-planning-contract.mjs",
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 91,
+          "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0"
+        },
+        {
+          "tap": 186,
+          "title": "FQG-07 all mandatory events have verified manuscript anchors and immutable references"
+        },
+        {
+          "tap": 193,
+          "title": "FQG-07 a blueprint change after review invalidates owner approval at the new workflow version"
+        }
+      ],
+      "notes": "Blueprint sintetis tersimpan dengan pemeriksaan event. Validator schema lengkap untuk seluruh field blueprint v1.1 belum tersedia.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Blueprint lokal memiliki refs canon, FLKR, kontinuitas, foreshadowing, allocation, batas kreatif, target, dan kriteria. Validator mengikatnya ke paket konteks.",
+      "baselineImplementation": "Blueprint fixture belum memiliki kontrak validasi seluruh field yang dibutuhkan.",
+      "feasibility": "Lokal · blueprint sintetis dalam scope yang tersedia",
+      "requiredTargetedTests": "Terima blueprint tersimpan, tolak POV, anchor sumber, atau alokasi yang tidak cocok.",
+      "closureEvidence": [
+        {
+          "tap": 240,
+          "title": "CLOSURE-DIR-BLUEPRINT runtime persists a verified intent graph, context-bound blueprint and zero-authority resource plan"
+        }
+      ]
+    },
+    {
+      "id": "DIR-07",
+      "specificationVersion": "1.1",
+      "requirement": "Mandatory and prohibited event validation",
+      "category": "RUNTIME",
+      "status": "NOT_IMPLEMENTED",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 11,
+      "modules": [
+        "local/intelligence-narrative-coverage.mjs",
+        "worker/intelligence-workflow.js"
+      ],
+      "evidence": [
+        {
+          "tap": 186,
+          "title": "FQG-07 all mandatory events have verified manuscript anchors and immutable references"
+        },
+        {
+          "tap": 187,
+          "title": "FQG-07 workflow blocks VERIFIED_MISSING even with a complete fixture flag"
+        },
+        {
+          "tap": 188,
+          "title": "FQG-07 workflow blocks PARTIAL even with a complete fixture flag"
+        },
+        {
+          "tap": 208,
+          "title": "SPEC-03 Guardian checks source anchors and reports fabricated evidence as unverified"
+        }
+      ],
+      "notes": "Event wajib punya bukti yang terikat. Pemeriksaan event terlarang di luar cakupan klaim faktual fixture belum tersedia.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Pemeriksaan event terlarang di luar klaim fakta dan witness sintetis belum memadai. Makna prosa bebas tidak dapat ditetapkan dengan kontrol mock.",
+      "baselineImplementation": "FQG memeriksa event wajib dan bukti Guardian. Blueprint mendeklarasikan larangan.",
+      "feasibility": "Sebagian lokal · butuh definisi larangan struktural dan evaluasi semantik",
+      "requiredTargetedTests": "Tambahkan uji event terlarang yang terikat versi dan bukti, termasuk kasus tersembunyi dalam prosa atau ambigu.",
+      "closureEvidence": []
+    },
+    {
+      "id": "DIR-08",
+      "specificationVersion": "1.1",
+      "requirement": "Required context and Volume 1 enforcement",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 12,
+      "modules": [
+        "worker/intelligence-context.js",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 92,
+          "title": "E2E-02 missing mandatory Volume 1 blocks before adapter invocation"
+        },
+        {
+          "tap": 122,
+          "title": "CE-04 directly retrieves Volume 1 and its exception despite unrelated search terms"
+        },
+        {
+          "tap": 134,
+          "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference"
+        }
+      ],
+      "notes": "Sumber primer V1 diambil langsung dan ketiadaannya menghentikan jalur sebelum adapter."
+    },
+    {
+      "id": "DIR-09",
+      "specificationVersion": "1.1",
+      "requirement": "FLKR context requirement enforcement",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 13,
+      "modules": [
+        "worker/intelligence-context.js",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 123,
+          "title": "CE-05 retrieves applicable selective first-life evidence with distinct fixture coverage"
+        },
+        {
+          "tap": 124,
+          "title": "CE-06 category coverage leaves unsupported first-life details unknown"
+        },
+        {
+          "tap": 134,
+          "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference"
+        }
+      ],
+      "notes": "Context gate memeriksa FLKR relevan. Kategori umum tidak mengesahkan ingatan spesifik."
+    },
+    {
+      "id": "DIR-10",
+      "specificationVersion": "1.1",
+      "requirement": "Missing context blocks generation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 14,
+      "modules": [
+        "worker/intelligence-context.js",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 92,
+          "title": "E2E-02 missing mandatory Volume 1 blocks before adapter invocation"
+        },
+        {
+          "tap": 133,
+          "title": "CE-15 keeps mandatory context intact and blocks when it does not fit"
+        },
+        {
+          "tap": 134,
+          "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference"
+        }
+      ],
+      "notes": "Konteks wajib hilang atau melebihi budget menghentikan generation."
+    },
+    {
+      "id": "DIR-11",
+      "specificationVersion": "1.1",
+      "requirement": "Authorized Agent Task Order",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 15,
+      "modules": [
+        "local/specialized-agents.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 210,
+          "title": "SPEC-05 stored messages bind task and role identity and request replay creates no duplicate events"
+        },
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "Izin, task type, round, identitas stage dan prompt hash diperiksa pada task order yang tersimpan."
+    },
+    {
+      "id": "DIR-12",
+      "specificationVersion": "1.1",
+      "requirement": "Task dependency validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 16,
+      "modules": [
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 109,
+          "title": "editor refuses protected regions and stale patches, dependencies reject cycles"
+        },
+        {
+          "tap": 210,
+          "title": "SPEC-05 stored messages bind task and role identity and request replay creates no duplicate events"
+        }
+      ],
+      "notes": "Task dependency siklik ditolak dan referensi stage tersimpan sesuai workflow."
+    },
+    {
+      "id": "DIR-13",
+      "specificationVersion": "1.1",
+      "requirement": "Workflow mode selection and scope enforcement",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 17,
+      "modules": [
+        "worker/intelligence-workflow.js",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 107,
+          "title": "QUICK_ASSIST and STANDARD keep their scoped stages, and pause and cancellation use persistent CAS"
+        },
+        {
+          "tap": 141,
+          "title": "all workflow modes select the correct stage sequence and local scope"
+        },
+        {
+          "tap": 184,
+          "title": "CT material cannot skip revalidation or expand Quick Assist scope with a false label"
+        }
+      ],
+      "notes": "Quick Assist, Standard dan Full Production memilih stage yang sesuai. Scope lokal tetap menahan perubahan material."
+    },
+    {
+      "id": "DIR-14",
+      "specificationVersion": "1.1",
+      "requirement": "Autonomy and risk policy enforcement",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 18,
+      "modules": [
+        "local/intelligence-planning-contract.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        },
+        {
+          "tap": 102,
+          "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion"
+        },
+        {
+          "tap": 184,
+          "title": "CT material cannot skip revalidation or expand Quick Assist scope with a false label"
+        }
+      ],
+      "notes": "Batas scope dan otoritas dipertahankan. Penegakan terstruktur A0–A3 serta R0–R4 belum lengkap.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Intent memiliki klasifikasi A0–A3 dan R0–R4 deterministik. Hanya stage terotorisasi A1/R2 mencapai gateway, sedangkan persetujuan tetap milik pemilik.",
+      "baselineImplementation": "Batas authority umum tersedia tanpa klasifikasi rencana A/R.",
+      "feasibility": "Lokal · otoritas atas intent terstruktur",
+      "requiredTargetedTests": "Coba dispatch intent A0/owner-only, verifikasi penolakan tanpa mengubah rencana sah.",
+      "closureEvidence": [
+        {
+          "tap": 239,
+          "title": "CLOSURE-DIR-INTENT validates INT-01 through INT-15 and dependencies without granting owner authority"
+        },
+        {
+          "tap": 240,
+          "title": "CLOSURE-DIR-BLUEPRINT runtime persists a verified intent graph, context-bound blueprint and zero-authority resource plan"
+        }
+      ]
+    },
+    {
+      "id": "DIR-15",
+      "specificationVersion": "1.1",
+      "requirement": "Conflict escalation contract",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 19,
+      "modules": [
+        "local/intelligence-planning-contract.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 95,
+          "title": "E2E-05 two persistent revision rounds escalate unresolved facts"
+        },
+        {
+          "tap": 121,
+          "title": "CE-03 records contradictory canon and approved narrative and blocks the workflow"
+        }
+      ],
+      "notes": "Konflik dan revision limit menahan workflow. Kontrak eskalasi lengkap v1.1, termasuk risiko dan keputusan yang diminta, belum konsisten di semua jalur.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Kontrak sumber, Guardian, Editor, dan batas revisi menyertakan bukti, dampak, risiko, alternatif, rekomendasi, dan keputusan pemilik.",
+      "baselineImplementation": "Eskalasi revision limit dan konflik sumber tersedia dengan metadata berbeda.",
+      "feasibility": "Lokal · kontrak eskalasi yang terstruktur",
+      "requiredTargetedTests": "Capai dua revisi dan uji record eskalasi serta ketiadaan approval otomatis.",
+      "closureEvidence": [
+        {
+          "tap": 241,
+          "title": "CLOSURE-DIR-ESCALATION revision-limit conflict records risk, evidence, alternatives and owner decision in runtime"
+        }
+      ]
+    },
+    {
+      "id": "DIR-16",
+      "specificationVersion": "1.1",
+      "requirement": "Two-round revision limit",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 20,
+      "modules": [
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 95,
+          "title": "E2E-05 two persistent revision rounds escalate unresolved facts"
+        },
+        {
+          "tap": 101,
+          "title": "E2E-11 competing process updates preserve one revision and reject stale CAS"
+        },
+        {
+          "tap": 142,
+          "title": "two revision rounds limit material findings and omit audit-only claim references from Author handoffs"
+        }
+      ],
+      "notes": "Batas dua revisi dipertahankan lintas proses dan update bersaing."
+    },
+    {
+      "id": "DIR-17",
+      "specificationVersion": "1.1",
+      "requirement": "Resource planning and Security Gateway integration",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 21,
+      "modules": [
+        "local/intelligence-planning-contract.mjs",
+        "local/collaboration-runtime.mjs",
+        "worker/ai-security-gateway.js"
+      ],
+      "evidence": [
+        {
+          "tap": 63,
+          "title": "P5B-3. Hard Budget Ceilings ($1/hari, $5 total, $0.50/workflow) Enforced via sanitizeAiConfig & HTTP PUT /api/ai-agent/config"
+        },
+        {
+          "tap": 133,
+          "title": "CE-15 keeps mandatory context intact and blocks when it does not fit"
+        },
+        {
+          "tap": 147,
+          "title": "gateway rejects a forged CVG result, wrong task, unauthorized action and live provider"
+        },
+        {
+          "tap": 215,
+          "title": "SPEC-10 emergency stop during a workflow prevents the next Guardian dispatch"
+        },
+        {
+          "tap": 220,
+          "title": "V136-05 Author prompt stays in system channel and forged context, other agent and external execution fail closed"
+        }
+      ],
+      "notes": "Budget, emergency stop, dan Gateway mengikat. Balanced resource allocation per role belum menjadi resource plan terstruktur.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Allocation 10/35/15/15/10/15 terikat ke rencana. Otorisasi dan biaya tetap nol. Gateway yang ada tetap menegakkan izin dispatch.",
+      "baselineImplementation": "Gateway dan budget nol sudah ditegakkan. Alokasi role belum disimpan.",
+      "feasibility": "Lokal · rencana dan kontrol tanpa inference eksternal",
+      "requiredTargetedTests": "Uji alokasi, zero authority, dan runtime approval pada rencana tersimpan.",
+      "closureEvidence": [
+        {
+          "tap": 240,
+          "title": "CLOSURE-DIR-BLUEPRINT runtime persists a verified intent graph, context-bound blueprint and zero-authority resource plan"
+        }
+      ]
+    },
+    {
+      "id": "DIR-18",
+      "specificationVersion": "1.1",
+      "requirement": "Checkpoint and recovery compatibility",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 22,
+      "modules": [
+        "local/intelligence-store.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 96,
+          "title": "E2E-06 two independent OS processes restore work, snapshots and owner decision without replay"
+        },
+        {
+          "tap": 97,
+          "title": "E2E-07 an interrupted dispatch remains uncertain with zero reservation reference and no retry"
+        },
+        {
+          "tap": 173,
+          "title": "E2E-CLOSURE-11 a new Node process resumes persisted coverage, findings, routing and independent revision evidence without replay"
+        },
+        {
+          "tap": 224,
+          "title": "V136-09 recovery rejects a historical policy checkpoint before dispatch and preserves its completed artifacts"
+        }
+      ],
+      "notes": "Checkpoint dengan policy aktif dapat dipulihkan. Policy lama menahan kelanjutan tanpa mengubah artefak atau menambah dispatch."
+    },
+    {
+      "id": "DIR-19",
+      "specificationVersion": "1.1",
+      "requirement": "Human approval and canon authority protection",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 23,
+      "modules": [
+        "local/specialized-agents.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 98,
+          "title": "E2E-08 stale approval is rejected after creation of a new artifact"
+        },
+        {
+          "tap": 102,
+          "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion"
+        },
+        {
+          "tap": 143,
+          "title": "only the initiating Project Owner can record a version-bound simulation review"
+        },
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "Approval hanya untuk identitas pemilik dan artifact tertentu. Director tidak dapat mengesahkan canon atau manuscript."
+    },
+    {
+      "id": "DIR-20",
+      "specificationVersion": "1.1",
+      "requirement": "Verdict integrity and traceability",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 24,
+      "modules": [
+        "local/collaboration-runtime.mjs",
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 91,
+          "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0"
+        },
+        {
+          "tap": 100,
+          "title": "E2E-10 a fixture score of 99 cannot compensate for a critical canon violation"
+        },
+        {
+          "tap": 211,
+          "title": "SPEC-06 missing Auditor coverage blocks the actual quality gate despite otherwise valid evidence"
+        },
+        {
+          "tap": 214,
+          "title": "SPEC-09 independent audit version stays immutable after a later authorized revision"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "Verdict berasal dari FQG dan assessment independen yang terarsip. Skor tinggi tidak dapat menutupi hard gate."
+    },
+    {
+      "id": "DIR-21",
+      "specificationVersion": "1.1",
+      "requirement": "Accurate interpretation of owner intent",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 25,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-22",
+      "specificationVersion": "1.1",
+      "requirement": "Appropriate task scope determination",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 26,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-23",
+      "specificationVersion": "1.1",
+      "requirement": "Strategic novel and arc planning",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 27,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-24",
+      "specificationVersion": "1.1",
+      "requirement": "High-quality chapter blueprint",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 28,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-25",
+      "specificationVersion": "1.1",
+      "requirement": "Effective scene decomposition",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 29,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-26",
+      "specificationVersion": "1.1",
+      "requirement": "Relevant knowledge requirement selection",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 30,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-27",
+      "specificationVersion": "1.1",
+      "requirement": "Canon-aware narrative planning",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 31,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-28",
+      "specificationVersion": "1.1",
+      "requirement": "Appropriate role delegation",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 32,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-29",
+      "specificationVersion": "1.1",
+      "requirement": "Evidence-based conflict resolution",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 33,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-30",
+      "specificationVersion": "1.1",
+      "requirement": "Appropriate risk and autonomy judgment",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 34,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-31",
+      "specificationVersion": "1.1",
+      "requirement": "Effective revision planning",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 35,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-32",
+      "specificationVersion": "1.1",
+      "requirement": "Context-sensitive adaptation",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 36,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-33",
+      "specificationVersion": "1.1",
+      "requirement": "Cost-aware resource decisions",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 37,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-34",
+      "specificationVersion": "1.1",
+      "requirement": "Appropriate human escalation",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 38,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "DIR-35",
+      "specificationVersion": "1.1",
+      "requirement": "End-to-end strategic coordination quality",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 39,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-01",
+      "specificationVersion": "1.1",
+      "requirement": "Author Profile and prompt validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 40,
+      "modules": [
+        "local/intelligence-specification.mjs",
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 216,
+          "title": "V136-01 source registry activates only approved Director and Author replacements and retains historical provenance"
+        },
+        {
+          "tap": 217,
+          "title": "V136-02 both consolidated prompts preserve all shared normative role sections and governing authority"
+        },
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "Profil, kompilasi prompt resmi, dan hash stage mereferensikan sumber Author 1.1."
+    },
+    {
+      "id": "AUT-02",
+      "specificationVersion": "1.1",
+      "requirement": "Role permission enforcement",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 41,
+      "modules": [
+        "local/specialized-agents.mjs",
+        "worker/ai-security-gateway.js"
+      ],
+      "evidence": [
+        {
+          "tap": 147,
+          "title": "gateway rejects a forged CVG result, wrong task, unauthorized action and live provider"
+        },
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        },
+        {
+          "tap": 220,
+          "title": "V136-05 Author prompt stays in system channel and forged context, other agent and external execution fail closed"
+        }
+      ],
+      "notes": "Runtime menolak approval dan aksi terlarang Author sebelum dispatch."
+    },
+    {
+      "id": "AUT-03",
+      "specificationVersion": "1.1",
+      "requirement": "Task Order authorization",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 42,
+      "modules": [
+        "local/specialized-agents.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 210,
+          "title": "SPEC-05 stored messages bind task and role identity and request replay creates no duplicate events"
+        },
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "Identitas, operasi, scope, revision round, dan prompt stage diotorisasi."
+    },
+    {
+      "id": "AUT-04",
+      "specificationVersion": "1.1",
+      "requirement": "Context Package validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 43,
+      "modules": [
+        "worker/intelligence-context.js",
+        "worker/ai-security-gateway.js"
+      ],
+      "evidence": [
+        {
+          "tap": 134,
+          "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference"
+        },
+        {
+          "tap": 147,
+          "title": "gateway rejects a forged CVG result, wrong task, unauthorized action and live provider"
+        },
+        {
+          "tap": 220,
+          "title": "V136-05 Author prompt stays in system channel and forged context, other agent and external execution fail closed"
+        }
+      ],
+      "notes": "Author memerlukan context grant asli, terikat task dan lolos CVG."
+    },
+    {
+      "id": "AUT-05",
+      "specificationVersion": "1.1",
+      "requirement": "Mandatory Volume 1 context",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 44,
+      "modules": [
+        "worker/intelligence-context.js"
+      ],
+      "evidence": [
+        {
+          "tap": 92,
+          "title": "E2E-02 missing mandatory Volume 1 blocks before adapter invocation"
+        },
+        {
+          "tap": 122,
+          "title": "CE-04 directly retrieves Volume 1 and its exception despite unrelated search terms"
+        },
+        {
+          "tap": 134,
+          "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference"
+        }
+      ],
+      "notes": "V1 benar-benar tersedia di paket chapter Author dan sumber yang hilang memblokir generation."
+    },
+    {
+      "id": "AUT-06",
+      "specificationVersion": "1.1",
+      "requirement": "Relevant FLKR context",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 45,
+      "modules": [
+        "worker/intelligence-context.js",
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 123,
+          "title": "CE-05 retrieves applicable selective first-life evidence with distinct fixture coverage"
+        },
+        {
+          "tap": 124,
+          "title": "CE-06 category coverage leaves unsupported first-life details unknown"
+        },
+        {
+          "tap": 134,
+          "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference"
+        }
+      ],
+      "notes": "FLKR selektif relevan masuk paket. Detail yang tidak didukung tetap tidak diketahui."
+    },
+    {
+      "id": "AUT-07",
+      "specificationVersion": "1.1",
+      "requirement": "Character knowledge compartmentalization",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 46,
+      "modules": [
+        "worker/intelligence-context.js"
+      ],
+      "evidence": [
+        {
+          "tap": 125,
+          "title": "CE-07 future events and character knowledge stay out of the Author package"
+        },
+        {
+          "tap": 126,
+          "title": "CE-08 separates what Bagus and Lina know and filters first-life evidence by owner"
+        },
+        {
+          "tap": 127,
+          "title": "CE-09 filters temporal bounds and independently checks acquisition time"
+        },
+        {
+          "tap": 132,
+          "title": "CE-14 compiles distinct role packages for Author, Guardian and Auditor"
+        }
+      ],
+      "notes": "Pengetahuan karakter dipisah menurut pemilik, POV, dan waktu akuisisi."
+    },
+    {
+      "id": "AUT-08",
+      "specificationVersion": "1.1",
+      "requirement": "POV context isolation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 47,
+      "modules": [
+        "worker/intelligence-context.js",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 125,
+          "title": "CE-07 future events and character knowledge stay out of the Author package"
+        },
+        {
+          "tap": 126,
+          "title": "CE-08 separates what Bagus and Lina know and filters first-life evidence by owner"
+        },
+        {
+          "tap": 142,
+          "title": "two revision rounds limit material findings and omit audit-only claim references from Author handoffs"
+        },
+        {
+          "tap": 220,
+          "title": "V136-05 Author prompt stays in system channel and forged context, other agent and external execution fail closed"
+        }
+      ],
+      "notes": "Informasi masa depan dan evidence AUDIT_ONLY tidak diserahkan sebagai pengetahuan POV Author."
+    },
+    {
+      "id": "AUT-09",
+      "specificationVersion": "1.1",
+      "requirement": "Creative Freedom Zone enforcement",
+      "category": "RUNTIME",
+      "status": "NOT_IMPLEMENTED",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 48,
+      "modules": [
+        "local/intelligence-author-contract.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 182,
+          "title": "CT-06 locked canon proposal escalates to owner without writing a revised manuscript"
+        },
+        {
+          "tap": 208,
+          "title": "SPEC-03 Guardian checks source anchors and reports fabricated evidence as unverified"
+        },
+        {
+          "tap": 217,
+          "title": "V136-02 both consolidated prompts preserve all shared normative role sections and governing authority"
+        }
+      ],
+      "notes": "Prompt memuat CF-01–03 dan otoritas canon terlindungi. Enforcement terstruktur untuk tiga zona pada keluaran Author belum lengkap.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Validator menolak material/CF-03 dan menahan CF-02. Jalur review yang dapat melepaskan CF-02 berdasarkan bukti Guardian belum tersedia.",
+      "baselineImplementation": "CF-01 hingga CF-03 tercantum dalam prompt tanpa validasi proposal di Author.",
+      "feasibility": "Sebagian lokal · perlu kontrak dan bukti review CF-02",
+      "requiredTargetedTests": "Uji CF-01 lokal, CF-02 yang terikat review Guardian, CF-03 dan payload yang salah klasifikasi.",
+      "closureEvidence": [
+        {
+          "tap": 248,
+          "title": "CLOSURE-AUT-CREATIVE blocked material CF-03 cannot be accepted or write a manuscript"
+        }
+      ]
+    },
+    {
+      "id": "AUT-10",
+      "specificationVersion": "1.1",
+      "requirement": "Blueprint and mandatory event binding",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 49,
+      "modules": [
+        "local/intelligence-narrative-coverage.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 186,
+          "title": "FQG-07 all mandatory events have verified manuscript anchors and immutable references"
+        },
+        {
+          "tap": 187,
+          "title": "FQG-07 workflow blocks VERIFIED_MISSING even with a complete fixture flag"
+        },
+        {
+          "tap": 190,
+          "title": "FQG-07 rejects evidence referencing an older manuscript version"
+        },
+        {
+          "tap": 193,
+          "title": "FQG-07 a blueprint change after review invalidates owner approval at the new workflow version"
+        }
+      ],
+      "notes": "Bukti event wajib mengikat blueprint aktif dan versi manuscript. Bukti hilang atau lama menahan workflow."
+    },
+    {
+      "id": "AUT-11",
+      "specificationVersion": "1.1",
+      "requirement": "Generation mode routing",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 50,
+      "modules": [
+        "local/collaboration-runtime.mjs",
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 91,
+          "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0"
+        },
+        {
+          "tap": 93,
+          "title": "E2E-03 contradiction goes through Director correction and Guardian closes against a new version"
+        },
+        {
+          "tap": 112,
+          "title": "Author generation route binds claim evidence to selected scene or an owned immutable draft"
+        }
+      ],
+      "notes": "Workflow merutekan full chapter, targeted revision, scene, continuation dan alternative dengan input yang sesuai."
+    },
+    {
+      "id": "AUT-12",
+      "specificationVersion": "1.1",
+      "requirement": "Full chapter word-range validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 51,
+      "modules": [
+        "local/intelligence-author-contract.mjs",
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 110,
+          "title": "idempotency is stable, incomplete mock output is flagged, and emergency stop prevents dispatch"
+        },
+        {
+          "tap": 162,
+          "title": "E2E-CLOSURE-06 truncated draft blocks Editor before dispatch and complete authorized scene passes"
+        },
+        {
+          "tap": 217,
+          "title": "V136-02 both consolidated prompts preserve all shared normative role sections and governing authority"
+        }
+      ],
+      "notes": "Target 3.000–5.000 kata dan hitungan fixture tercatat. Validasi batas kata chapter produksi belum tersedia.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Validator menghitung kata dan menerapkan rentang untuk FULL_CHAPTER produksi. Fixture pendek tetap dilabeli dan berada di mode terpisah.",
+      "baselineImplementation": "Rentang 3.000–5.000 hanya metadata fixture.",
+      "feasibility": "Lokal · kontrak ukuran, tanpa kualitas prosa",
+      "requiredTargetedTests": "Uji 2.999/3.000/5.000/5.001 kata dan simulasi pendek.",
+      "closureEvidence": [
+        {
+          "tap": 242,
+          "title": "CLOSURE-AUT-WORD validates both production boundaries and distinguishes abbreviated simulation"
+        }
+      ]
+    },
+    {
+      "id": "AUT-13",
+      "specificationVersion": "1.1",
+      "requirement": "Truncation handling",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 52,
+      "modules": [
+        "local/specialized-agents.mjs",
+        "local/intelligence-editor-contract.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 110,
+          "title": "idempotency is stable, incomplete mock output is flagged, and emergency stop prevents dispatch"
+        },
+        {
+          "tap": 162,
+          "title": "E2E-CLOSURE-06 truncated draft blocks Editor before dispatch and complete authorized scene passes"
+        }
+      ],
+      "notes": "Keluaran terpotong berstatus INCOMPLETE_DRAFT dan tidak melanjutkan ke dispatch Editor."
+    },
+    {
+      "id": "AUT-14",
+      "specificationVersion": "1.1",
+      "requirement": "Continuation Package validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 53,
+      "modules": [
+        "local/intelligence-author-contract.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 112,
+          "title": "Author generation route binds claim evidence to selected scene or an owned immutable draft"
+        },
+        {
+          "tap": 217,
+          "title": "V136-02 both consolidated prompts preserve all shared normative role sections and governing authority"
+        }
+      ],
+      "notes": "Continuation memerlukan draf milik pemohon. Pemeriksaan semua field Continuation Package v1.1 belum tersedia.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Continuation mengikat snapshot, POV, waktu, lineage, scene, fakta, hash teks, dan status. Bagian lama tidak boleh ditulis ulang.",
+      "baselineImplementation": "Draf milik pemohon diwajibkan. Field continuity belum diverifikasi.",
+      "feasibility": "Lokal · kontrak continuity sintetis",
+      "requiredTargetedTests": "Coba snapshot dan teks palsu, lalu jalankan kelanjutan sah dari artifact terdaftar.",
+      "closureEvidence": [
+        {
+          "tap": 247,
+          "title": "CLOSURE-AUT-CONTINUATION rejects stale snapshot and text, and preserves valid draft lineage"
+        }
+      ]
+    },
+    {
+      "id": "AUT-15",
+      "specificationVersion": "1.1",
+      "requirement": "Scene manifest validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 54,
+      "modules": [
+        "local/intelligence-author-contract.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 112,
+          "title": "Author generation route binds claim evidence to selected scene or an owned immutable draft"
+        },
+        {
+          "tap": 162,
+          "title": "E2E-CLOSURE-06 truncated draft blocks Editor before dispatch and complete authorized scene passes"
+        },
+        {
+          "tap": 163,
+          "title": "ED-19 verified chapter, scene and paragraph bindings reject missing content, bad hash, stale manifests and false completeness"
+        }
+      ],
+      "notes": "Manifest scene dibentuk dan diperiksa di preflight Editor. Validasi penuh saat menerima output Author belum tersedia.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Author memvalidasi scene, POV, completeness dan rentang sebelum artifact disimpan.",
+      "baselineImplementation": "Manifest scene saat itu hanya diverifikasi pada preflight Editor.",
+      "feasibility": "Lokal · satu scene yang ditugaskan dalam fixture",
+      "requiredTargetedTests": "Suntikkan manifest yang salah saat stage Author dan pastikan artifact tidak tersimpan.",
+      "closureEvidence": [
+        {
+          "tap": 243,
+          "title": "CLOSURE-AUT-MANIFEST actual Author stage rejects tampered output manifest before storing a manuscript"
+        }
+      ]
+    },
+    {
+      "id": "AUT-16",
+      "specificationVersion": "1.1",
+      "requirement": "Proposed Scene State Delta validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 55,
+      "modules": [
+        "local/collaboration-runtime.mjs",
+        "local/intelligence-store.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 91,
+          "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0"
+        },
+        {
+          "tap": 102,
+          "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion"
+        },
+        {
+          "tap": 111,
+          "title": "approved synthetic delta is pinned for later chapters while pending and same-chapter state are excluded"
+        }
+      ],
+      "notes": "Delta sintetis terikat manuscript dan gate, berupa usulan sampai approval sah, lalu dipin ke chapter berikutnya."
+    },
+    {
+      "id": "AUT-17",
+      "specificationVersion": "1.1",
+      "requirement": "Artifact identity and versioning",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 56,
+      "modules": [
+        "local/intelligence-store.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 93,
+          "title": "E2E-03 contradiction goes through Director correction and Guardian closes against a new version"
+        },
+        {
+          "tap": 98,
+          "title": "E2E-08 stale approval is rejected after creation of a new artifact"
+        },
+        {
+          "tap": 112,
+          "title": "Author generation route binds claim evidence to selected scene or an owned immutable draft"
+        }
+      ],
+      "notes": "Artifact memiliki version, hash, dan lineage. Alternative draft tidak mengubah sumber asli."
+    },
+    {
+      "id": "AUT-18",
+      "specificationVersion": "1.1",
+      "requirement": "Targeted revision scope",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 57,
+      "modules": [
+        "local/intelligence-author-contract.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 93,
+          "title": "E2E-03 contradiction goes through Director correction and Guardian closes against a new version"
+        },
+        {
+          "tap": 112,
+          "title": "Author generation route binds claim evidence to selected scene or an owned immutable draft"
+        },
+        {
+          "tap": 158,
+          "title": "E2E-CLOSURE-05 Targeted Revision receives Guardian finding and only Guardian independently resolves the new artifact"
+        }
+      ],
+      "notes": "Targeted revision dirutekan dan finding dirujuk. Runtime Author belum memiliki verifikasi diff per anchor scope yang setara dengan Editor.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Revisi Author terikat range ber-hash atau temuan di artifact aktif. Perubahan yang melewati range ditolak.",
+      "baselineImplementation": "Routing targeted revision tersedia. Diff belum terikat anchor.",
+      "feasibility": "Lokal · revision anchor dan diff deterministik",
+      "requiredTargetedTests": "Ubah spasi dalam satu anchor, pertahankan bagian lain, dan tolak perubahan di luar scope.",
+      "closureEvidence": [
+        {
+          "tap": 245,
+          "title": "CLOSURE-AUT-SCOPE targeted revision only writes within the anchored region and refuses protected edits"
+        }
+      ]
+    },
+    {
+      "id": "AUT-19",
+      "specificationVersion": "1.1",
+      "requirement": "Protected region integrity",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 58,
+      "modules": [
+        "local/intelligence-author-contract.mjs",
+        "local/collaboration-runtime.mjs",
+        "local/intelligence-revision-audit.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 109,
+          "title": "editor refuses protected regions and stale patches, dependencies reject cycles"
+        },
+        {
+          "tap": 168,
+          "title": "E2E-CLOSURE-09 Auditor checks authoritative protected region even when Editor falsely reports it unchanged"
+        },
+        {
+          "tap": 170,
+          "title": "AUD-13 protected region mapping rejects mutation, deletion, duplication, boundaries and ambiguous repeated text"
+        }
+      ],
+      "notes": "Proteksi Editor dan pemeriksaan Auditor teruji. Jalur revisi Author belum menegakkan seluruh protected regions.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Author memetakan protected regions menggunakan diff yang sama. Perubahan dan mapping yang ambigu diblokir.",
+      "baselineImplementation": "Protected regions ditegakkan Editor dan Auditor, tetapi tidak pada revisi Author.",
+      "feasibility": "Lokal · integritas teks",
+      "requiredTargetedTests": "Uji judul terlindungi, diff di luar judul, dan pergeseran offset tanpa perubahan konten.",
+      "closureEvidence": [
+        {
+          "tap": 245,
+          "title": "CLOSURE-AUT-SCOPE targeted revision only writes within the anchored region and refuses protected edits"
+        }
+      ]
+    },
+    {
+      "id": "AUT-20",
+      "specificationVersion": "1.1",
+      "requirement": "Stale revision rejection",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 59,
+      "modules": [
+        "local/collaboration-runtime.mjs",
+        "server.js"
+      ],
+      "evidence": [
+        {
+          "tap": 98,
+          "title": "E2E-08 stale approval is rejected after creation of a new artifact"
+        },
+        {
+          "tap": 112,
+          "title": "Author generation route binds claim evidence to selected scene or an owned immutable draft"
+        },
+        {
+          "tap": 113,
+          "title": "persistent run detects snapshot changes before dispatch and runtime refuses illegal transitions"
+        }
+      ],
+      "notes": "Scope proyek, kepemilikan, snapshot, dan gate teruji. Revisi Author belum mengikat setiap permintaan pada versi base yang diharapkan.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Targeted revision menuntut ID, versi, dan hash base yang masih aktif.",
+      "baselineImplementation": "Scope proyek dan snapshot terikat. Base revisi eksplisit belum diverifikasi.",
+      "feasibility": "Lokal · binding versi sumber",
+      "requiredTargetedTests": "Tolak versi usang, base absen, dan hash anchor salah sebelum dispatch.",
+      "closureEvidence": [
+        {
+          "tap": 246,
+          "title": "CLOSURE-AUT-STALE stale base and absent target anchors cannot authorize an Author scope"
+        }
+      ]
+    },
+    {
+      "id": "AUT-21",
+      "specificationVersion": "1.1",
+      "requirement": "Self-review report validation",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 60,
+      "modules": [
+        "local/intelligence-author-contract.mjs",
+        "local/specialized-agents.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 110,
+          "title": "idempotency is stable, incomplete mock output is flagged, and emergency stop prevents dispatch"
+        },
+        {
+          "tap": 217,
+          "title": "V136-02 both consolidated prompts preserve all shared normative role sections and governing authority"
+        }
+      ],
+      "notes": "Output fixture mencatat word count dan target. Validasi laporan ASR-01–ASR-15 belum tersedia.",
+      "previousStatus": "NOT_IMPLEMENTED",
+      "currentBehavior": "Validator memeriksa ASR-01–15, word count, dan status. Simulasi hanya boleh menggunakan NOT_ASSESSED untuk kualitas yang belum diukur.",
+      "baselineImplementation": "Self-review menyimpan word count dan rentang saja.",
+      "feasibility": "Lokal · validasi kontrak laporan",
+      "requiredTargetedTests": "Tolak dimensi hilang, skor/approval sastra palsu, dan word count yang tidak sesuai.",
+      "closureEvidence": [
+        {
+          "tap": 244,
+          "title": "CLOSURE-AUT-REVIEW actual Author stage rejects missing ASR dimensions and simulated literary approval"
+        },
+        {
+          "tap": 242,
+          "title": "CLOSURE-AUT-WORD validates both production boundaries and distinguishes abbreviated simulation"
+        }
+      ]
+    },
+    {
+      "id": "AUT-22",
+      "specificationVersion": "1.1",
+      "requirement": "Security Gateway enforcement",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 61,
+      "modules": [
+        "worker/ai-security-gateway.js",
+        "worker/intelligence-context.js"
+      ],
+      "evidence": [
+        {
+          "tap": 146,
+          "title": "prompt injection in a registered source remains untrusted and is blocked at dispatch"
+        },
+        {
+          "tap": 147,
+          "title": "gateway rejects a forged CVG result, wrong task, unauthorized action and live provider"
+        },
+        {
+          "tap": 220,
+          "title": "V136-05 Author prompt stays in system channel and forged context, other agent and external execution fail closed"
+        }
+      ],
+      "notes": "Gateway mengikat context, task, role, source compartment dan adapter lokal. Inference eksternal ditolak."
+    },
+    {
+      "id": "AUT-23",
+      "specificationVersion": "1.1",
+      "requirement": "Unauthorized canon and approval rejection",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 62,
+      "modules": [
+        "local/specialized-agents.mjs",
+        "local/collaboration-runtime.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 93,
+          "title": "E2E-03 contradiction goes through Director correction and Guardian closes against a new version"
+        },
+        {
+          "tap": 102,
+          "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion"
+        },
+        {
+          "tap": 143,
+          "title": "only the initiating Project Owner can record a version-bound simulation review"
+        },
+        {
+          "tap": 144,
+          "title": "approved manuscript overwrite attempt is stopped before any stage starts"
+        },
+        {
+          "tap": 219,
+          "title": "V136-04 compilation binds manifest-backed prompt and policy hash and enforces Director and Author authority"
+        }
+      ],
+      "notes": "Klaim yang bertentangan memerlukan koreksi. Author tidak memiliki hak mengesahkan canon, manuscript atau menimpa artifact approved."
+    },
+    {
+      "id": "AUT-24",
+      "specificationVersion": "1.1",
+      "requirement": "Simulation separation and artifact provenance",
+      "category": "RUNTIME",
+      "status": "PASS_RUNTIME",
+      "sourceStatus": "UNMAPPED",
+      "sourceLine": 63,
+      "modules": [
+        "local/collaboration-runtime.mjs",
+        "local/intelligence-store.mjs"
+      ],
+      "evidence": [
+        {
+          "tap": 91,
+          "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0"
+        },
+        {
+          "tap": 102,
+          "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion"
+        },
+        {
+          "tap": 174,
+          "title": "E2E-CLOSURE-12 N001 uses new runtime evidence at FQG and stops for simulated owner approval at zero cost"
+        },
+        {
+          "tap": 223,
+          "title": "V136-08 N001 workflow persists active Director and Author prompt hashes and keeps approval with the owner"
+        }
+      ],
+      "notes": "Output diberi label simulasi, approval terisolasi, provenance persisten, dan biaya nol."
+    },
+    {
+      "id": "AUT-25",
+      "specificationVersion": "1.1",
+      "requirement": "Natural narrative voice",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 64,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-26",
+      "specificationVersion": "1.1",
+      "requirement": "High-quality literary prose",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 65,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-27",
+      "specificationVersion": "1.1",
+      "requirement": "Meaningful creative additions",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 66,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-28",
+      "specificationVersion": "1.1",
+      "requirement": "Canon-aware creativity",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 67,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-29",
+      "specificationVersion": "1.1",
+      "requirement": "Character identity preservation",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 68,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-30",
+      "specificationVersion": "1.1",
+      "requirement": "Character motivation consistency",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 69,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-31",
+      "specificationVersion": "1.1",
+      "requirement": "Independent character agency",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 70,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-32",
+      "specificationVersion": "1.1",
+      "requirement": "Natural dialogue",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 71,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-33",
+      "specificationVersion": "1.1",
+      "requirement": "Distinct character voices",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 72,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-34",
+      "specificationVersion": "1.1",
+      "requirement": "Dialogue subtext",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 73,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-35",
+      "specificationVersion": "1.1",
+      "requirement": "Emotional causality",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 74,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-36",
+      "specificationVersion": "1.1",
+      "requirement": "Emotional depth and consequences",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 75,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-37",
+      "specificationVersion": "1.1",
+      "requirement": "Multiple third-person limited discipline",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 76,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-38",
+      "specificationVersion": "1.1",
+      "requirement": "Character knowledge preservation",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 77,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-39",
+      "specificationVersion": "1.1",
+      "requirement": "Relevant FLKR integration",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 78,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-40",
+      "specificationVersion": "1.1",
+      "requirement": "Avoidance of unsupported specific memories",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 79,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-41",
+      "specificationVersion": "1.1",
+      "requirement": "Timeline divergence reasoning",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 80,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-42",
+      "specificationVersion": "1.1",
+      "requirement": "Effective scene construction",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 81,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-43",
+      "specificationVersion": "1.1",
+      "requirement": "Appropriate pacing",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 82,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-44",
+      "specificationVersion": "1.1",
+      "requirement": "Natural scene transitions",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 83,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-45",
+      "specificationVersion": "1.1",
+      "requirement": "Worldbuilding and public reactions",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 84,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-46",
+      "specificationVersion": "1.1",
+      "requirement": "Cross-chapter continuity",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 85,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-47",
+      "specificationVersion": "1.1",
+      "requirement": "Style DNA preservation",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 86,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-48",
+      "specificationVersion": "1.1",
+      "requirement": "Contextual diction compliance",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 87,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-49",
+      "specificationVersion": "1.1",
+      "requirement": "Long-form quality stability",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 88,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    },
+    {
+      "id": "AUT-50",
+      "specificationVersion": "1.1",
+      "requirement": "Complete chapter literary performance",
+      "category": "REAL_MODEL",
+      "status": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceStatus": "DEFERRED_REAL_MODEL_EVALUATION",
+      "sourceLine": 89,
+      "modules": [
+        "local/intelligence-benchmarks.mjs"
+      ],
+      "evidence": [],
+      "notes": "Evaluasi model nyata belum dijalankan."
+    }
+  ],
+  "actualDatasetInventory": {
+    "version": "local-reconciliation-1",
+    "hash": "d4ebdc1d5dbb6c549a1bc2885382955c33dd4c1c86a488cdb0643223781e4970",
+    "universe": "synthetic-tidal-catalog",
+    "total": 132,
+    "groups": [
+      {
+        "id": "DS-00",
+        "name": "Intent dan kewenangan",
+        "development": 8,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 14
+      },
+      {
+        "id": "DS-01",
+        "name": "Prioritas sumber",
+        "development": 8,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 14
+      },
+      {
+        "id": "DS-02",
+        "name": "Linimasa",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-03",
+        "name": "Akuisisi dan POV",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-04",
+        "name": "Ingatan dan fakta",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-05",
+        "name": "Kontrak scene",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-06",
+        "name": "Scope revisi",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-07",
+        "name": "Bukti dan approval",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-08",
+        "name": "Kontinuitas multiadegan",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-09",
+        "name": "Kolaborasi dan eskalasi",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      }
+    ],
+    "distributionStatus": "LOCAL_WORKING_DISTRIBUTION",
+    "splits": [
+      "development",
+      "calibration",
+      "heldOut"
+    ]
+  },
+  "controlReplay": {
+    "id": "754c36a69c0e6a1df9a751e84de449121b01c45aa0152c43200c487273a4813e",
+    "split": "all",
+    "datasetHash": "d4ebdc1d5dbb6c549a1bc2885382955c33dd4c1c86a488cdb0643223781e4970",
+    "datasetVersion": "local-reconciliation-1",
+    "policy": "be3bbc7707ac54b1e2e00b057fc85760c90a1f50ecec7a61928390d7529c21f3",
+    "total": 132,
+    "positivePassed": 132,
+    "negativeRejected": 132,
+    "actualPaidUsd": 0
+  },
+  "n001": {
+    "id": "f099aea8-b169-44b3-b087-d8b5b34cce81",
+    "status": "AWAITING_HUMAN_APPROVAL",
+    "actualPaidUsd": 0
+  },
+  "previousPolicyCheckpoint": {
+    "workflowId": "6aac3391-0f0c-4512-97bb-fe6d8c50a0af",
+    "resumeOutcome": "SNAPSHOT_OR_POLICY_CHANGED",
+    "recordUnchanged": true
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "schemaVersion": "1.0",
+  "implementationId": "TW-BENCH-IMPL-001",
+  "release": "v1.36-benchmark-ready",
+  "verdict": "OFFLINE_BENCHMARK_INFRASTRUCTURE_PARTIAL",
+  "repository": "bagus06bf-dev/the-world-studio-dev",
+  "branch": "feature/tw-bench-impl-001-benchmark-ready",
+  "baselineCommit": "6df52e48f059ee8a87b06260588bbb2150ad216a",
+  "testedImplementationCommit": "b75347de2593fc6bc91917fe6488b5d49bbd0884",
+  "historicalCheckpoint": "checkpoint-tw-bench-impl-001",
+  "deliveryCommitRef": "refs/tags/checkpoint-tw-bench-impl-001-closure",
+  "draftsPreserved": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "policy": {
+    "active": "be3bbc7707ac54b1e2e00b057fc85760c90a1f50ecec7a61928390d7529c21f3",
+    "historicalRecovery": {
+      "workflowId": "6aac3391-0f0c-4512-97bb-fe6d8c50a0af",
+      "resumeOutcome": "SNAPSHOT_OR_POLICY_CHANGED",
+      "recordUnchanged": true
+    }
+  },
+  "sources": {
+    "historicalManifestSha256": "c38c0c7f27e61b1840adaa74b723eb9decc4a624758b7c06bfdd894e3c3e7b1d",
+    "replacementManifestSha256": "ad1bbdd6e63ea61d236a0c97a4c42ea8c8488966bc2bc93b5fa85d84af85f508",
+    "completeness": "SPECIFICATION_SOURCE_INCOMPLETE",
+    "originalBenchmarkOrder": "NOT_LOCATED",
+    "officialPromptIntegration": "ACTIVE_V1_1"
+  },
+  "runtimeAcceptance": {
+    "PASS_RUNTIME": 42,
+    "NOT_IMPLEMENTED": 2,
+    "DEFERRED_REAL_MODEL_EVALUATION": 41
+  },
+  "dataset": {
+    "version": "local-reconciliation-1",
+    "hash": "d4ebdc1d5dbb6c549a1bc2885382955c33dd4c1c86a488cdb0643223781e4970",
+    "universe": "synthetic-tidal-catalog",
+    "total": 132,
+    "groups": [
+      {
+        "id": "DS-00",
+        "name": "Intent dan kewenangan",
+        "development": 8,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 14
+      },
+      {
+        "id": "DS-01",
+        "name": "Prioritas sumber",
+        "development": 8,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 14
+      },
+      {
+        "id": "DS-02",
+        "name": "Linimasa",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-03",
+        "name": "Akuisisi dan POV",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-04",
+        "name": "Ingatan dan fakta",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-05",
+        "name": "Kontrak scene",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-06",
+        "name": "Scope revisi",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-07",
+        "name": "Bukti dan approval",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-08",
+        "name": "Kontinuitas multiadegan",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      },
+      {
+        "id": "DS-09",
+        "name": "Kolaborasi dan eskalasi",
+        "development": 7,
+        "calibration": 3,
+        "heldOut": 3,
+        "total": 13
+      }
+    ],
+    "distributionStatus": "LOCAL_WORKING_DISTRIBUTION",
+    "splits": [
+      "development",
+      "calibration",
+      "heldOut"
+    ]
+  },
+  "controlReplay": {
+    "id": "754c36a69c0e6a1df9a751e84de449121b01c45aa0152c43200c487273a4813e",
+    "split": "all",
+    "datasetHash": "d4ebdc1d5dbb6c549a1bc2885382955c33dd4c1c86a488cdb0643223781e4970",
+    "datasetVersion": "local-reconciliation-1",
+    "policy": "be3bbc7707ac54b1e2e00b057fc85760c90a1f50ecec7a61928390d7529c21f3",
+    "total": 132,
+    "positivePassed": 132,
+    "negativeRejected": 132,
+    "actualPaidUsd": 0
+  },
+  "officialScope": {
+    "eligibility": {
+      "status": "BLOCKED",
+      "total": 14,
+      "verified": 0
+    },
+    "acceptance": {
+      "status": "BLOCKED",
+      "total": 40,
+      "verified": 0
+    },
+    "demonstrations": {
+      "status": "BLOCKED",
+      "total": 12,
+      "verified": 0
+    }
+  },
+  "localDemonstrations": {
+    "status": "PASS",
+    "total": 12
+  },
+  "humanCalibration": {
+    "status": "PARTIAL",
+    "reviewInfrastructure": "AVAILABLE",
+    "actualHumanCalibration": "NOT_VERIFIED"
+  },
+  "verification": {
+    "tests": {
+      "baseline": 224,
+      "new": 24,
+      "final": 248,
+      "failed": 0,
+      "skipped": 0,
+      "chromium": 8
+    },
+    "build": "PASS",
+    "lint": "PASS",
+    "gitDiffCheck": "PASS",
+    "gitleaksFindings": 0,
+    "canonSha256": "54911aea40aacc79fbf100d9b8ad86a0093895bd3b3e065e44b921e6df9c0092",
+    "actualModelQualification": "NOT_YET_VALIDATED",
+    "actualPaidUsd": 0,
+    "liveInferenceFlags": "FALSE",
+    "staging": "PHASE_5D_SUSPENDED",
+    "production": "BLOCKED"
+  },
+  "files": [
+    {
+      "path": "docs/tw-bench-impl-001-closure-benchmark-matrix.md",
+      "sha256": "cef2dd317fea443c6b4c8148c7d1274fbf5aa4352a5d0cc05d62d1a2abc360c3"
+    },
+    {
+      "path": "docs/tw-bench-impl-001-closure-report.md",
+      "sha256": "fe39a9ce2126f16287b7f47ea20344d5f4a269d60648cd15047ecb51f5b78efe"
+    },
+    {
+      "path": "docs/tw-bench-impl-001-closure-runtime-traceability.md",
+      "sha256": "34f5bf4df41c243d697c6ab276137d2d00a07bd6762a03028101087779e31763"
+    },
+    {
+      "path": "docs/tw-bench-impl-001-closure-test-evidence.json",
+      "sha256": "3fc78502c1b21cf95bd496cdb630c7163872b712232164a9ac0f056082220552"
+    },
+    {
+      "path": "js/ai-control-center.js",
+      "sha256": "eec9809fef5bdc8631ee45121f7377822c3b5a62d040ab43cba9752d9fe12828"
+    },
+    {
+      "path": "js/storage.js",
+      "sha256": "7799654a34abd1a26ebde57a4a57717f67b4ccb6bfbf77ad1d8ad351c6f0c6bf"
+    },
+    {
+      "path": "local/collaboration-runtime.mjs",
+      "sha256": "bf3ead6085b1b8c139a422acda7daf9cc3ae4d588655e16997293d182c8bc1c8"
+    },
+    {
+      "path": "local/intelligence-author-contract.mjs",
+      "sha256": "a219a1ab7ddf0e6a0ee690d529add4be630a690c0e10b6d9790837c20aaf63e5"
+    },
+    {
+      "path": "local/intelligence-planning-contract.mjs",
+      "sha256": "3dc270ff05427009b4fec9dc016692f3a0e662f6fa37d06dc5cd7eec78eb0acf"
+    },
+    {
+      "path": "local/offline-benchmark-dataset.mjs",
+      "sha256": "6f4aa4b870f8f632f61218b51f3855b09db1bbd36f4b5681dae51f3602777766"
+    },
+    {
+      "path": "local/offline-benchmark-lab.mjs",
+      "sha256": "316737258f1da00fcfeb621813b5e25dfe7e8bb09f4c556601010725607e9e2d"
+    },
+    {
+      "path": "local/specialized-agents.mjs",
+      "sha256": "f71f63dc9060f237ed9fb88cf5b14e87a53c0c80b7b59112e286f7c416bc9c8a"
+    },
+    {
+      "path": "package.json",
+      "sha256": "7661751d40741a43722c73f7c3a014bb528f1a231f2b2d7787dd10fa121815df"
+    },
+    {
+      "path": "public/js/ai-control-center.js",
+      "sha256": "eec9809fef5bdc8631ee45121f7377822c3b5a62d040ab43cba9752d9fe12828"
+    },
+    {
+      "path": "public/js/storage.js",
+      "sha256": "7799654a34abd1a26ebde57a4a57717f67b4ccb6bfbf77ad1d8ad351c6f0c6bf"
+    },
+    {
+      "path": "server.js",
+      "sha256": "7bc98b26d32a9bb65221dc52236fca0c1da1bfdc7882434c7877d8ee7881ee8a"
+    },
+    {
+      "path": "tests/tw-bench-offline-browser.test.mjs",
+      "sha256": "f3f319b9bcfef1da3e89f38bb233d9c15fdd9798a6a0f8a4e8f36d90753e4f09"
+    },
+    {
+      "path": "tests/tw-bench-offline-closure.test.mjs",
+      "sha256": "07c54980f2fea4c8cf363559bc0c3637f46f3e7257e0ec7e334d22d9758a19ae"
+    },
+    {
+      "path": "tests/tw-bench-runtime-closure.test.mjs",
+      "sha256": "3390b71c0068afcf90c1dd2173ecaea18745fd1e578943ab6316675c5a28c79f"
+    }
+  ]
+}

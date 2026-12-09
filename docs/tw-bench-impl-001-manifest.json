@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "1.0",
+  "implementationId": "TW-BENCH-IMPL-001",
+  "release": "v1.36-benchmark-ready",
+  "repository": "bagus06bf-dev/the-world-studio-dev",
+  "branch": "feature/tw-bench-impl-001-benchmark-ready",
+  "baselineCommit": "cc34c9ae0e40261040090495c481dfea1206d88d",
+  "testedImplementationCommit": "b387703fb3f74d1990b1e44216cb8a534eb5abc6",
+  "deliveryCommitRef": "refs/tags/checkpoint-tw-bench-impl-001",
+  "sources": {
+    "overallCompleteness": "SPECIFICATION_SOURCE_INCOMPLETE",
+    "approvalDate": "2026-11-30",
+    "approvalStatus": "APPROVED_OFFICIAL_REPLACEMENT",
+    "sourceType": "RECONSTRUCTED_EDITION",
+    "historicalRecovery": "INCOMPLETE",
+    "packageSha256": "dd243be95443d98761247649e7224fbbb11a29906e031b061b00f18a723356e6",
+    "manifestSha256": "ad1bbdd6e63ea61d236a0c97a4c42ea8c8488966bc2bc93b5fa85d84af85f508",
+    "internalChecksumsVerified": 14,
+    "manifestEntriesVerified": 13,
+    "archivedFilesMatched": 27,
+    "historicalArchiveSha256": "1bb355e6bed55a63e67919cc8b3d6e2aaee9fe03f92bfbb12d6477195d985c23",
+    "activeReplacements": [
+      {
+        "id": "TW-AGT-003",
+        "version": "1.1",
+        "specificationSha256": "2732fc899d71bd24d6b4c01c3b5bb7974ffa41135338c618817fbf703ec2f6e9",
+        "promptSha256": "ab503c3b477ccace6c360475cb1dc535b6dc9d2c69402b78f94010185b93e1ae"
+      },
+      {
+        "id": "TW-AGT-004",
+        "version": "1.1",
+        "specificationSha256": "af075aae70d9aef23d7dea62a57e2954e37cdb308c97f5b54d506d3b91a6b988",
+        "promptSha256": "61eb2566b2a6cba16f94199b5f87a045b498665d008c76583730589a5f8185b6"
+      }
+    ]
+  },
+  "policy": {
+    "baseline": "9a66ab9fe5664627305fc0e82e5147732a5822188ccdf687e242e5526a773ec1",
+    "active": "7d6b642c401be594ae766bbf3362ddb23756e270ce00c042d7e841cf2c1b4de6",
+    "staleRecovery": "SNAPSHOT_OR_POLICY_CHANGED"
+  },
+  "acceptance": {
+    "new": {
+      "PASS_RUNTIME": 29,
+      "NOT_IMPLEMENTED": 15,
+      "DEFERRED_REAL_MODEL_EVALUATION": 41
+    },
+    "preservedLabels": 210,
+    "contextEngineering": 20,
+    "combined": {
+      "total": 315,
+      "PASS_RUNTIME": 182,
+      "NOT_IMPLEMENTED": 15,
+      "NOT_APPLICABLE_WITH_JUSTIFICATION": 3,
+      "DEFERRED_REAL_MODEL_EVALUATION": 115
+    }
+  },
+  "verification": {
+    "tests": {
+      "before": 215,
+      "inherited": 215,
+      "new": 9,
+      "final": 224,
+      "failed": 0,
+      "skipped": 0,
+      "chromium": 6
+    },
+    "build": "PASS",
+    "lint": "PASS",
+    "gitDiffCheck": "PASS",
+    "gitleaksFindings": 0,
+    "canonSha256": "54911aea40aacc79fbf100d9b8ad86a0093895bd3b3e065e44b921e6df9c0092",
+    "promptIsolation": "PASS",
+    "qualificationMockIsolation": "PASS",
+    "actualModelQualification": "NOT_YET_VALIDATED",
+    "liveInferenceFlags": "FALSE",
+    "actualPaidUsd": 0
+  },
+  "delivery": "LOCAL_ONLY",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "d12bf76d52e7bb9b1cc27a83abee086425c672849c3a882a823c83da152d909f"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/APPROVAL_REGISTRY.md",
+      "sha256": "b4402cbb90dbe9ab9137a8d5e9949e0670b75774e5209053b0260bee635a2728"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/CODEX_INTEGRATION.md",
+      "sha256": "28fce5c38845a903688cc307d07ffdf868ad1ad9078700f1d45aaa2383e65deb"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/MASTER_INDEX.md",
+      "sha256": "c9366966aecdb86f30ac2a3910dabcfc4cd275ddfe3b2a13f41eedc60fc455c6"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/PROVENANCE.md",
+      "sha256": "896c34bd42bdaf3b3cf0f625f88d0c66a22571b489adbb03121a41374fc4de39"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/SHA256SUMS.txt",
+      "sha256": "8293ed0e4122a7b71096e53d5f340e7da24601966b34700bd3ce1395e2a30e3c"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/archive/The_World_Studio_Master_AI_Intelligence_Specification_Package_v1.0.zip",
+      "sha256": "1bb355e6bed55a63e67919cc8b3d6e2aaee9fe03f92bfbb12d6477195d985c23"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/evaluation/acceptance-criteria-v1.1.json",
+      "sha256": "b5e6e90ea5f9b38703f917725e1fd72ff1bcd205819cbc9f9fddc70fa93c1584"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/evaluation/acceptance-criteria-v1.1.md",
+      "sha256": "3534f11a5583c34cffbe525dbeadab250e57c5419bf6cea1086cc3519e92676c"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/evaluation/qualification-thresholds-v1.1.json",
+      "sha256": "5cd29f9e1bb43c521329d600437445782052c38ae797b74eb7736f4d05bbfecf"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/evaluation/quality-rubrics-v1.1.json",
+      "sha256": "aaf59163f0f03053c031ad668931a30c262dd245d20515960347d908c3383bae"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/manifest.json",
+      "sha256": "ad1bbdd6e63ea61d236a0c97a4c42ea8c8488966bc2bc93b5fa85d84af85f508"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/prompts/author-system-prompt-v1.1.md",
+      "sha256": "61eb2566b2a6cba16f94199b5f87a045b498665d008c76583730589a5f8185b6"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/prompts/director-system-prompt-v1.1.md",
+      "sha256": "ab503c3b477ccace6c360475cb1dc535b6dc9d2c69402b78f94010185b93e1ae"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/specifications/TW-AGT-003-v1.1.md",
+      "sha256": "2732fc899d71bd24d6b4c01c3b5bb7974ffa41135338c618817fbf703ec2f6e9"
+    },
+    {
+      "path": "docs/specifications/director-author-official-replacement-v1.1/specifications/TW-AGT-004-v1.1.md",
+      "sha256": "af075aae70d9aef23d7dea62a57e2954e37cdb308c97f5b54d506d3b91a6b988"
+    },
+    {
+      "path": "docs/tw-bench-impl-001-acceptance-traceability.md",
+      "sha256": "d85474ff353bad276116a893c4c1ce7d8a35ecd77ddf53aba24468fa815aac4b"
+    },
+    {
+      "path": "docs/tw-bench-impl-001-implementation-report.md",
+      "sha256": "fcf9d064e5a3157ccb9c0e0caec3f0e1360e1e4574adc0b5983d0d1f0f7fdd48"
+    },
+    {
+      "path": "docs/tw-bench-impl-001-test-evidence.json",
+      "sha256": "9af44c0d35390a95f269ffd06e7730f67a1a8ba9b63c163b15d3877914967cad"
+    },
+    {
+      "path": "js/studio-meta.js",
+      "sha256": "214ecee648e40fd41c82384d5afbfd29fe94604ba6dd41120e602314ca757d7c"
+    },
+    {
+      "path": "local/collaboration-runtime.mjs",
+      "sha256": "0316cca751cae446442982a4ec8f70d897ae67c4c8a1da34122d0347f932c467"
+    },
+    {
+      "path": "local/intelligence-benchmarks.mjs",
+      "sha256": "7f8794ea3668cd390be57dc9ab33e2dd450b30f4ef64bb4bcc066e054aec2c08"
+    },
+    {
+      "path": "local/intelligence-model-qualification.mjs",
+      "sha256": "f682c3bdd078c4c2b9bd7bb1914f1de8e907a5c2910d45db073ef3238ba2f420"
+    },
+    {
+      "path": "local/intelligence-specification.mjs",
+      "sha256": "5c5ae028ef663548f311fee3feb74991abb82f18012baed7b8da634eb351501e"
+    },
+    {
+      "path": "local/specialized-agents.mjs",
+      "sha256": "46a0bdfafa1f49fbdb676e12bd5f4dfc1e3bc4abf08f42b5cbbe5d7a1196f605"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "a9545455fc6856f0ccfee15712f34da5bdbde9dc5f30abef73f48073a4084b69"
+    },
+    {
+      "path": "package.json",
+      "sha256": "f00c2f63435bf18e7eb4e9f872eca66c6a7fd9c230a4b20426702bbe0a2567da"
+    },
+    {
+      "path": "public/js/studio-meta.js",
+      "sha256": "214ecee648e40fd41c82384d5afbfd29fe94604ba6dd41120e602314ca757d7c"
+    },
+    {
+      "path": "server.js",
+      "sha256": "ee7024aa39f9b34bddcf284982269568965d7e2544bba73c4cfe4aa2f021cc3a"
+    },
+    {
+      "path": "tests/tw-agt-specification-conformance.test.mjs",
+      "sha256": "abc523e4ac58c0918aa0f99e5e15c75305502f6fbd5f70fd0108d69a9543836e"
+    },
+    {
+      "path": "tests/tw-bench-official-addendum.test.mjs",
+      "sha256": "680cbba06834b38ca1481de4fe0f2b3d761ff3de6571ded90493201943cba8c9"
+    }
+  ]
+}

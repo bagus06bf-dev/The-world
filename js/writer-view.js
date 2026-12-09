@@ -314,7 +314,7 @@
     }
 
     renderWriterView();
-    if (root.TWAiAgentPanel && typeof root.TWAiAgentPanel.onChapterChanged === 'function') {
+    if (TWStorage.getServerMeta().experimentalAiEnabled !== false && root.TWAiAgentPanel && typeof root.TWAiAgentPanel.onChapterChanged === 'function') {
       root.TWAiAgentPanel.onChapterChanged(getActiveContext());
     }
   }
@@ -398,7 +398,7 @@
     state.canvasMode = 'edit';
     scheduleSave();
     renderWriterView();
-    if (root.TWAiAgentPanel && typeof root.TWAiAgentPanel.onChapterChanged === 'function') {
+    if (TWStorage.getServerMeta().experimentalAiEnabled !== false && root.TWAiAgentPanel && typeof root.TWAiAgentPanel.onChapterChanged === 'function') {
       root.TWAiAgentPanel.onChapterChanged(getActiveContext());
     }
     return true;
@@ -513,7 +513,8 @@
     var stats = computeDraftStats(ch.content, card);
     var gaugeCls = stats.words > stats.target.max ? 'over-target' : (stats.words >= stats.target.min ? 'in-target' : '');
     var revisionsCount = getAllRevisions(ch).length;
-    var agentOpen = root.TWAiAgentPanel && root.TWAiAgentPanel.isDesktopOpen && root.TWAiAgentPanel.isDesktopOpen();
+    var aiEnabled = TWStorage.getServerMeta().experimentalAiEnabled !== false;
+    var agentOpen = aiEnabled && root.TWAiAgentPanel && root.TWAiAgentPanel.isDesktopOpen && root.TWAiAgentPanel.isDesktopOpen();
 
     var shellEl = document.getElementById('app-shell');
     if (shellEl) shellEl.classList.toggle('zen-mode', state.zenMode);
@@ -651,10 +652,12 @@
             inlineSecondaryHtml +
             toolsPopoverHtml +
             '<button type="button" class="btn ' + (state.zenMode ? 'btn-primary' : 'btn-ghost') + ' btn-sm" id="wr-zen-btn">' + esc(state.zenMode ? tr('writer.focusExit', 'Keluar Fokus') : tr('writer.focusEnter', 'Fokus')) + '</button>' +
-            '<button type="button" class="btn btn-ghost btn-xs" id="wr-ai-control-btn" title="Buka AI Control Center (Provider, Model, Privasi ZDR &amp; Integritas Kanon)">Kontrol AI</button>' +
-            '<button type="button" class="btn ' + (agentOpen ? 'btn-primary' : 'btn-ai-toggle') + ' btn-sm" id="wr-ai-toggle-btn" title="Buka/Tutup Panel AI Writing Agent (Tahap 5A)">' +
-              '<span>AI</span><span class="sim-chip">MOCK</span>' +
-            '</button>' +
+            (aiEnabled
+              ? '<button type="button" class="btn btn-ghost btn-xs" id="wr-ai-control-btn" title="Buka AI Control Center (Provider, Model, Privasi ZDR &amp; Integritas Kanon)">Kontrol AI</button>' +
+                '<button type="button" class="btn ' + (agentOpen ? 'btn-primary' : 'btn-ai-toggle') + ' btn-sm" id="wr-ai-toggle-btn" title="Buka/Tutup Panel AI Writing Agent (Tahap 5A)">' +
+                  '<span>AI</span><span class="sim-chip">MOCK</span>' +
+                '</button>'
+              : '') +
           '</div>' +
         '</div>' +
 
@@ -743,7 +746,7 @@
 
     bindWriterEvents(container, card, doc, prevCard, nextCard);
 
-    if (root.TWAiAgentPanel && typeof root.TWAiAgentPanel.mount === 'function') {
+    if (aiEnabled && root.TWAiAgentPanel && typeof root.TWAiAgentPanel.mount === 'function') {
       root.TWAiAgentPanel.mount(container.querySelector('#wr-ai-agent-slot'), getActiveContext());
     }
   }

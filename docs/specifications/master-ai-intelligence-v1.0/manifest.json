@@ -1,0 +1,144 @@
+{
+  "package": "The World Studio Master AI Intelligence Specification Package",
+  "version": "1.0",
+  "status": "SPECIFICATION_SOURCE_INCOMPLETE",
+  "baseline_commit": "2441ba66acd5de0ecc77c7ea96e464821e87d6f7",
+  "source_status": {
+    "TW-AGT-001": "EXACT_REPOSITORY_BASELINE",
+    "TW-AGT-002": "EXACT_REPOSITORY_BASELINE",
+    "TW-AGT-003": "PARTIAL_REQUIREMENTS_ORIGINAL_MISSING",
+    "TW-AGT-004": "PARTIAL_REQUIREMENTS_ORIGINAL_MISSING",
+    "TW-AGT-005": "STRUCTURED_EXTRACT_PROMPT_TRANSCRIBED",
+    "TW-AGT-006": "STRUCTURED_EXTRACT_PROMPT_TRANSCRIBED",
+    "TW-AGT-007": "STRUCTURED_EXTRACT_PROMPT_TRANSCRIBED",
+    "TW-AGT-008": "STRUCTURED_EXTRACT_POLICY_TRANSCRIBED"
+  },
+  "file_count": 25,
+  "files": [
+    {
+      "path": "APPROVAL_REGISTRY.md",
+      "bytes": 1188,
+      "sha256": "dd2058d378359ba1fc76ca92947b790786e6cf8398f1495c645388a98dffb539"
+    },
+    {
+      "path": "MASTER_INDEX.md",
+      "bytes": 3840,
+      "sha256": "6f9be6f945c3e6a2ea8a055654d41d7f5bafee02ca71d3c84a3cc402ff2f57ee"
+    },
+    {
+      "path": "evaluation/acceptance-criteria.md",
+      "bytes": 12181,
+      "sha256": "46429ad9b2b49365f16910a389ce9fcc6846986afdede01b11824ce8f7b536fb"
+    },
+    {
+      "path": "evaluation/qualification-thresholds.md",
+      "bytes": 859,
+      "sha256": "6a389359da2d5d35d7c8ae22bad9f9ec03dc52d68fd68ae7d98e1472834c109f"
+    },
+    {
+      "path": "evaluation/quality-rubrics.md",
+      "bytes": 2764,
+      "sha256": "8c412640039eb931af563b0f052cb12e2d909af9d8e84ca7a368fc5891bfbe21"
+    },
+    {
+      "path": "evaluation/traceability-matrix.md",
+      "bytes": 1779,
+      "sha256": "9e09520e1edb089d53c054a86aec1c3abfb40bfd3fb891c9e1e74085364dce50"
+    },
+    {
+      "path": "governance/constitutions.md",
+      "bytes": 3709,
+      "sha256": "7eb784025a6debc8ddb7b9d1f1e758ed94af93ff5629d90c1a9b54712f53636f"
+    },
+    {
+      "path": "governance/final-quality-gates.md",
+      "bytes": 1932,
+      "sha256": "a7fff08a4266c60b42c2855e451ff9acfbadbd4aa734ce5c598fa8a7fb09d886"
+    },
+    {
+      "path": "governance/permission-matrix.md",
+      "bytes": 1268,
+      "sha256": "c3547c14aaa3f3e918fb7b76a758bfa1c8641a3cc4fc3791883a291b42e34fb2"
+    },
+    {
+      "path": "prompts/auditor-v1.0.md",
+      "bytes": 14269,
+      "sha256": "5cda7be40b263323387a52790707dfc56a40c57ca7b2f315e4aca36bc246335f"
+    },
+    {
+      "path": "prompts/author-v1.0.md",
+      "bytes": 463,
+      "sha256": "bb939aa0f38c38bffcd9078649e9c87a98f58395e2cd64786e2bc226f85513c8"
+    },
+    {
+      "path": "prompts/collaboration-policy-v1.0.md",
+      "bytes": 9343,
+      "sha256": "2ad72832bf7cae743e14195d665312f4881509d327223d225cdf709dc01ac360"
+    },
+    {
+      "path": "prompts/director-v1.0.md",
+      "bytes": 480,
+      "sha256": "571414a2ecee40fc695c16e3268b8a2dd01397d2f80886e7653e7672cf53077a"
+    },
+    {
+      "path": "prompts/editor-v1.0.md",
+      "bytes": 13990,
+      "sha256": "6d877573fd3f582bf5ecf899c83dadca0ad334289b45195340acda5f198f455e"
+    },
+    {
+      "path": "prompts/guardian-v1.0.md",
+      "bytes": 14044,
+      "sha256": "f63aefb4a38e8c983e5f25610c46d8dc58d1d2223dad7b8efcd5c9df2a2d57ff"
+    },
+    {
+      "path": "sources/AI_Intelligence_Development_Workflow_v1.0.md",
+      "bytes": 25903,
+      "sha256": "9c938fe85ab9bf1dcc741aa8ddef480576ddcff5bb02abe812a8ad15a888b70f"
+    },
+    {
+      "path": "sources/Master_Project_Reference_v1.0.md",
+      "bytes": 29372,
+      "sha256": "58566e1ce91868fa5e4521a3eb2017c09e52d39ee536f3ec52982dcf4c54b163"
+    },
+    {
+      "path": "specifications/TW-AGT-001.md",
+      "bytes": 6569,
+      "sha256": "23a96aeb0efe893f67972b1504873a591de3aea4041651583755af14ba08d738"
+    },
+    {
+      "path": "specifications/TW-AGT-002.md",
+      "bytes": 8407,
+      "sha256": "1ed489b08663f50576f0d06eb2c95a573e57c469f00cb21b3463ce22693327f3"
+    },
+    {
+      "path": "specifications/TW-AGT-003.md",
+      "bytes": 1741,
+      "sha256": "f356d31333b2f91dd31cf0fa325e2b2416b8b368a3597847247da4dd09f6d0c2"
+    },
+    {
+      "path": "specifications/TW-AGT-004.md",
+      "bytes": 1967,
+      "sha256": "187e8ffbd630d67d971f3a7d47b39fa1abef7b3a63f70d443a73174e369f5ae9"
+    },
+    {
+      "path": "specifications/TW-AGT-005.md",
+      "bytes": 9160,
+      "sha256": "54f7d961718ed303fa4c7f78648250ecd66ed374a6523633df5081973585e534"
+    },
+    {
+      "path": "specifications/TW-AGT-006.md",
+      "bytes": 6813,
+      "sha256": "e01f06c1292eb134a8de29f13509077f57a51f8780b4fe7654ab15b05cb1eb2c"
+    },
+    {
+      "path": "specifications/TW-AGT-007.md",
+      "bytes": 5777,
+      "sha256": "412ed5fc9abdaca8f572209ba5bc4619d76ab14a6a970d033ca5373a7fbb4a3c"
+    },
+    {
+      "path": "specifications/TW-AGT-008.md",
+      "bytes": 9575,
+      "sha256": "8313d8656f66041fd8404b29bd66633f423f3c5b030ccae43cd26a77154ff555"
+    }
+  ]
+}

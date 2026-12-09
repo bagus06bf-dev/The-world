@@ -1,0 +1,5 @@
+88a4903b269d23a15f97fc3337a3183ef92da4298e30cbb63f762a2d008ac75c  worker/openrouter-exact-endpoint.js
+79fe8d946789b7459582208976f9689995039930d2ae0d60e1c0a93efcfc1da1  tests/tw-bench-exact-eligibility.test.mjs
+dc1a3872d0b2bfc8ce52b0cf27dbeaa63899ea1efa3f46812b2fcabbfce86f86  docs/tw-bench-elg-001/eligibility-matrix.md
+bda576062cc661b1a143aa25bd0d16f05bb8471c2feb55bed20656ce3bb2a219  docs/tw-bench-elg-001/report.md
+1543414b2560973cefc675aaeb1eb60931bfc3ad96a5042be9630358f334418f  docs/tw-bench-elg-001/screening-snapshot.json

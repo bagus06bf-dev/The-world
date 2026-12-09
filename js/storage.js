@@ -32,15 +32,17 @@
     }
   };
 
-  var FRONTEND_APP_VERSION = 'v1.26-phase5a-hardening';
+  var FRONTEND_APP_VERSION = 'v1.32-ai-intelligence-foundation';
   var serverMode = null;
   var serverMeta = {
     mode: 'local',
-    appVersion: '1.20.0',
+    appVersion: '1.36.0',
     backendVersion: FRONTEND_APP_VERSION,
     assetDeliveryMode: 'local',
     frontendAssetRef: null,
+    experimentalAiEnabled: true,
     aiControlDbBound: false,
+    intelligenceFoundation: false,
     mcpEnabled: false,
     mcpToolsCount: 10,
     aiProviderStatus: 'NOT_CONFIGURED',
@@ -94,11 +96,13 @@
     serverMode = mode;
     serverMeta = {
       mode: mode,
-      appVersion: (json && json.appVersion) || '1.20.0',
+      appVersion: (json && json.appVersion) || '1.36.0',
       backendVersion: (json && json.backendVersion) || FRONTEND_APP_VERSION,
       assetDeliveryMode: (json && json.assetDeliveryMode) || mode,
       frontendAssetRef: (json && json.frontendAssetRef) || null,
+      experimentalAiEnabled: json && json.experimentalAiEnabled !== false,
       aiControlDbBound: !!(json && json.aiControlDbBound),
+      intelligenceFoundation: !!(json && json.intelligenceFoundation === true),
       mcpEnabled: !!(json && json.mcpEnabled),
       mcpToolsCount: Number(json && json.mcpToolsCount) || 10,
       aiProviderStatus: (json && json.aiProviderStatus) || 'NOT_CONFIGURED',
@@ -552,6 +556,40 @@
     return await remoteGet('api/ai-agent/audit-report', false, 'Gagal memuat laporan integritas kanon.');
   }
 
+  async function inspectIntelligence(options) {
+    return remoteGet('api/ai-agent/intelligence?' + new URLSearchParams(options), false, 'Context Inspector tidak tersedia.');
+  }
+
+  async function mutateIntelligence(route, options) {
+    var headers = authHeaders({ 'Content-Type': 'application/json' }, true);
+    if (route === 'run' && root.crypto && typeof root.crypto.randomUUID === 'function') {
+      headers['Idempotency-Key'] = root.crypto.randomUUID();
+    }
+    var response = await fetch('api/ai-agent/intelligence/' + route, {
+      method: 'POST', credentials: 'same-origin', headers: headers, body: JSON.stringify(options)
+    });
+    var data = await response.json();
+    if (response.status === 401) throw handleUnauthorizedPayload(data);
+    if (!response.ok && data.status !== 'BLOCKED') throw new Error(data.error || 'Operasi workflow gagal.');
+    return data;
+  }
+
+  async function getIntelligenceWorkflow(id) {
+    return remoteGet('api/ai-agent/intelligence/detail?' + new URLSearchParams({ runId: id }), false, 'Workflow tidak ditemukan.');
+  }
+
+  async function getChapterWritingProgress(id) {
+    return remoteGet('api/ai-agent/intelligence/chapter-progress?' + new URLSearchParams({ runId: id }), false, 'Progres penulisan tidak tersedia.');
+  }
+
+  async function getIntelligenceHistory() {
+    return remoteGet('api/ai-agent/intelligence/history', false, 'Riwayat penulisan tidak tersedia.');
+  }
+
+  async function getIntelligenceArtifact(id, ref) {
+    return remoteGet('api/ai-agent/intelligence/artifact?' + new URLSearchParams({ runId: id, ref: ref }), false, 'Usulan draf tidak tersedia.');
+  }
+
   async function runAiAgent(payload, signal) {
     var res = await fetch('api/ai-agent', {
       method: 'POST',
@@ -625,12 +663,38 @@
     return { ok: res.ok, status: res.status, data: data || { ok: false, models: [] } };
   }
 
-  async function runAiBenchmark(candidates) {
+  async function offlineBenchmark(options) {
+    var request = { credentials: 'same-origin', headers: authHeaders({}, !!options) };
+    if (options) {
+      request.method = 'POST';
+      request.headers = authHeaders({ 'Content-Type': 'application/json' }, true);
+      request.body = JSON.stringify(options);
+    }
+    var response = await fetch('api/ai-agent/benchmark/offline', request);
+    var data = await response.json();
+    if (response.status === 401) throw handleUnauthorizedPayload(data);
+    if (!response.ok) throw new Error(data.error || data.code || 'Benchmark offline gagal.');
+    return data;
+  }
+
+  async function runAiBenchmark(candidatesOrOptions) {
+    var payload = {};
+    if (Array.isArray(candidatesOrOptions)) {
+      payload = { candidates: candidatesOrOptions };
+    } else if (candidatesOrOptions && typeof candidatesOrOptions === 'object') {
+      if (Array.isArray(candidatesOrOptions.candidates)) payload.candidates = candidatesOrOptions.candidates;
+      if (typeof candidatesOrOptions.suite === 'string') payload.suite = candidatesOrOptions.suite;
+      if (typeof candidatesOrOptions.includeNegativeControls === 'boolean') {
+        payload.includeNegativeControls = candidatesOrOptions.includeNegativeControls;
+      }
+      if (Array.isArray(candidatesOrOptions.caseIds)) payload.caseIds = candidatesOrOptions.caseIds;
+      if (typeof candidatesOrOptions.idempotencyKey === 'string') payload.idempotencyKey = candidatesOrOptions.idempotencyKey;
+    }
     var res = await fetch('api/ai-agent/benchmark', {
       method: 'POST',
       credentials: 'same-origin',
       headers: authHeaders({ 'Content-Type': 'application/json; charset=utf-8' }, true),
-      body: JSON.stringify({ candidates: Array.isArray(candidates) ? candidates : undefined })
+      body: JSON.stringify(payload)
     });
     if (res.status === 401) {
       var unauthData = null;
@@ -638,7 +702,80 @@
       throw handleUnauthorizedPayload(unauthData);
     }
     var data = await res.json();
-    if (!res.ok) throw new Error((data && data.error) || 'Gagal menjalankan benchmark sintetis.');
+    if (!res.ok) {
+      var bErr = new Error((data && data.error) || 'Gagal menjalankan benchmark sintetis.');
+      bErr.code = data && data.code ? data.code : undefined;
+      bErr.status = res.status;
+      throw bErr;
+    }
+    return data;
+  }
+
+  async function runAiSmoke(payload) {
+    var res = await fetch('api/ai-agent/smoke', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: authHeaders({ 'Content-Type': 'application/json; charset=utf-8' }, true),
+      body: JSON.stringify(payload || {})
+    });
+    if (res.status === 401) {
+      var unauthData = null;
+      try { unauthData = await res.json(); } catch (e) { /* abaikan */ }
+      throw handleUnauthorizedPayload(unauthData);
+    }
+    var data = await res.json();
+    if (!res.ok) {
+      var sErr = new Error((data && data.error) || 'Gagal menjalankan smoke test.');
+      sErr.code = data && data.code ? data.code : undefined;
+      sErr.status = res.status;
+      throw sErr;
+    }
+    return data;
+  }
+
+  async function getAiReconciliations(limit) {
+    var qs = limit ? ('?limit=' + encodeURIComponent(String(limit))) : '';
+    var res = await fetch('api/ai-agent/reconcile' + qs, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: authHeaders({}, false)
+    });
+    if (res.status === 401) {
+      var unauthData = null;
+      try { unauthData = await res.json(); } catch (e) { /* abaikan */ }
+      throw handleUnauthorizedPayload(unauthData);
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* abaikan */ }
+    if (!res.ok) {
+      var err = new Error((data && data.error) || 'Gagal memuat antrean rekonsiliasi anggaran.');
+      err.code = data && data.code ? data.code : undefined;
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function reconcileAiReservation(payload) {
+    var res = await fetch('api/ai-agent/reconcile', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: authHeaders({ 'Content-Type': 'application/json; charset=utf-8' }, true),
+      body: JSON.stringify(payload || {})
+    });
+    if (res.status === 401) {
+      var unauthData = null;
+      try { unauthData = await res.json(); } catch (e) { /* abaikan */ }
+      throw handleUnauthorizedPayload(unauthData);
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* abaikan */ }
+    if (!res.ok) {
+      var err = new Error((data && data.error) || 'Gagal merekonsiliasi reservasi.');
+      err.code = data && data.code ? data.code : undefined;
+      err.status = res.status;
+      throw err;
+    }
     return data;
   }
 
@@ -676,10 +813,22 @@
     getAiHistory: getAiHistory,
     getAiAuditReport: getAiAuditReport,
     runAiAgent: runAiAgent,
+    inspectIntelligence: inspectIntelligence,
+    runIntelligenceSimulation: function (options) { return mutateIntelligence('run', options); },
+    controlIntelligence: function (options) { return mutateIntelligence('control', options); },
+    reviewIntelligence: function (options) { return mutateIntelligence('review', options); },
+    getIntelligenceWorkflow: getIntelligenceWorkflow,
+    getChapterWritingProgress: getChapterWritingProgress,
+    getIntelligenceHistory: getIntelligenceHistory,
+    getIntelligenceArtifact: getIntelligenceArtifact,
     setAiEmergencyStop: setAiEmergencyStop,
     testAiConnection: testAiConnection,
     discoverAiModels: discoverAiModels,
     runAiBenchmark: runAiBenchmark,
+    offlineBenchmark: offlineBenchmark,
+    runAiSmoke: runAiSmoke,
+    getAiReconciliations: getAiReconciliations,
+    reconcileAiReservation: reconcileAiReservation,
     downloadFile: downloadFile,
     readUploadedFile: readUploadedFile
   };

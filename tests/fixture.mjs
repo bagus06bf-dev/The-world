@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { build } from 'esbuild';
 import { Miniflare, Log, LogLevel } from 'miniflare';
@@ -27,6 +27,7 @@ export async function fixture(options = {}) {
   const {
     includeAiControlDb = true,
     frontendAssetSha = TEST_ASSET_SHA,
+    assetsDirectory = null,
     extraBindings = {},
     seedBible = true,
     outboundHandler = null
@@ -50,6 +51,19 @@ export async function fixture(options = {}) {
     ...(frontendAssetSha ? { FRONTEND_ASSET_SHA: frontendAssetSha } : {}),
     ...extraBindings,
   };
+  const assetsConfig = assetsDirectory
+    ? {
+        assets: {
+          directory: assetsDirectory,
+          binding: 'ASSETS',
+          routerConfig: {
+            has_user_worker: true,
+            invoke_user_worker_ahead_of_assets: true
+          },
+          assetConfig: { html_handling: 'none', not_found_handling: 'none' }
+        }
+      }
+    : {};
   const mf = new Miniflare({
     modules: true,
     script: outputFiles[0].text,
@@ -60,6 +74,7 @@ export async function fixture(options = {}) {
     kvNamespaces: ['TW_KV'],
     d1Databases,
     bindings,
+    ...assetsConfig,
     outboundService: async (req) => {
       const url = new URL(req.url);
       if (url.origin === 'https://oauth2.googleapis.com' && url.pathname === '/token') {
@@ -121,18 +136,28 @@ export async function fixture(options = {}) {
   });
   try {
     const db = await mf.getD1Database('AUTH_DB');
-    for (const sql of (await readFile('migrations/auth/0001_records.sql', 'utf8'))
-      .split(';')
-      .filter((s) => s.trim())) {
-      await db.prepare(sql).run();
+    const authMigrationFiles = (await readdir('migrations/auth'))
+      .filter((name) => name.endsWith('.sql'))
+      .sort();
+    for (const file of authMigrationFiles) {
+      const rawSql = (await readFile(`migrations/auth/${file}`, 'utf8'))
+        .replace(/--[^\n]*/g, '');
+      for (const sql of rawSql.split(';').map((s) => s.trim()).filter(Boolean)) {
+        await db.prepare(sql).run();
+      }
     }
     let aiControlDb = null;
     if (includeAiControlDb) {
       aiControlDb = await mf.getD1Database('AI_CONTROL_DB');
-      const aiSql = (await readFile('migrations/ai-control/0001_ai_control.sql', 'utf8'))
-        .replace(/--[^\n]*/g, '');
-      for (const sql of aiSql.split(';').map((s) => s.trim()).filter(Boolean)) {
-        await aiControlDb.prepare(sql).run();
+      const migrationFiles = (await readdir('migrations/ai-control'))
+        .filter((name) => name.endsWith('.sql'))
+        .sort();
+      for (const file of migrationFiles) {
+        const rawSql = (await readFile(`migrations/ai-control/${file}`, 'utf8'))
+          .replace(/--[^\n]*/g, '');
+        for (const sql of rawSql.split(';').map((s) => s.trim()).filter(Boolean)) {
+          await aiControlDb.prepare(sql).run();
+        }
       }
     }
     const kv = await mf.getKVNamespace('TW_KV');

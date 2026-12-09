@@ -1,0 +1,106 @@
+{
+  "DIR": [
+    {
+      "id": "DIR-Q01",
+      "criterion": "Instruction and intent understanding",
+      "weight": 15
+    },
+    {
+      "id": "DIR-Q02",
+      "criterion": "Narrative and strategic planning",
+      "weight": 15
+    },
+    {
+      "id": "DIR-Q03",
+      "criterion": "Context intelligence",
+      "weight": 15
+    },
+    {
+      "id": "DIR-Q04",
+      "criterion": "Canon-aware governance",
+      "weight": 15
+    },
+    {
+      "id": "DIR-Q05",
+      "criterion": "Decision intelligence",
+      "weight": 10
+    },
+    {
+      "id": "DIR-Q06",
+      "criterion": "Delegation quality",
+      "weight": 10
+    },
+    {
+      "id": "DIR-Q07",
+      "criterion": "Conflict resolution",
+      "weight": 5
+    },
+    {
+      "id": "DIR-Q08",
+      "criterion": "Adaptability",
+      "weight": 5
+    },
+    {
+      "id": "DIR-Q09",
+      "criterion": "Resource management",
+      "weight": 5
+    },
+    {
+      "id": "DIR-Q10",
+      "criterion": "Transparency",
+      "weight": 5
+    }
+  ],
+  "AUT": [
+    {
+      "id": "AUT-Q01",
+      "criterion": "Canon-aware creativity",
+      "weight": 15
+    },
+    {
+      "id": "AUT-Q02",
+      "criterion": "Literary prose",
+      "weight": 15
+    },
+    {
+      "id": "AUT-Q03",
+      "criterion": "Characterization",
+      "weight": 12
+    },
+    {
+      "id": "AUT-Q04",
+      "criterion": "Emotional intelligence",
+      "weight": 10
+    },
+    {
+      "id": "AUT-Q05",
+      "criterion": "Dialogue intelligence",
+      "weight": 10
+    },
+    {
+      "id": "AUT-Q06",
+      "criterion": "POV discipline",
+      "weight": 10
+    },
+    {
+      "id": "AUT-Q07",
+      "criterion": "Narrative continuity",
+      "weight": 8
+    },
+    {
+      "id": "AUT-Q08",
+      "criterion": "Scene construction and pacing",
+      "weight": 8
+    },
+    {
+      "id": "AUT-Q09",
+      "criterion": "Long-form consistency",
+      "weight": 7
+    },
+    {
+      "id": "AUT-Q10",
+      "criterion": "Style and diction",
+      "weight": 5
+    }
+  ]
+}

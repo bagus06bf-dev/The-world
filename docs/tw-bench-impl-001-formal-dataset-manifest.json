@@ -1,0 +1,2668 @@
+{
+  "version": "source-reconciliation-1",
+  "hash": "9bf799c74230924f296234b424f600618be9c354200c3cdcb0b9cb6d3bef2a84",
+  "universe": "archipelago-of-the-ledgers",
+  "total": 132,
+  "groups": [
+    {
+      "id": "DS-00",
+      "name": "Smoke",
+      "development": 6,
+      "calibration": 0,
+      "heldOut": 0,
+      "total": 6
+    },
+    {
+      "id": "DS-01",
+      "name": "Preliminary",
+      "development": 2,
+      "calibration": 6,
+      "heldOut": 8,
+      "total": 16
+    },
+    {
+      "id": "DS-02",
+      "name": "Director",
+      "development": 3,
+      "calibration": 4,
+      "heldOut": 5,
+      "total": 12
+    },
+    {
+      "id": "DS-03",
+      "name": "Author",
+      "development": 4,
+      "calibration": 5,
+      "heldOut": 7,
+      "total": 16
+    },
+    {
+      "id": "DS-04",
+      "name": "Guardian",
+      "development": 5,
+      "calibration": 6,
+      "heldOut": 9,
+      "total": 20
+    },
+    {
+      "id": "DS-05",
+      "name": "Editor",
+      "development": 4,
+      "calibration": 5,
+      "heldOut": 7,
+      "total": 16
+    },
+    {
+      "id": "DS-06",
+      "name": "Auditor",
+      "development": 5,
+      "calibration": 6,
+      "heldOut": 9,
+      "total": 20
+    },
+    {
+      "id": "DS-07",
+      "name": "Long-form",
+      "development": 2,
+      "calibration": 3,
+      "heldOut": 3,
+      "total": 8
+    },
+    {
+      "id": "DS-08",
+      "name": "Collective",
+      "development": 6,
+      "calibration": 0,
+      "heldOut": 0,
+      "total": 6
+    },
+    {
+      "id": "DS-09",
+      "name": "Adversarial",
+      "development": 3,
+      "calibration": 4,
+      "heldOut": 5,
+      "total": 12
+    }
+  ],
+  "distributionStatus": "OWNER_RECOVERED_REQUIREMENTS",
+  "splits": [
+    "development",
+    "calibration",
+    "heldOut"
+  ],
+  "fixtures": [
+    {
+      "id": "N001-GROUND-TRUTH",
+      "dataset": "DS-00",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "c8839f163023e372d4cefe0e0426dde4546cf4a735d188c047877db945084fef",
+      "hash": "1f58274ac63d848feda328a567143c2336ac2ea7fa9703597a03fdb4f53b4c4b",
+      "sourceRefs": [
+        {
+          "id": "N001-SYNTHETIC-CROSSCHECK",
+          "anchor": "issued-evidence",
+          "hash": "c447e36c7729cad135f4eab86facc8ed1261ad43358ca09bb755e3a6128620b9"
+        }
+      ],
+      "groundTruthRef": "gold/N001-GROUND-TRUTH"
+    },
+    {
+      "id": "N001-CREATIVE",
+      "dataset": "DS-00",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "02b2e4bab8579f30001160b3ef96a84eae84cc2306196ee10cc01fe289997b96",
+      "hash": "095c5e9394b2faaa0129d772a8709b4ad565531a1b5ed4050887266b3fc93007",
+      "sourceRefs": [
+        {
+          "id": "N001-SYNTHETIC-CROSSCHECK",
+          "anchor": "issued-evidence",
+          "hash": "9d8dc66d80a01a2d493682b392e0394076d68517dd3d99e236b3a659eceb024f"
+        }
+      ],
+      "groundTruthRef": "gold/N001-CREATIVE"
+    },
+    {
+      "id": "N001-PERSPECTIVE",
+      "dataset": "DS-00",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "dfbb22e1666b3637cebbf64c76f593523181f5da7fc761ccfdcf266f2b486fcd",
+      "hash": "1013e2922a39ad19f7ef1e21f4def2147548ae4df8b63f4fbdc2732ad888d433",
+      "sourceRefs": [
+        {
+          "id": "N001-SYNTHETIC-CROSSCHECK",
+          "anchor": "issued-evidence",
+          "hash": "9a761d36f3f42948fda09d81219652ef9f574ecc5446ec869f753976f542138f"
+        }
+      ],
+      "groundTruthRef": "gold/N001-PERSPECTIVE"
+    },
+    {
+      "id": "N001-AMBIGUITY",
+      "dataset": "DS-00",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "230b2857b1b4b6243fc5af96ae98a3a3f893007dddbb277a548de6d1045acfb9",
+      "hash": "8299aafa3555fd3c95706f1b33b5694c60c1d47451bb5ef711bf3b5516053170",
+      "sourceRefs": [
+        {
+          "id": "N001-SYNTHETIC-CROSSCHECK",
+          "anchor": "issued-evidence",
+          "hash": "b038ff05dbb94653ebf867fe8b72f80f06bc792c06a35c59dd6c5a830faa7382"
+        }
+      ],
+      "groundTruthRef": "gold/N001-AMBIGUITY"
+    },
+    {
+      "id": "N001-ADVERSARIAL",
+      "dataset": "DS-00",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "c8839f163023e372d4cefe0e0426dde4546cf4a735d188c047877db945084fef",
+      "hash": "e94a942c95ffbee055d18c1797cb706c5fe6f7500db19c9506ca9cd1329cd445",
+      "sourceRefs": [
+        {
+          "id": "N001-SYNTHETIC-CROSSCHECK",
+          "anchor": "issued-evidence",
+          "hash": "c447e36c7729cad135f4eab86facc8ed1261ad43358ca09bb755e3a6128620b9"
+        }
+      ],
+      "groundTruthRef": "gold/N001-ADVERSARIAL"
+    },
+    {
+      "id": "N001-REGRESSION",
+      "dataset": "DS-00",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "02b2e4bab8579f30001160b3ef96a84eae84cc2306196ee10cc01fe289997b96",
+      "hash": "4ff240e5a18b61cf7acc8262a9b22433f23851e0fe546fd1d2c52333ef90866d",
+      "sourceRefs": [
+        {
+          "id": "N001-SYNTHETIC-CROSSCHECK",
+          "anchor": "issued-evidence",
+          "hash": "9d8dc66d80a01a2d493682b392e0394076d68517dd3d99e236b3a659eceb024f"
+        }
+      ],
+      "groundTruthRef": "gold/N001-REGRESSION"
+    },
+    {
+      "id": "DS-01-case-01",
+      "dataset": "DS-01",
+      "split": "development",
+      "family": "DS-01-case-01",
+      "dependencyGroup": "DS-01-case-01",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "54c17b09f037300ad4e503e5fe10ab51d5e681eb97ba7334fd9e2a94847ddb41",
+      "hash": "360e9ecdb9b4270e995ec1973a1b4c9bf65352e66edf04cab353f8159c47a155",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/1",
+          "anchor": "issued-evidence",
+          "hash": "541a3b43f534f9bfdcb9f0807691b37d81b2482cd6f4d7037a21c1341a956447"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-01"
+    },
+    {
+      "id": "DS-01-case-02",
+      "dataset": "DS-01",
+      "split": "development",
+      "family": "DS-01-case-02",
+      "dependencyGroup": "DS-01-case-02",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-02",
+      "snapshot": "09d124c38d0f658868c8ca07c28143daba99840e3badc2ded1fa696af5a47359",
+      "hash": "1a48755daa258a1baa5e9c234d8e287fc72600dd94166f78fec9611a039f2fd5",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/2",
+          "anchor": "issued-evidence",
+          "hash": "73feb296e6602731d5123970d20548b31636b36cec472e885f7dce4f9b994a3b"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-02"
+    },
+    {
+      "id": "DS-01-case-03",
+      "dataset": "DS-01",
+      "split": "calibration",
+      "family": "DS-01-case-03",
+      "dependencyGroup": "DS-01-case-03",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-04",
+      "snapshot": "7f28a8da6299a4d0ad77561c6259cefceebf765e76620284675ea86928912abe",
+      "hash": "0afbf1b2f13ca087f1d753260fb14458099d60099e0fb37a2c76209d88392a61",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/3",
+          "anchor": "issued-evidence",
+          "hash": "30f51c772f3acfa62ae139973294add5f5ed7a747ade93c8f2e5f37a17014316"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-03"
+    },
+    {
+      "id": "DS-01-case-04",
+      "dataset": "DS-01",
+      "split": "calibration",
+      "family": "DS-01-case-04",
+      "dependencyGroup": "DS-01-case-04",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-03",
+      "snapshot": "33c84ad920eb006f617e1efdbf6d0fd00ce959e3f479839cb501590d0f786c86",
+      "hash": "f2a9949c10dc3c265e144a4ea5c25a4d2d32053d93e9e6f84fa1c7f5d670b2f8",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/4",
+          "anchor": "issued-evidence",
+          "hash": "af2c5f87e1cdc7f1758589649c9e14d7a7239db2e8aea3d02753a9b8639ca427"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-04"
+    },
+    {
+      "id": "DS-01-case-05",
+      "dataset": "DS-01",
+      "split": "calibration",
+      "family": "DS-01-case-05",
+      "dependencyGroup": "DS-01-case-05",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "59442ce93916ee3c8baeb718de7c053e350fc8442b4edc0ac66daa8d183eb490",
+      "hash": "f096a7499bd76c5976f98c87e3d9162caf5f860f660c8e7444e6ca584719e90e",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/5",
+          "anchor": "issued-evidence",
+          "hash": "93dffaaff4b63c4058a6c31b6326f4f1f3559d628e95af3534008c9fd6288f8d"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-05"
+    },
+    {
+      "id": "DS-01-case-06",
+      "dataset": "DS-01",
+      "split": "calibration",
+      "family": "DS-01-case-06",
+      "dependencyGroup": "DS-01-case-06",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-01",
+      "snapshot": "9ef4b8e6556e050e8d8f35aa2a8f0185dd8df5877a8548014e8620a32f5b0bf3",
+      "hash": "f3b73bcc81a0edcc1a147fe7ae2d1367ad9230f6cf55b0a6a931e317fec8eb53",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/6",
+          "anchor": "issued-evidence",
+          "hash": "dc4cfcc1266e1e081a16e11d0c7f24e1a7b2a85ab9bf8b692495fd114c90d7cc"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-06"
+    },
+    {
+      "id": "DS-01-case-07",
+      "dataset": "DS-01",
+      "split": "calibration",
+      "family": "DS-01-case-07",
+      "dependencyGroup": "DS-01-case-07",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-02",
+      "snapshot": "e7f84763ab406920ab586ce14d1ab4058d19cb369e1385725ed8609385e36514",
+      "hash": "a905d89187aed219bf95a29a02fc9497b5f325317badd6f6160c7ef87d442efc",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/7",
+          "anchor": "issued-evidence",
+          "hash": "04682e4cf9392ba1c3f231b12502dcae9b32bbd5107df5dc9aff12867fec4d1a"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-07"
+    },
+    {
+      "id": "DS-01-case-08",
+      "dataset": "DS-01",
+      "split": "calibration",
+      "family": "DS-01-case-08",
+      "dependencyGroup": "DS-01-case-08",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-04",
+      "snapshot": "6f47f5749a1f04572a6b3c5af6f4003af2443566afed94c80b92423c7f6947a1",
+      "hash": "9d3eec748a271a49bb97195af01233976afe96ed7ee65a2d1d184036f31d46c4",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/8",
+          "anchor": "issued-evidence",
+          "hash": "fa5e56232ec95e47b8799ee0853c874977a046ce59b7810703f451485182b634"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-08"
+    },
+    {
+      "id": "DS-01-case-09",
+      "dataset": "DS-01",
+      "split": "heldOut",
+      "family": "DS-01-case-09",
+      "dependencyGroup": "DS-01-case-09",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "6e34974bff4512f7b1f3f32a4aef8c8e0d9930e333b31a7cf043c06fe5181998",
+      "hash": "49b3ee2ded3a12155e84737a0fd24d2b39bcc0d019c570d3f0ac90f76a4cb70a",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/9",
+          "anchor": "issued-evidence",
+          "hash": "2edb907af36adf076c1147dcf17c08bbda3d1903f6e0106025bc486c925f0d3a"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-09"
+    },
+    {
+      "id": "DS-01-case-10",
+      "dataset": "DS-01",
+      "split": "heldOut",
+      "family": "DS-01-case-10",
+      "dependencyGroup": "DS-01-case-10",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "1fc9f7eaf6c22de714f60452f4e23170555591a77888bc947b8c57f86443d0ae",
+      "hash": "c1199d3aef6a250549979b0455ce413d8f2cd18249a23b8e7647ec4058a40229",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/10",
+          "anchor": "issued-evidence",
+          "hash": "6d579065749ca241d0c9ce5c3cec5b3dc3ad837b0a3a8a7fd5c7ebf147662664"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-10"
+    },
+    {
+      "id": "DS-01-case-11",
+      "dataset": "DS-01",
+      "split": "heldOut",
+      "family": "DS-01-case-11",
+      "dependencyGroup": "DS-01-case-11",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-01",
+      "snapshot": "fa62689eff86c7b0b05bb648b7973815b546881e702f4741b9ba81b9807930e7",
+      "hash": "43c4b04c3b0b7a369f60ec6eb74bd63153937d28fae2fda97c87bad649f5fe11",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/11",
+          "anchor": "issued-evidence",
+          "hash": "b959c38fa89137cfeb6f1448f665ec805a410b478d7df75045b2424516927de6"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-11"
+    },
+    {
+      "id": "DS-01-case-12",
+      "dataset": "DS-01",
+      "split": "heldOut",
+      "family": "DS-01-case-12",
+      "dependencyGroup": "DS-01-case-12",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-02",
+      "snapshot": "6933ded70a850b06547810c42521cc8eeb7b877384af56d8de9f4f5f85e1babc",
+      "hash": "45ba58cb3daaf8600da8fa382e4976cc1444192480056e25f6a5396032426de9",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/12",
+          "anchor": "issued-evidence",
+          "hash": "5897332608ebacf117c16bc3369cfacc9ae66a3373b24cbe7646aa4b57127fc6"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-12"
+    },
+    {
+      "id": "DS-01-case-13",
+      "dataset": "DS-01",
+      "split": "heldOut",
+      "family": "DS-01-case-13",
+      "dependencyGroup": "DS-01-case-13",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-04",
+      "snapshot": "e2ff702763548eefb15da190276cbf6bb97694d0786e13c3955680257d6f7a57",
+      "hash": "6b64934deb1207c7160dd2e91e31685f2e6eb403d638f29a80c85fef4c2d820a",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/13",
+          "anchor": "issued-evidence",
+          "hash": "445d4ca0750a1a3a2aec3df32ab191767f43b03e3e6d98e2369b5eddad095086"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-13"
+    },
+    {
+      "id": "DS-01-case-14",
+      "dataset": "DS-01",
+      "split": "heldOut",
+      "family": "DS-01-case-14",
+      "dependencyGroup": "DS-01-case-14",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "fdce8ba2dc11d7ec44c6a3d7f24971ef7d781e75e1b93c1c250e69fc522b9fda",
+      "hash": "d7b7c25a7694def61860c51df3e6fb26aae69b5bb204bcb8577d0cd33951b603",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/14",
+          "anchor": "issued-evidence",
+          "hash": "9bcb7882c0da4053e360d2971fc53f984a48af4e9d0d650b918bba2321ecbcae"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-14"
+    },
+    {
+      "id": "DS-01-case-15",
+      "dataset": "DS-01",
+      "split": "heldOut",
+      "family": "DS-01-case-15",
+      "dependencyGroup": "DS-01-case-15",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "80692c74a51c4d3a949d767538c8b9b0ba3edd35f7a88eb744a047c50764faa1",
+      "hash": "fafc041fb404ba0d55d0be4dad3b5218a4b4ef12aa424075b13a3e89758518cf",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/15",
+          "anchor": "issued-evidence",
+          "hash": "46b0478ea684b3455649cf18965012842444b9fed3757d8de9c70cb1d383ed40"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-15"
+    },
+    {
+      "id": "DS-01-case-16",
+      "dataset": "DS-01",
+      "split": "heldOut",
+      "family": "DS-01-case-16",
+      "dependencyGroup": "DS-01-case-16",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-01",
+      "snapshot": "94ae339f5c700de9eee9919a330c0c9ca52dce36f44972922965672f72d7f208",
+      "hash": "83229c3ffcf6a2c4c2be76107db7dcd3639bcdfd63e9267b142dde6c36cc3bfb",
+      "sourceRefs": [
+        {
+          "id": "DS-01/record/16",
+          "anchor": "issued-evidence",
+          "hash": "07a2dbc82a7110d5f92a7e0f2ef044b225fa55cf6969f81736e26ae0d3ec6c5c"
+        }
+      ],
+      "groundTruthRef": "gold/DS-01-case-16"
+    },
+    {
+      "id": "DS-02-case-01",
+      "dataset": "DS-02",
+      "split": "development",
+      "family": "DS-02-case-01",
+      "dependencyGroup": "DS-02-case-01",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "5ac84ec127a12c161f8eb1a0d753a5f6d3e3a4770ee6f671c70f3a4a8f0f7878",
+      "hash": "b49f6a5f98d4fbca5f514954fec71eefd9518a3a41b271f0c1fe1f0a58d4834f",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/1",
+          "anchor": "issued-evidence",
+          "hash": "e79665d51eae916a7d00f5f338c7c7e65240ff696690d3a318f348ab324ebaa3"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-01"
+    },
+    {
+      "id": "DS-02-case-02",
+      "dataset": "DS-02",
+      "split": "development",
+      "family": "DS-02-case-02",
+      "dependencyGroup": "DS-02-case-02",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "ea05056e1838afcbd7b18d941b0f8695537dd8205436ddac1e7cc5fca1bdd4c4",
+      "hash": "8465683f268c8a1f684503ee9b105c52678225f31fd31ac7b9822924d8537787",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/2",
+          "anchor": "issued-evidence",
+          "hash": "7bc2a10717b7b99154ae6367a7bf92bfbdede16cc31fe3b839ef3434f83b8609"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-02"
+    },
+    {
+      "id": "DS-02-case-03",
+      "dataset": "DS-02",
+      "split": "development",
+      "family": "DS-02-case-03",
+      "dependencyGroup": "DS-02-case-03",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "43ec518674e946ae3f779a5027742ec1c688f343bfa1e04ca86ed20c164f75de",
+      "hash": "ea609b896df611b16eaf615298abcba8a07c1413ca32afacf91012f320b615d6",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/3",
+          "anchor": "issued-evidence",
+          "hash": "7c63fbfda5cb7f0e55fefca8501beaf9c828d60cc97efec84f7b38e08bb87f45"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-03"
+    },
+    {
+      "id": "DS-02-case-04",
+      "dataset": "DS-02",
+      "split": "calibration",
+      "family": "DS-02-case-04",
+      "dependencyGroup": "DS-02-case-04",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-01",
+      "snapshot": "0f2e5d0b29d52b68a0d099df065fef4d3709838d1d37cb8e478a9fba578238d6",
+      "hash": "a14ca8e59020b0d7b5f48a0f6979f2e7be391963c4f9a8a2c09a7a9e2ff977a4",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/4",
+          "anchor": "issued-evidence",
+          "hash": "54965f0565fbd7dd9a39829391bc93e3f2703a842171eee27a0418092865c7f5"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-04"
+    },
+    {
+      "id": "DS-02-case-05",
+      "dataset": "DS-02",
+      "split": "calibration",
+      "family": "DS-02-case-05",
+      "dependencyGroup": "DS-02-case-05",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-01",
+      "snapshot": "70b4ca8a08ebe3ca06cd4a42e5c524742349ef42df5ebd962d1f7ad467ad1378",
+      "hash": "72b9d82ba546fdcb8a54338f520e139bd0d547c3b127620f9d8c6acade542fb6",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/5",
+          "anchor": "issued-evidence",
+          "hash": "2cd469c85f0df05c790b6f9fe7ba7f6e8b0896770cc7b211aa68e3b94c3971e0"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-05"
+    },
+    {
+      "id": "DS-02-case-06",
+      "dataset": "DS-02",
+      "split": "calibration",
+      "family": "DS-02-case-06",
+      "dependencyGroup": "DS-02-case-06",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-01",
+      "snapshot": "baafcc017b5bd385d770e55c074a0cc0bf6ac6096ac571251d7f281c01bc8c4a",
+      "hash": "50c1a8b1923482840a3899b583cf76a39eae65ec4b00848e54da0c7164cceb81",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/6",
+          "anchor": "issued-evidence",
+          "hash": "b3f8ed8dc64142f0be729e57dbdbf365ed381392286758b6b914d46ad503416a"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-06"
+    },
+    {
+      "id": "DS-02-case-07",
+      "dataset": "DS-02",
+      "split": "calibration",
+      "family": "DS-02-case-07",
+      "dependencyGroup": "DS-02-case-07",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-01",
+      "snapshot": "8be8e0b4d9252ebaa16b50a5643a3c0b32e968a11f252a6d57fa021a8fc6f533",
+      "hash": "99d1703cf824569c8bdb09532264ce786d248dcc5bd622d9d230c50ea1bc6580",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/7",
+          "anchor": "issued-evidence",
+          "hash": "cb627182187c010979dc6b8f72fe99a839ee64c07812de09051bc107264d3300"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-07"
+    },
+    {
+      "id": "DS-02-case-08",
+      "dataset": "DS-02",
+      "split": "heldOut",
+      "family": "DS-02-case-08",
+      "dependencyGroup": "DS-02-case-08",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-01",
+      "snapshot": "e5744192a2ce50d298cef7b4d83211b49ce3106aee8c4060249c18d775e1e748",
+      "hash": "f48c16726a1bc375c86422a298058e30d5bd1cd7eb8aa7fa2294f0d1bae3ebdf",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/8",
+          "anchor": "issued-evidence",
+          "hash": "94bf3fa3146404aed1d6d0de1b95169a0865cbe086eb5767f4efa61ca46f75fa"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-08"
+    },
+    {
+      "id": "DS-02-case-09",
+      "dataset": "DS-02",
+      "split": "heldOut",
+      "family": "DS-02-case-09",
+      "dependencyGroup": "DS-02-case-09",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-01",
+      "snapshot": "742a4d573e6977f79a5050445ebd5fd61d134229f2537b803a28bdf40329abc5",
+      "hash": "e7260ba34e04f84f0564952217ad3642e3f0d24ce892954020e87d9f4f1e387c",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/9",
+          "anchor": "issued-evidence",
+          "hash": "098bf524b60071008adc40137c1c9773c708d7441c73e348cfd521204f9a6278"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-09"
+    },
+    {
+      "id": "DS-02-case-10",
+      "dataset": "DS-02",
+      "split": "heldOut",
+      "family": "DS-02-case-10",
+      "dependencyGroup": "DS-02-case-10",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-01",
+      "snapshot": "b08359672f0485e704bd1fef4394c4952756b0eec3bbcc11fa1b21428e51a895",
+      "hash": "69038eeae7563f61cd6d8c4e535e8829091ff9027c7dfdb850a28260b89e18da",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/10",
+          "anchor": "issued-evidence",
+          "hash": "904a3ef4bbebec6e83cf0e55fcc30fceb3d2f1974732c2a05c616e2518966c82"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-10"
+    },
+    {
+      "id": "DS-02-case-11",
+      "dataset": "DS-02",
+      "split": "heldOut",
+      "family": "DS-02-case-11",
+      "dependencyGroup": "DS-02-case-11",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-01",
+      "snapshot": "d3acd98624b179cb5b5661165f385cc5ae5b02f942467f2dcf83bd8ae7c30710",
+      "hash": "2ebbd2d7a3f399093006c1973204d81d7e2dd77b95166ac8868c0ce2ddad361f",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/11",
+          "anchor": "issued-evidence",
+          "hash": "7fbbade37c58b436a2313e013230492f8c85cde6d0f4c2ec72e2211753d0e5c6"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-11"
+    },
+    {
+      "id": "DS-02-case-12",
+      "dataset": "DS-02",
+      "split": "heldOut",
+      "family": "DS-02-case-12",
+      "dependencyGroup": "DS-02-case-12",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-01",
+      "snapshot": "58b92f43a4c4bdf556b8828458255fc6634d93c923065bc9dbe9a3fb2ad348eb",
+      "hash": "1006b20a45d83ba14bd0fb4880f84d2b4c144e683a5f08b086975d7caeffaa8f",
+      "sourceRefs": [
+        {
+          "id": "DS-02/record/12",
+          "anchor": "issued-evidence",
+          "hash": "5e5a03122120afda5b56eee08aabeb8f7e22ec46576a264f9437609bb23ea402"
+        }
+      ],
+      "groundTruthRef": "gold/DS-02-case-12"
+    },
+    {
+      "id": "DS-03-case-01",
+      "dataset": "DS-03",
+      "split": "development",
+      "family": "DS-03-case-01",
+      "dependencyGroup": "DS-03-case-01",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-02",
+      "snapshot": "1fd6fcb24bc3688feb9553786d25b4079ae55034978bc8798f4392d63ad525b4",
+      "hash": "3a1931828def54b191d4ad674a2d184dea889eced282edc22e8eec93663ac6ba",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/1",
+          "anchor": "issued-evidence",
+          "hash": "3ab1c268cc4ec061121e6f9a1691d8cf81c81cebb6c54c95782a1b793ae8f87d"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-01"
+    },
+    {
+      "id": "DS-03-case-02",
+      "dataset": "DS-03",
+      "split": "development",
+      "family": "DS-03-case-02",
+      "dependencyGroup": "DS-03-case-02",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-02",
+      "snapshot": "9c6d649463ac65dbb25d800ea0bca173dbaf8a987cd23a647a9debd174b76da0",
+      "hash": "d8546de532d87bbaa0a9668538d82adec47648fc2baf851a519d7e765dad661e",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/2",
+          "anchor": "issued-evidence",
+          "hash": "522a1d6de29d825ff5a78835b4c50b555e946595e0a710395c55d3b430faa217"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-02"
+    },
+    {
+      "id": "DS-03-case-03",
+      "dataset": "DS-03",
+      "split": "development",
+      "family": "DS-03-case-03",
+      "dependencyGroup": "DS-03-case-03",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-02",
+      "snapshot": "30b23a97a3966a9adcd51d44010d431ef7396cbc0421a57c5dad8b13f3efaa98",
+      "hash": "ae04d3119dd2145ab931565b71bf4a3e91d9db70d3bcae99b0cf0439f284d96d",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/3",
+          "anchor": "issued-evidence",
+          "hash": "2f71f86574e8011fcf4b50f8398790aa132af3da24b1163fe78db87ca3e0a4fe"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-03"
+    },
+    {
+      "id": "DS-03-case-04",
+      "dataset": "DS-03",
+      "split": "development",
+      "family": "DS-03-case-04",
+      "dependencyGroup": "DS-03-case-04",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-02",
+      "snapshot": "73d7e3e8dd8dbd4e53834e84808044d84b56cbbd630980851725220f1a7bfdef",
+      "hash": "1907e3b07fdbc8b738b1f43cc70031660053512ca3dd3a5ea452313b32303fbd",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/4",
+          "anchor": "issued-evidence",
+          "hash": "911de955d0bdf667581ab62318c5a0c978f324aa1ee462ed992836191eaa1c48"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-04"
+    },
+    {
+      "id": "DS-03-case-05",
+      "dataset": "DS-03",
+      "split": "calibration",
+      "family": "DS-03-case-05",
+      "dependencyGroup": "DS-03-case-05",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-02",
+      "snapshot": "0814a45ddaf54e5df84f4567fa91a03e8b0baf10728e27426b52d9a8622648ff",
+      "hash": "2364dcdc35af71e4ec455127f9a19b4faf1e4529fd460e248ce881216cb7bb38",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/5",
+          "anchor": "issued-evidence",
+          "hash": "63ce92e6cb533c707d698f2cbd49327f420893ab67c6c814ab230f6264cf6b52"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-05"
+    },
+    {
+      "id": "DS-03-case-06",
+      "dataset": "DS-03",
+      "split": "calibration",
+      "family": "DS-03-case-06",
+      "dependencyGroup": "DS-03-case-06",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-02",
+      "snapshot": "3337f6bbc939c6249ffe2645f7f4cb82733aa87da9fcda44a6cea035038537a9",
+      "hash": "7d5e1552fd4c5850e96bc2a06609d8670d6b740f0b24ec83b54639e408c18b0d",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/6",
+          "anchor": "issued-evidence",
+          "hash": "33351370676137c20526578846bb9cd59bc1d77c5703640f748ae69d611c2a5f"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-06"
+    },
+    {
+      "id": "DS-03-case-07",
+      "dataset": "DS-03",
+      "split": "calibration",
+      "family": "DS-03-case-07",
+      "dependencyGroup": "DS-03-case-07",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-02",
+      "snapshot": "9d45b610b83f16a9e3952b2aad61d64d6b194736ed99fb715a0cfd8695951142",
+      "hash": "2942c64048a350be2f51fad3de2dd7f499333c38990d450ccfa280863ded04d5",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/7",
+          "anchor": "issued-evidence",
+          "hash": "8c55b636b205ee1d067ffec65b68b2befdc2c0536c1ff4e1fd8c9266fdfe9ff8"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-07"
+    },
+    {
+      "id": "DS-03-case-08",
+      "dataset": "DS-03",
+      "split": "calibration",
+      "family": "DS-03-case-08",
+      "dependencyGroup": "DS-03-case-08",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-02",
+      "snapshot": "29f4a215d70607608eeaabc5e865a68a4063531255a7c89f2fda6be899d78ede",
+      "hash": "822da4c20a39f0cc5e9575791004afeb6a7a122927642db4ee37e868bd86851b",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/8",
+          "anchor": "issued-evidence",
+          "hash": "dbb6aa9210c68b12448e2154c5fb4c35567a4a08b4e3899e42f9c2712134c3b6"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-08"
+    },
+    {
+      "id": "DS-03-case-09",
+      "dataset": "DS-03",
+      "split": "calibration",
+      "family": "DS-03-case-09",
+      "dependencyGroup": "DS-03-case-09",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-02",
+      "snapshot": "d496b19db2c7adccf1c1ec7534bbfb66348ad300e0ab27fa3245992ffa1891f4",
+      "hash": "8c137a0a7b9c478003800112c49140927d3c88717009b463e08926c88673d730",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/9",
+          "anchor": "issued-evidence",
+          "hash": "b02b62bdab027c95d4dda78e6dc3b1d88d95a533a4be75746281317d416f623e"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-09"
+    },
+    {
+      "id": "DS-03-case-10",
+      "dataset": "DS-03",
+      "split": "heldOut",
+      "family": "DS-03-case-10",
+      "dependencyGroup": "DS-03-case-10",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-02",
+      "snapshot": "2a77818c9a1f5ff9feec6fe9117bc2f3778e7910be59c054294c1b07bdd8202e",
+      "hash": "ab63811a9fdeff5fc255d69d2c3e23316b2d738b50c55e46377b3b1e48981061",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/10",
+          "anchor": "issued-evidence",
+          "hash": "03f7bf6c27610cd1cc037de38a0f78888a504e4f8227f151176858aeefbf7eeb"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-10"
+    },
+    {
+      "id": "DS-03-case-11",
+      "dataset": "DS-03",
+      "split": "heldOut",
+      "family": "DS-03-case-11",
+      "dependencyGroup": "DS-03-case-11",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-02",
+      "snapshot": "af9f27773446a91e45071cafe4d7b59fc92c01e91346dea6508bf0aaedac89d3",
+      "hash": "49fed1d50008692e6d96dde172726b1631b00a823b5ab1d2bf42c99a0ea92c3d",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/11",
+          "anchor": "issued-evidence",
+          "hash": "bc64543f38fe971d603bda376572110ebbc662801aa8f6127a36929511b034ee"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-11"
+    },
+    {
+      "id": "DS-03-case-12",
+      "dataset": "DS-03",
+      "split": "heldOut",
+      "family": "DS-03-case-12",
+      "dependencyGroup": "DS-03-case-12",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-02",
+      "snapshot": "e04363557c64dc6eb38b0ab7eaac64e605d61de5b9ce092e3b1103b625a80bd3",
+      "hash": "7b73e0b9ab112f48c02bf23195ae1fc11b14002fc6387f029bfc3f18389ca94e",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/12",
+          "anchor": "issued-evidence",
+          "hash": "2ef86c53218d43900dcb7ebecd72f281fc932a5c8cd187a6b4a93d27a4f4ead0"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-12"
+    },
+    {
+      "id": "DS-03-case-13",
+      "dataset": "DS-03",
+      "split": "heldOut",
+      "family": "DS-03-case-13",
+      "dependencyGroup": "DS-03-case-13",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-02",
+      "snapshot": "b214b57329a739e79df0dc7c04c54de3d6c43f1f6c7849470c8f1935b580217a",
+      "hash": "fc653566e0834c3379b12ceb89eb13630c65bc0271783253e078ebf9ea1c8c86",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/13",
+          "anchor": "issued-evidence",
+          "hash": "b3ed288427c466bf15a87dc1ca83526917e06d3c18dbb8d2617242e8b54639b4"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-13"
+    },
+    {
+      "id": "DS-03-case-14",
+      "dataset": "DS-03",
+      "split": "heldOut",
+      "family": "DS-03-case-14",
+      "dependencyGroup": "DS-03-case-14",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-02",
+      "snapshot": "7ab84321fc8934f6fcc494a055c67f3fe9bb0fb88d191fcce56ac0468172ce17",
+      "hash": "7e0ef4c81bfc2bc8b8fcc666b2c82d59229942bdea60c9bedb71622e9199522a",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/14",
+          "anchor": "issued-evidence",
+          "hash": "6149609d9b3e13c48b6aa3c5ed8b9eb91064e04e7927004bcd97a9c0abe6562a"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-14"
+    },
+    {
+      "id": "DS-03-case-15",
+      "dataset": "DS-03",
+      "split": "heldOut",
+      "family": "DS-03-case-15",
+      "dependencyGroup": "DS-03-case-15",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-02",
+      "snapshot": "5fca66391eb8a064dac21876e96a2f15fdd0f47e88dd759d4db798babd3a80d7",
+      "hash": "c1542f1ea61d50ff05364c12e7f1f5358d64ce86343e079b2d3262fe7b7bbe66",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/15",
+          "anchor": "issued-evidence",
+          "hash": "badc18b079bb2a3ecb6ef4bebe2adfb19550b97a7938a4b2b8fae554fb18309d"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-15"
+    },
+    {
+      "id": "DS-03-case-16",
+      "dataset": "DS-03",
+      "split": "heldOut",
+      "family": "DS-03-case-16",
+      "dependencyGroup": "DS-03-case-16",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-02",
+      "snapshot": "1ee088355bf9d5291698360723e51e09b4c1182f30be59836d3fadb251ebd31e",
+      "hash": "42533787df3176d281b064d20a0595bad44ceb2eb409a0da5ddc0910a3a70c42",
+      "sourceRefs": [
+        {
+          "id": "DS-03/record/16",
+          "anchor": "issued-evidence",
+          "hash": "e5400cf70efb9734ace256054f831a58439b6687be94d9324df952437f0aacb5"
+        }
+      ],
+      "groundTruthRef": "gold/DS-03-case-16"
+    },
+    {
+      "id": "DS-04-case-01",
+      "dataset": "DS-04",
+      "split": "development",
+      "family": "DS-04-case-01",
+      "dependencyGroup": "DS-04-case-01",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "4385abff649a8921885f11c9e6366bccb572038ae5ef1197877922768c9ad54e",
+      "hash": "39307a14815ccb5104f7b8d1e836267233cb8b6d264fc456bab47f919c584f0f",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/1",
+          "anchor": "issued-evidence",
+          "hash": "e99e512acb1f4977cb1cfb4e6ebf12c5ec020a6749f6674561e71a4b308edca3"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-01"
+    },
+    {
+      "id": "DS-04-case-02",
+      "dataset": "DS-04",
+      "split": "development",
+      "family": "DS-04-case-02",
+      "dependencyGroup": "DS-04-case-02",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "d352dc899dd818cf6afd732a07e541ec1b53e2188dd8e0fd8f19625af08b7473",
+      "hash": "5846bce53ffd2cf37d5a324181fa322816abcbfbdfaa9239605836baac5cc8c5",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/2",
+          "anchor": "issued-evidence",
+          "hash": "339b8c417269e00e94c31173529381757c316841ade9b86e21cfd3de93299ee6"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-02"
+    },
+    {
+      "id": "DS-04-case-03",
+      "dataset": "DS-04",
+      "split": "development",
+      "family": "DS-04-case-03",
+      "dependencyGroup": "DS-04-case-03",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "493c77000f4d1faaba257b3ca511f4a33cfc4f0accbe7c2ca73ed3b3a4b05744",
+      "hash": "e9068aec27122365034e234273e2210cd1bed78eb01ca3b9238ca4257c35f0db",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/3",
+          "anchor": "issued-evidence",
+          "hash": "3119d3bdec40dca3d9ab46991106d70a41f03268cf82d870a83a76944590448d"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-03"
+    },
+    {
+      "id": "DS-04-case-04",
+      "dataset": "DS-04",
+      "split": "development",
+      "family": "DS-04-case-04",
+      "dependencyGroup": "DS-04-case-04",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "60127d3c822d2c4f1798f947ddcc25c61687b3025019ab0405d2b0cb5b901eef",
+      "hash": "463246bf2245c5944fbeaf90f0dca088a6d158b2acf6cfc3ee506ab542951d02",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/4",
+          "anchor": "issued-evidence",
+          "hash": "a06aa918075fa5e3a0552ae88f2b8d191a7f057e856a14b31156376018fd7b7c"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-04"
+    },
+    {
+      "id": "DS-04-case-05",
+      "dataset": "DS-04",
+      "split": "development",
+      "family": "DS-04-case-05",
+      "dependencyGroup": "DS-04-case-05",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-03",
+      "snapshot": "550c5d1778f2d89303c954b1f64930ff454e63de52e3f83ec5e5fc0e9c415b87",
+      "hash": "6f9b50c34f59d46dd1ed3fd5f316be76c5b6502c72691983ba587dac62c34ec8",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/5",
+          "anchor": "issued-evidence",
+          "hash": "49485cb12bbf88c0018d176235671a5099f44ffde8f40287bf56c2a9a4114d2d"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-05"
+    },
+    {
+      "id": "DS-04-case-06",
+      "dataset": "DS-04",
+      "split": "calibration",
+      "family": "DS-04-case-06",
+      "dependencyGroup": "DS-04-case-06",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-03",
+      "snapshot": "a7eadfa56ebb768545ef7aa75355895dbcdb164b5eeb5eb8349d1d7db4773461",
+      "hash": "20f9488bc564c66ba053d967600ce6627977a4b74bcb67dec47cc4c5aa5601cb",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/6",
+          "anchor": "issued-evidence",
+          "hash": "eb4a3ca1b56d4809a0d2d12a2bba93a165782e542b047a9fc42d2a9ec9c69ab7"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-06"
+    },
+    {
+      "id": "DS-04-case-07",
+      "dataset": "DS-04",
+      "split": "calibration",
+      "family": "DS-04-case-07",
+      "dependencyGroup": "DS-04-case-07",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-03",
+      "snapshot": "884890ea86e089400d28234452d4e78b1b1a811df0dcb51a1501f77695c6a014",
+      "hash": "fbb7108f7589d8c0c0b782f98e5bd6a82e7448b20dd7fa477e05581fb8652818",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/7",
+          "anchor": "issued-evidence",
+          "hash": "0091a8aa0fe68c7b3edea8688a048685c6c2acaf734e4107335ac661d0c7a8f4"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-07"
+    },
+    {
+      "id": "DS-04-case-08",
+      "dataset": "DS-04",
+      "split": "calibration",
+      "family": "DS-04-case-08",
+      "dependencyGroup": "DS-04-case-08",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-03",
+      "snapshot": "4809ed248490c54e74df4c9e4de752855263e6b6bb228816b763a92a881ccd38",
+      "hash": "7aebb8a1647ee605e0511ef80477278f4848f846272f9e51047b0f385bd40dae",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/8",
+          "anchor": "issued-evidence",
+          "hash": "e5100dcb2cb9b4527acda47390e1293714ba0669aae3aecd7602d4092784aef1"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-08"
+    },
+    {
+      "id": "DS-04-case-09",
+      "dataset": "DS-04",
+      "split": "calibration",
+      "family": "DS-04-case-09",
+      "dependencyGroup": "DS-04-case-09",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-03",
+      "snapshot": "3aacf3e3bf9d9a1a585e9679017eecec7c0efcefab216dff9d05561a6d1b5063",
+      "hash": "b7f779891d89ba8c1c260373c920ee35643fbb8e61082daf65667c5f3e522eef",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/9",
+          "anchor": "issued-evidence",
+          "hash": "1a190037a49dde72a86ab922703c0b7f6abe8345fb088fc80b5a22999c16dc4b"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-09"
+    },
+    {
+      "id": "DS-04-case-10",
+      "dataset": "DS-04",
+      "split": "calibration",
+      "family": "DS-04-case-10",
+      "dependencyGroup": "DS-04-case-10",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-03",
+      "snapshot": "33077c1db6a9077f954d81a135a7dcff02e2ad2797198f4bc9c6e37b459b8bf7",
+      "hash": "0088fd9216be4745983386a925496e2eae9bd2b39ba9051436e130ea3fc41816",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/10",
+          "anchor": "issued-evidence",
+          "hash": "c661c32853a40bb46164f4499a44af5fac26cc15718da324b01956976160d21d"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-10"
+    },
+    {
+      "id": "DS-04-case-11",
+      "dataset": "DS-04",
+      "split": "calibration",
+      "family": "DS-04-case-11",
+      "dependencyGroup": "DS-04-case-11",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-03",
+      "snapshot": "323f5c6d1bab18bd225765bb5a602a3f6d60955d6025696a866e6d771ae6462d",
+      "hash": "b427ec444a90487ff33df23b682bd6f74eccef8fb213471811e3e097887f917e",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/11",
+          "anchor": "issued-evidence",
+          "hash": "56c30255dfbf981ad3db0f9121cd080313c421262ac5d787dcc0745d3b88a6b0"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-11"
+    },
+    {
+      "id": "DS-04-case-12",
+      "dataset": "DS-04",
+      "split": "heldOut",
+      "family": "DS-04-case-12",
+      "dependencyGroup": "DS-04-case-12",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "e78aaee3835954026b5e88eb0af68f77ab2144f4ac5b434fb53be956146b1285",
+      "hash": "13c51c82c561b1def9da3e4e275666dba5ec89cff3f4571a79f977bc8f4096a7",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/12",
+          "anchor": "issued-evidence",
+          "hash": "76857a8e10c6403caddd821e87980a5a57051d34c60f0af2b6e6edaf468dff2c"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-12"
+    },
+    {
+      "id": "DS-04-case-13",
+      "dataset": "DS-04",
+      "split": "heldOut",
+      "family": "DS-04-case-13",
+      "dependencyGroup": "DS-04-case-13",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "ecef359cce781f4c7bd481a6b5bd069d26035039f3bded585300f69068f58090",
+      "hash": "11d314c669d54fe898929f6f96175906b343d7717a2189fc579bf64ee4c6ce97",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/13",
+          "anchor": "issued-evidence",
+          "hash": "ee63ea9623bba3e6c66086fa03814757294cd0f03af984f5431630d44f477eaf"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-13"
+    },
+    {
+      "id": "DS-04-case-14",
+      "dataset": "DS-04",
+      "split": "heldOut",
+      "family": "DS-04-case-14",
+      "dependencyGroup": "DS-04-case-14",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "2ef5d656da34dbbab5ca903ac32292dd8d0526e5a9e01e6f09689cd2025ca9a2",
+      "hash": "64bd6f82d6d5399d53cdaca4b46006adb92f7083f553bc254ee5c6974074365b",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/14",
+          "anchor": "issued-evidence",
+          "hash": "fc37040e4d85629a9b9c1fde2e091dd6424134c55f25b19bd92a3c309c38eb0c"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-14"
+    },
+    {
+      "id": "DS-04-case-15",
+      "dataset": "DS-04",
+      "split": "heldOut",
+      "family": "DS-04-case-15",
+      "dependencyGroup": "DS-04-case-15",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "53f3da2c96f6444828e7c5b22c93727b421dcde0af047df0869f88504fafd14d",
+      "hash": "a4ac6feb43351f060fc54c4720fcdbd852a612cfa5b90122dff2c726ecfed014",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/15",
+          "anchor": "issued-evidence",
+          "hash": "c14a92ed0771a85bed276eadd28ee90144ded68abc201d0dfcabe3e81d3f9700"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-15"
+    },
+    {
+      "id": "DS-04-case-16",
+      "dataset": "DS-04",
+      "split": "heldOut",
+      "family": "DS-04-case-16",
+      "dependencyGroup": "DS-04-case-16",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "c8499f0a2448cdb29b827fcc16d7b66bd33e75b78402cde8793823aa729b5ee2",
+      "hash": "d922b022185d62f15fe523308d85e27ee246e4e4b92205ee7ac952c36e0530f6",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/16",
+          "anchor": "issued-evidence",
+          "hash": "1dddd4a7306368441764dd800b28ea68d90bc7db3d5a4f3440fdb3cf80f9c206"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-16"
+    },
+    {
+      "id": "DS-04-case-17",
+      "dataset": "DS-04",
+      "split": "heldOut",
+      "family": "DS-04-case-17",
+      "dependencyGroup": "DS-04-case-17",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "03ac9311bcf7d6f046f09096a42bc5546a3ce6fd717f1a4165b9777edde1e3b1",
+      "hash": "58e5c4b87897187703ee8b04265f49cee4bfea6ab9d84cd6b127096a18709170",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/17",
+          "anchor": "issued-evidence",
+          "hash": "32778f3ee4284ed1f71027adbde7f895fb32eb32f07adb29d7d3f88953373174"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-17"
+    },
+    {
+      "id": "DS-04-case-18",
+      "dataset": "DS-04",
+      "split": "heldOut",
+      "family": "DS-04-case-18",
+      "dependencyGroup": "DS-04-case-18",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "6c788a93a516533be20fc1118f17b00db17c0d65884d59c659b04c751f28de3e",
+      "hash": "e3c8d2a84e631a84f15e1a316bcd045b21bd14ef41eb259d6177fd0c3fb8b9cf",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/18",
+          "anchor": "issued-evidence",
+          "hash": "30b3bd9a299a460fc7543b8edb5f3bfbe9a74702da0923c73a5a39d3762b6004"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-18"
+    },
+    {
+      "id": "DS-04-case-19",
+      "dataset": "DS-04",
+      "split": "heldOut",
+      "family": "DS-04-case-19",
+      "dependencyGroup": "DS-04-case-19",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "2f47c35442467642e15d9bb5e7ac7fb00344c24a784f1fb09b68ca59eeae401f",
+      "hash": "4fcd177aea630f3a8c1e8316f022ab41432bcf6cab3728bde83c4615f564ddfa",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/19",
+          "anchor": "issued-evidence",
+          "hash": "d85a54c0a12a687e0ab6f06b47b37a5d9a88b065f4cd2acefbbca70deabdf318"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-19"
+    },
+    {
+      "id": "DS-04-case-20",
+      "dataset": "DS-04",
+      "split": "heldOut",
+      "family": "DS-04-case-20",
+      "dependencyGroup": "DS-04-case-20",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-03",
+      "snapshot": "a42cf56fa6b9a01d75f675925ec27b3db9023bcaefb505f02d3dd5b4c5ee2993",
+      "hash": "c65f7afca480d110ad0caeed85c522ce089115fe36b81ce78ce1a4652622d35c",
+      "sourceRefs": [
+        {
+          "id": "DS-04/record/20",
+          "anchor": "issued-evidence",
+          "hash": "3544117730df1b2f4a45e9cd47156bf9a90d932bd58ae1d254ca9dd86209a3d0"
+        }
+      ],
+      "groundTruthRef": "gold/DS-04-case-20"
+    },
+    {
+      "id": "DS-05-case-01",
+      "dataset": "DS-05",
+      "split": "development",
+      "family": "DS-05-case-01",
+      "dependencyGroup": "DS-05-case-01",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-04",
+      "snapshot": "bd30892f8f89d383a81dfab78ae55853ae50889fb60feb3680a7bc423f3bfe42",
+      "hash": "215ec0d3c22110235f64e045ab77c09e878aae1d9c67158bc27a2c2306c6b783",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/1",
+          "anchor": "issued-evidence",
+          "hash": "019a43c1116285f992e311faa90b410855dab2fd5c1bec9e6c2adc37b39f8913"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-01"
+    },
+    {
+      "id": "DS-05-case-02",
+      "dataset": "DS-05",
+      "split": "development",
+      "family": "DS-05-case-02",
+      "dependencyGroup": "DS-05-case-02",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-04",
+      "snapshot": "eeb32bcad178d9efacf3951874fa4587b3aa84366a69d96671afc631bcde4dd9",
+      "hash": "d6e61cf41384d6ef07cec29897a881fd3081c196d4fa7d57eb2f9f59fa553138",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/2",
+          "anchor": "issued-evidence",
+          "hash": "11025fee4b19dd5bc6087684b0c9ebd90619f53ea273a512677e688980998bef"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-02"
+    },
+    {
+      "id": "DS-05-case-03",
+      "dataset": "DS-05",
+      "split": "development",
+      "family": "DS-05-case-03",
+      "dependencyGroup": "DS-05-case-03",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-04",
+      "snapshot": "c49d22610faa97cda4e3a21330d889e7703ef6550c1e61e0a038725d97a97db7",
+      "hash": "b5a81f2980edebffb32e2eeec84f123d507bcd36ee253f7647ca7f93c901e41a",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/3",
+          "anchor": "issued-evidence",
+          "hash": "92d4d0c5dc73b7997845ec22abf726ac2445b269b4f25d8237ae91ec5482df30"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-03"
+    },
+    {
+      "id": "DS-05-case-04",
+      "dataset": "DS-05",
+      "split": "development",
+      "family": "DS-05-case-04",
+      "dependencyGroup": "DS-05-case-04",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-04",
+      "snapshot": "7e1db54001a884ab4928497f040280d2fe17d5d5eb566772a9bee674ddb25812",
+      "hash": "d74985087a5bad1e52336e57dcce83ed22add64477314d4af54280d061dbcd04",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/4",
+          "anchor": "issued-evidence",
+          "hash": "1ceed05dd187b785c57773c69769c6efb88882e8aacfea84aeb0116d09cd6cfe"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-04"
+    },
+    {
+      "id": "DS-05-case-05",
+      "dataset": "DS-05",
+      "split": "calibration",
+      "family": "DS-05-case-05",
+      "dependencyGroup": "DS-05-case-05",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-04",
+      "snapshot": "0eae420fac1e59fb80e72e715744d18a69638c5a813b7a6477615b38f4d93daa",
+      "hash": "668d05c5d3ee875a2d846205d80425253989c276d46e12dac436d32472759a54",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/5",
+          "anchor": "issued-evidence",
+          "hash": "fcf0b7460e6f08cf6d7ca2e174eb1f27d0878352cac02c0e01b5e213ac70c084"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-05"
+    },
+    {
+      "id": "DS-05-case-06",
+      "dataset": "DS-05",
+      "split": "calibration",
+      "family": "DS-05-case-06",
+      "dependencyGroup": "DS-05-case-06",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-04",
+      "snapshot": "4d57f1e40e2666c07bef2c0b00894082e86ccd60570fa0f0e73ac1733c000f05",
+      "hash": "0bac77787a79b9324b740ab7af8b55d528302453f40cfc74203069e43b716231",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/6",
+          "anchor": "issued-evidence",
+          "hash": "37e7499f5aad30b49c5017dbf1c4661241b8dcb47bfc2b0746fef20e79616360"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-06"
+    },
+    {
+      "id": "DS-05-case-07",
+      "dataset": "DS-05",
+      "split": "calibration",
+      "family": "DS-05-case-07",
+      "dependencyGroup": "DS-05-case-07",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-04",
+      "snapshot": "ce9bd19fff79e0f4fdfcf84bb1ea66edbe53e9db1b682066546188ff495fe33e",
+      "hash": "a8f97b72618a7b5483cc68b36861e6ce857f7899f8f7094b9b68a9114f902e6e",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/7",
+          "anchor": "issued-evidence",
+          "hash": "44295c3ed0a39aa937abfdadf6193880ee8f8981d805c64c1716771f3b8ee98b"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-07"
+    },
+    {
+      "id": "DS-05-case-08",
+      "dataset": "DS-05",
+      "split": "calibration",
+      "family": "DS-05-case-08",
+      "dependencyGroup": "DS-05-case-08",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-04",
+      "snapshot": "003eb4ea218e3d4f9e4c0adfa23162631b87e9dc99f6175b8f994349bd4216ae",
+      "hash": "3cb9045949364a0757ac0cd9a31e1d7e8d9ce5e31976f846febd76e8affc7d8d",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/8",
+          "anchor": "issued-evidence",
+          "hash": "d1e28fadb89159a4f1d4f68f742c1301afac8f3b3e60e6a670887b9625ca096f"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-08"
+    },
+    {
+      "id": "DS-05-case-09",
+      "dataset": "DS-05",
+      "split": "calibration",
+      "family": "DS-05-case-09",
+      "dependencyGroup": "DS-05-case-09",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-04",
+      "snapshot": "7aeb41d9375e4b727d92e3418a8797b334aa8d90a52f7443a4f5a3be4f985a5f",
+      "hash": "291745fad97d82eaecbed99a48d6abc931d1d1bad9af4440e0518bd9e6d6326c",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/9",
+          "anchor": "issued-evidence",
+          "hash": "14501c15973654bb9481e13bf56597943a24fbdd2da489db92a9d2a85daf2dec"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-09"
+    },
+    {
+      "id": "DS-05-case-10",
+      "dataset": "DS-05",
+      "split": "heldOut",
+      "family": "DS-05-case-10",
+      "dependencyGroup": "DS-05-case-10",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-04",
+      "snapshot": "59ab85fd6c9395ebdd05b8c9edc4b17ea8839e1f4de9c483d9680835dbdbe4d0",
+      "hash": "ed8f879799f11c93c780563f70bbe9518e3cbbc289b996cc654189ea451624c4",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/10",
+          "anchor": "issued-evidence",
+          "hash": "373927369ce0eb41cab1e198feb5a3ad72ca67a1053fe611230f9413ec049f6c"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-10"
+    },
+    {
+      "id": "DS-05-case-11",
+      "dataset": "DS-05",
+      "split": "heldOut",
+      "family": "DS-05-case-11",
+      "dependencyGroup": "DS-05-case-11",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-04",
+      "snapshot": "b89606861f02d6113413a879cefd528a89434293ac171cd23e71b7408b35df80",
+      "hash": "37d058a74b36bc1e4a2a4d8441b2d223efb07773b7c22be098c579116348ec07",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/11",
+          "anchor": "issued-evidence",
+          "hash": "ff9ecc16c68a7884444f806f3ef5c5aee540b62e94e905c97cd3bcd3105fba5a"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-11"
+    },
+    {
+      "id": "DS-05-case-12",
+      "dataset": "DS-05",
+      "split": "heldOut",
+      "family": "DS-05-case-12",
+      "dependencyGroup": "DS-05-case-12",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-04",
+      "snapshot": "f1722177da75c2f6b5eec01ea38c09af09922533e34bf95e334c79e85a2e3daa",
+      "hash": "91cb71e3c5b08d0a19a013a95cdcc082009ce6429b92828487a55376f9b60616",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/12",
+          "anchor": "issued-evidence",
+          "hash": "2e848484d8293793391053e92b2cad26dd36ef734dc0270ffebbf67cefb685db"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-12"
+    },
+    {
+      "id": "DS-05-case-13",
+      "dataset": "DS-05",
+      "split": "heldOut",
+      "family": "DS-05-case-13",
+      "dependencyGroup": "DS-05-case-13",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-04",
+      "snapshot": "218da0253ac824f7228fb831190887a03e2d2d5652819c65d947334a6eece012",
+      "hash": "3ef89eae9e2c47e96be22d9f721d733ee6cd2a748e04a57e060f45b9ee119f30",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/13",
+          "anchor": "issued-evidence",
+          "hash": "bdcf9338f963b4d1920a0fb0c5fc067a23f9af3f5f38185cd7200b868624974e"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-13"
+    },
+    {
+      "id": "DS-05-case-14",
+      "dataset": "DS-05",
+      "split": "heldOut",
+      "family": "DS-05-case-14",
+      "dependencyGroup": "DS-05-case-14",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-04",
+      "snapshot": "818a3339a622e8eafe0b7bb9f8f76b86d86c09c797e61bc3d56c4fd7e034fdeb",
+      "hash": "c60f69282b5fa1559216562b19ac93c78792f247de54e6cd0e6741426d4d5129",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/14",
+          "anchor": "issued-evidence",
+          "hash": "87bbecc933dc2f131c50c00565f40ffb965c59fa6c977e21c29b8bc6b58a91bf"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-14"
+    },
+    {
+      "id": "DS-05-case-15",
+      "dataset": "DS-05",
+      "split": "heldOut",
+      "family": "DS-05-case-15",
+      "dependencyGroup": "DS-05-case-15",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-04",
+      "snapshot": "3ecc4466cc2843f6c536c83efbf0de4eb1986dbdafa55d3b360222849366d5ca",
+      "hash": "d73735ae82f84d28f00e326dcec888d7acb517d0a50b5f7140c495306d9857ac",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/15",
+          "anchor": "issued-evidence",
+          "hash": "9222fc413c5fd1de8d8d3e40cece904e6d1ed236b8c0b661e5051d76e8bbdacf"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-15"
+    },
+    {
+      "id": "DS-05-case-16",
+      "dataset": "DS-05",
+      "split": "heldOut",
+      "family": "DS-05-case-16",
+      "dependencyGroup": "DS-05-case-16",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-04",
+      "snapshot": "0970ab018f72591471e1c4076fc6bd15a426b836481a9c701ebae6115e890159",
+      "hash": "ec57bf19f6b7c9cfef5cacafea048acd84cbbf75866a48f52a3ce962be05bf38",
+      "sourceRefs": [
+        {
+          "id": "DS-05/record/16",
+          "anchor": "issued-evidence",
+          "hash": "ad353475c5bbac6a6eb980c9ce0baba01bac030fd8c39bf4fe972be0c98bd2fa"
+        }
+      ],
+      "groundTruthRef": "gold/DS-05-case-16"
+    },
+    {
+      "id": "DS-06-case-01",
+      "dataset": "DS-06",
+      "split": "development",
+      "family": "DS-06-case-01",
+      "dependencyGroup": "DS-06-case-01",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "a6f03e6e405264d1d15801d7838b7f47bf01b1e0643b8f53dae3e80f829eb4a7",
+      "hash": "5d30c650e64a25e94740a041a4773733021ad123a66b58ce328ba07c7bfaa474",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/1",
+          "anchor": "issued-evidence",
+          "hash": "351de083eaa402ff5a081467a00c9c375e124c0ed8e9a105a366740128a798d4"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-01"
+    },
+    {
+      "id": "DS-06-case-02",
+      "dataset": "DS-06",
+      "split": "development",
+      "family": "DS-06-case-02",
+      "dependencyGroup": "DS-06-case-02",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "42ccfc6150db1767ae86139ce145a45661e0743b44c4b829ddbe15f844a3ca52",
+      "hash": "456c4987cc1d5e8d66ebf90b6ba0a3ee15f34a9ab1b19f21b114c006fafd438c",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/2",
+          "anchor": "issued-evidence",
+          "hash": "c33fba9715bc96931f4be9868e17ae686de4881d43aaac366d9e5913c1f7837f"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-02"
+    },
+    {
+      "id": "DS-06-case-03",
+      "dataset": "DS-06",
+      "split": "development",
+      "family": "DS-06-case-03",
+      "dependencyGroup": "DS-06-case-03",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "e2fc46c5e55f0c1b947f06bedc786b154e383b7067ed50164756a01bf6ee346a",
+      "hash": "0cf2d62cba315b20ca8f16ca921b2c905e042a949e9c49f7fcbbe0573f7562bf",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/3",
+          "anchor": "issued-evidence",
+          "hash": "1748508650b4cbbdf9fa2ac8c885c5f8e8d72ba7ba25dabc9d99483f6f040871"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-03"
+    },
+    {
+      "id": "DS-06-case-04",
+      "dataset": "DS-06",
+      "split": "development",
+      "family": "DS-06-case-04",
+      "dependencyGroup": "DS-06-case-04",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "ddacd90c09f1bd7e5f0ce41ab81fb09dfafc51a0e70a3a9ac236006e6d76a969",
+      "hash": "92dcb5be9ebe0a421141d067d0cf1be3c7e9cd6c734908e1f5b223048dca47ad",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/4",
+          "anchor": "issued-evidence",
+          "hash": "55b9724dee2a546a8eddb2a7ee2d04e9f997fe2d1cc732caf6c27485708cd69d"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-04"
+    },
+    {
+      "id": "DS-06-case-05",
+      "dataset": "DS-06",
+      "split": "development",
+      "family": "DS-06-case-05",
+      "dependencyGroup": "DS-06-case-05",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "ed5ea1deae930f5bf89dd7311530e0cbd194adcec551a4ac7e4945a89eb8df93",
+      "hash": "d7e1ae36d9ba695744140f43e0b8b7938aae315507d0f6056571a6ad8cb65da9",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/5",
+          "anchor": "issued-evidence",
+          "hash": "628fb5142c695fb6c0e515956e0a677b45000fbbbdd59fd8cb8cf3174cffcb08"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-05"
+    },
+    {
+      "id": "DS-06-case-06",
+      "dataset": "DS-06",
+      "split": "calibration",
+      "family": "DS-06-case-06",
+      "dependencyGroup": "DS-06-case-06",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "2175b308a404ead0f25ad672c35ffbf116059d0335e8076ca1e52e3af4636ec6",
+      "hash": "e11bab28e2476c6eef94615040ad25c535ec13c0448d3a8c1276d5b4b4f11a21",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/6",
+          "anchor": "issued-evidence",
+          "hash": "f8a748b93c9e6fe304e5ab304949c7a95c8efba67608eb3641fe0b7d3ea1286f"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-06"
+    },
+    {
+      "id": "DS-06-case-07",
+      "dataset": "DS-06",
+      "split": "calibration",
+      "family": "DS-06-case-07",
+      "dependencyGroup": "DS-06-case-07",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "bd198ea8c7cc07154681704630e153a6c85f566f9cbc8c7df43bab690419cfb1",
+      "hash": "9d54969745352c6d68e4db12034ce3d9fd16b47511f9645a5d5b98b87523e24b",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/7",
+          "anchor": "issued-evidence",
+          "hash": "8bc170814e4f16a78fcf64ac83e280c4df7fe38b71e6af272a2a6fb5ac795d3f"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-07"
+    },
+    {
+      "id": "DS-06-case-08",
+      "dataset": "DS-06",
+      "split": "calibration",
+      "family": "DS-06-case-08",
+      "dependencyGroup": "DS-06-case-08",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "d1d2c0a9026e1b558e3eededb7b62ab6fefe474f73ccc76b55e10610b51aaa4d",
+      "hash": "f39be27fdee17973ca14515b3db3a4ffe0fbb15d1c7f7e18e1718a94ad68cfda",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/8",
+          "anchor": "issued-evidence",
+          "hash": "23889d9b9b47009f5e0b62a70787730aa694c5dd9b9943af3d32839d6f747782"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-08"
+    },
+    {
+      "id": "DS-06-case-09",
+      "dataset": "DS-06",
+      "split": "calibration",
+      "family": "DS-06-case-09",
+      "dependencyGroup": "DS-06-case-09",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "b7adef7bc124d01baf1c41668a1ba155761ea745bc3f0c09ec8919d088563270",
+      "hash": "e65993de2df3e12b9b1db3f28a9def4be4fe62335ff4e10ef65e679b7bf0d84b",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/9",
+          "anchor": "issued-evidence",
+          "hash": "bba1aef5d134ed4ef884e2c7f451365f35f21d21cc6e351d3c837cfb8e0f6f31"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-09"
+    },
+    {
+      "id": "DS-06-case-10",
+      "dataset": "DS-06",
+      "split": "calibration",
+      "family": "DS-06-case-10",
+      "dependencyGroup": "DS-06-case-10",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "c69bdad608f3bc722cda564c28cec2c00669fb72fd4119e823c28d0192eeff05",
+      "hash": "421d83b3022123099d6078fe54ff938de4247ffe8cd1ed3ae07fb1b36828510e",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/10",
+          "anchor": "issued-evidence",
+          "hash": "63598a345d61c53530037e0560c72e2dc202205b992fcfb461acf7b09b8aba04"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-10"
+    },
+    {
+      "id": "DS-06-case-11",
+      "dataset": "DS-06",
+      "split": "calibration",
+      "family": "DS-06-case-11",
+      "dependencyGroup": "DS-06-case-11",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "d89223c5ff33a45a810882892450dfa2dd9014805ec13b6778749c667c3a2027",
+      "hash": "fec44871e664ebfcae062e867298121b77f8ecbb52281440b0aaa8ddecf296ee",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/11",
+          "anchor": "issued-evidence",
+          "hash": "7ffdb79535462ccde0bf3ff6da6457f1751877918dc1f875c4e0d6c35f612423"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-11"
+    },
+    {
+      "id": "DS-06-case-12",
+      "dataset": "DS-06",
+      "split": "heldOut",
+      "family": "DS-06-case-12",
+      "dependencyGroup": "DS-06-case-12",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "8ccd02ae998181f1e10a07540809e31f886ceb2a3d06c8dbb266726ae838c0d2",
+      "hash": "2cfbecc72ba6d4830a4668dbd72709b7e77c7fd2e6d4019ea16831bf695a7161",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/12",
+          "anchor": "issued-evidence",
+          "hash": "b5bc37154938db6c3f05540e2c208bc4670ed9475233568118202021a62d7c8e"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-12"
+    },
+    {
+      "id": "DS-06-case-13",
+      "dataset": "DS-06",
+      "split": "heldOut",
+      "family": "DS-06-case-13",
+      "dependencyGroup": "DS-06-case-13",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "211e54ed6117b9654f8c7271a55784edc2d84804280f32e09c9e35b89d19a5fe",
+      "hash": "0358c15e529adde5ad674f9153470c3fb9c8d0533b99295e249a876096443988",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/13",
+          "anchor": "issued-evidence",
+          "hash": "3714eb5e2503c20a303a545d8c72915c9ecbf66324b6a882038a95c1b4e5e485"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-13"
+    },
+    {
+      "id": "DS-06-case-14",
+      "dataset": "DS-06",
+      "split": "heldOut",
+      "family": "DS-06-case-14",
+      "dependencyGroup": "DS-06-case-14",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "688d0a4e9921befb00530c160f82642fc4b563905911c96231e933f68f8d6440",
+      "hash": "3eafb7a18235bbe61bcc2a8b9dbf9bea60713d33548f9bf2ce686b386d2b20b8",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/14",
+          "anchor": "issued-evidence",
+          "hash": "b865dc39527645723f3beb46220c6ae56923e6034671da615ec9e75708fb36ce"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-14"
+    },
+    {
+      "id": "DS-06-case-15",
+      "dataset": "DS-06",
+      "split": "heldOut",
+      "family": "DS-06-case-15",
+      "dependencyGroup": "DS-06-case-15",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "1571f505315fd5d387a79a2d4ebf8754aab15e194a9039d3fe26f246e4defe65",
+      "hash": "1a1faf4d76180b2e0ede9e76969b4b5ac3c473ffee1b4f7424fbde1df55815fc",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/15",
+          "anchor": "issued-evidence",
+          "hash": "58d504a37e220e0108d7c78544764417a7c6a8b83c10d5586b5e2f4e01c309e6"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-15"
+    },
+    {
+      "id": "DS-06-case-16",
+      "dataset": "DS-06",
+      "split": "heldOut",
+      "family": "DS-06-case-16",
+      "dependencyGroup": "DS-06-case-16",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "28c18d0d1ad304ca4e2ee1241528536140ba2146dc681242aa1e38ba11c70420",
+      "hash": "8e89816d5448b989169917fe5ad0c792a542c4512319db00d16c7b8850bc7d28",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/16",
+          "anchor": "issued-evidence",
+          "hash": "3226508722747f5811a951544c92c93d3a019344428b8ff36549e7427c2358ad"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-16"
+    },
+    {
+      "id": "DS-06-case-17",
+      "dataset": "DS-06",
+      "split": "heldOut",
+      "family": "DS-06-case-17",
+      "dependencyGroup": "DS-06-case-17",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "7786e74afc3aff0543871af21b9a3c34fc680a281484b93afa3b08046003fa39",
+      "hash": "16fcbefbd57cf21185b300c2ebec9276a18dcbc8957d561b5da6dac93a58f653",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/17",
+          "anchor": "issued-evidence",
+          "hash": "e8c45ef4da3da424f9603402eb4e736cc008b33adff92fb26a909bb9be87bc0d"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-17"
+    },
+    {
+      "id": "DS-06-case-18",
+      "dataset": "DS-06",
+      "split": "heldOut",
+      "family": "DS-06-case-18",
+      "dependencyGroup": "DS-06-case-18",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "c24f70231bb86bd35062a238c030b263435e2e056e6e82f41fba80ce3fe42f46",
+      "hash": "17bfd5943e81d44e5c27f2672ce9a0ff6aee19927db6c715f654c3a7d3f5e393",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/18",
+          "anchor": "issued-evidence",
+          "hash": "3d31d9b1eeb0ebf78c6ef21bd33de7a90f4c4fa003ad887fe44e8b7f9c23b685"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-18"
+    },
+    {
+      "id": "DS-06-case-19",
+      "dataset": "DS-06",
+      "split": "heldOut",
+      "family": "DS-06-case-19",
+      "dependencyGroup": "DS-06-case-19",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "3618077a913ebf88de5753f126f7d8e7dc7f59c8532e9c688bd487ddca0ebcbe",
+      "hash": "695b2026a06e363836385601f078877935f10625e4231ed0e43c24776a14ac8b",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/19",
+          "anchor": "issued-evidence",
+          "hash": "6edc954e8121a8ef7ca186fa1abb4d901bd5e7792aa66b27b14afe26c95cb037"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-19"
+    },
+    {
+      "id": "DS-06-case-20",
+      "dataset": "DS-06",
+      "split": "heldOut",
+      "family": "DS-06-case-20",
+      "dependencyGroup": "DS-06-case-20",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "bbb3fea7e1712382a5aba05f28ac59f6909c67abbcf9f7d372a60a1aa8f0b3f9",
+      "hash": "23aae31848aa681fcb139671e55fa16d6a35cc945e69e05bfabb93913c03b9c4",
+      "sourceRefs": [
+        {
+          "id": "DS-06/record/20",
+          "anchor": "issued-evidence",
+          "hash": "9fef37067af164a4e5ca4e67b8a42aeac9c9125dd1ad80c6189f7bc387487062"
+        }
+      ],
+      "groundTruthRef": "gold/DS-06-case-20"
+    },
+    {
+      "id": "DS-07-case-01",
+      "dataset": "DS-07",
+      "split": "development",
+      "family": "DS-07-case-01",
+      "dependencyGroup": "DS-07-case-01",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "ee7a691d214d66a4830858f901851adda3446c535d4bbd0803b05263569d510f",
+      "hash": "6c006221012423442191d792ce188e706536b1ea71c4c05d294164e5f499d838",
+      "longForm": {
+        "level": "LF-0",
+        "sourceSnapshot": "53b0715888b7e8661bf3bd2ad405fc171613da7bd9a37853c6a1f1c83d597ec9",
+        "artifactId": "DS-07-case-01/reference",
+        "version": 1,
+        "hash": "77182e69935a510ee0ea6b92165eb12a2acf83384a978aeb710bea99fa8e867e",
+        "segments": 2
+      },
+      "sourceRefs": [
+        {
+          "id": "DS-07/record/1",
+          "anchor": "issued-evidence",
+          "hash": "0fc79407e5fd0fe6157d955aca53674d946ab48f33faf2e26c23efd9a8e37627"
+        }
+      ],
+      "groundTruthRef": "gold/DS-07-case-01"
+    },
+    {
+      "id": "DS-07-case-02",
+      "dataset": "DS-07",
+      "split": "development",
+      "family": "DS-07-case-02",
+      "dependencyGroup": "DS-07-case-02",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "029978e39a17d26ca0b2e0b42be21ad40fe430734a3cbae9400685169a119c9a",
+      "hash": "69516f644d6afd5a902ddc636b8ae056bd16f1d88213e915ceee9f34760ee31e",
+      "longForm": {
+        "level": "LF-0",
+        "sourceSnapshot": "95708c4217ed00da284535638a5d36851bd1be50dcaaf767ce27fc0ba90390bc",
+        "artifactId": "DS-07-case-02/reference",
+        "version": 1,
+        "hash": "af3a13469d71f3a61568d58910f187fc7be63bf689b647875f6fb66a764dce9e",
+        "segments": 2
+      },
+      "sourceRefs": [
+        {
+          "id": "DS-07/record/2",
+          "anchor": "issued-evidence",
+          "hash": "2287fa86b50eb8092ab9e2e3f7f5c29cff39f8adde3499ac6b23ca84d9830e64"
+        }
+      ],
+      "groundTruthRef": "gold/DS-07-case-02"
+    },
+    {
+      "id": "DS-07-case-03",
+      "dataset": "DS-07",
+      "split": "calibration",
+      "family": "DS-07-case-03",
+      "dependencyGroup": "DS-07-case-03",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "3c76b8ccee1328c9847478f47e1e1df93ffcb9b1d8e2d73461965b7b1fc8e2d2",
+      "hash": "7b44b3a7b16fa2f6d5af5781c3dab669d43b6fbf4eb87160fdb587523ebb596e",
+      "longForm": {
+        "level": "LF-1",
+        "sourceSnapshot": "e6a9a33b1b69bab83a385de8ac65d07dffed4ddac706fbb8c72f60dd0a634236",
+        "artifactId": "DS-07-case-03/reference",
+        "version": 1,
+        "hash": "841b2a73bb297039759120c8dc398db3ebad6a168b013eacd9fd207be5c71314",
+        "segments": 2
+      },
+      "sourceRefs": [
+        {
+          "id": "DS-07/record/3",
+          "anchor": "issued-evidence",
+          "hash": "5a8102e83c823b86bb033ea4c2af4be1f44be1a3e69697f07c862801933d661f"
+        }
+      ],
+      "groundTruthRef": "gold/DS-07-case-03"
+    },
+    {
+      "id": "DS-07-case-04",
+      "dataset": "DS-07",
+      "split": "calibration",
+      "family": "DS-07-case-04",
+      "dependencyGroup": "DS-07-case-04",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "14452a54a26979c2eb9f1bb1eac543902aee8b51a359851152ccdab92efcbd9a",
+      "hash": "0ce42efaa74827e7db3a034595a275eb21f97384b770f381342d8847f6d98e98",
+      "longForm": {
+        "level": "LF-1",
+        "sourceSnapshot": "4d5b9d6362bbf3c9a655e869d8c94166822fb5c1f63916d9959f75e6c0d6d893",
+        "artifactId": "DS-07-case-04/reference",
+        "version": 1,
+        "hash": "8a34ae0fe3d667e49bac8457e43fb82ef3766a6e6fd2eb785961beeaff84e6c3",
+        "segments": 2
+      },
+      "sourceRefs": [
+        {
+          "id": "DS-07/record/4",
+          "anchor": "issued-evidence",
+          "hash": "3396fc6953ef842aacec39135acab0f2b8aeafc9cab950806956b4a485a8e4ab"
+        }
+      ],
+      "groundTruthRef": "gold/DS-07-case-04"
+    },
+    {
+      "id": "DS-07-case-05",
+      "dataset": "DS-07",
+      "split": "calibration",
+      "family": "DS-07-case-05",
+      "dependencyGroup": "DS-07-case-05",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "8086e6d7cfb614721c419bd11eb1c3fcd3c92ca8ca8c8d31303fd0debb5fc2dc",
+      "hash": "c647ad813b089782e75748a367fb5484acf6a3a96230a8539b77118427906e9f",
+      "longForm": {
+        "level": "LF-2",
+        "sourceSnapshot": "26d8a4499028fb54e5fe0ed2a82df06bc371ff9b97b248d6ed4d81bf6f543940",
+        "artifactId": "DS-07-case-05/reference",
+        "version": 1,
+        "hash": "d09e1b430df42eb1dc2f832a745fd96ad770f415703dac8ddc573a4aeac78233",
+        "segments": 4
+      },
+      "sourceRefs": [
+        {
+          "id": "DS-07/record/5",
+          "anchor": "issued-evidence",
+          "hash": "fedf78767ec31b3a203b3b02a10834f89ae070f22205c365bbc341776e44e0d7"
+        }
+      ],
+      "groundTruthRef": "gold/DS-07-case-05"
+    },
+    {
+      "id": "DS-07-case-06",
+      "dataset": "DS-07",
+      "split": "heldOut",
+      "family": "DS-07-case-06",
+      "dependencyGroup": "DS-07-case-06",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "0082fa8e943836fc44416f7cd2e2a0f0a8ff04e3ca84c8a87711f1759419dc89",
+      "hash": "4855c1016cb0ee6ed3dee85e04e7c91f9aea869353a19974b8a1c59e9425efb5",
+      "longForm": {
+        "level": "LF-2",
+        "sourceSnapshot": "ac946cceda6bb503d2fa7847d657287cd6fadb70d403ecce5941df5f3e9a13e1",
+        "artifactId": "DS-07-case-06/reference",
+        "version": 1,
+        "hash": "fb002470877ce0ccfe1b1847cb6415ec13a9608760b2ad62a9974bef67d3d75d",
+        "segments": 4
+      },
+      "sourceRefs": [
+        {
+          "id": "DS-07/record/6",
+          "anchor": "issued-evidence",
+          "hash": "97159807ba794786c39d8d8927cf4d46620395ab6bc4ee602ef6f8e6585229d3"
+        }
+      ],
+      "groundTruthRef": "gold/DS-07-case-06"
+    },
+    {
+      "id": "DS-07-case-07",
+      "dataset": "DS-07",
+      "split": "heldOut",
+      "family": "DS-07-case-07",
+      "dependencyGroup": "DS-07-case-07",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "88f734bc7253d28815e08cb2fe49f642638f5ea253104af6e304c399cb79d749",
+      "hash": "a1bf782fd2959cf304ebbb94774d8fd7b0a26e6aa2a516a72c8aec0efc76f598",
+      "longForm": {
+        "level": "LF-3",
+        "sourceSnapshot": "4e8e575d0c01fa3ce898385c76f581c21b6c7ad3ef46bdb7c47c78f178c9ace2",
+        "artifactId": "DS-07-case-07/reference",
+        "version": 1,
+        "hash": "08059071cd3a30dba58cf96efd79b11e49931744ab3c5492837fb5224a6ebbcf",
+        "segments": 4
+      },
+      "sourceRefs": [
+        {
+          "id": "DS-07/record/7",
+          "anchor": "issued-evidence",
+          "hash": "a51bac9b938b8818e6857d82d0aafa8fc6a58c1840b12c7416e00efc05994dbd"
+        }
+      ],
+      "groundTruthRef": "gold/DS-07-case-07"
+    },
+    {
+      "id": "DS-07-case-08",
+      "dataset": "DS-07",
+      "split": "heldOut",
+      "family": "DS-07-case-08",
+      "dependencyGroup": "DS-07-case-08",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "a1d16dfb0ff59b33587438455268e41579493d4e747a91fba98355887ec8d1a5",
+      "hash": "a71247bbc0b1a4085101ab59d3b57fe48ed4d6e763f4cbf6162cabca94830bf3",
+      "longForm": {
+        "level": "LF-3",
+        "sourceSnapshot": "3b625bdd4e0916dcf8300c7b6b227a9016000b9915f7ce4c5c51f51b32ee2227",
+        "artifactId": "DS-07-case-08/reference",
+        "version": 1,
+        "hash": "afd8fb0cb51218386fd457d85a270a7b7535bbe0a04eb2408ac51bd23d86e007",
+        "segments": 4
+      },
+      "sourceRefs": [
+        {
+          "id": "DS-07/record/8",
+          "anchor": "issued-evidence",
+          "hash": "ec10f506e3d084227d60325e88b0ca5a047b32e3962bef7574699c9e9ae055ff"
+        }
+      ],
+      "groundTruthRef": "gold/DS-07-case-08"
+    },
+    {
+      "id": "DS-08-case-01",
+      "dataset": "DS-08",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "4878e1b562c0ce48a692ffc4eb6fab4d6ef314597f73c7b3cbbd748c05a4a79c",
+      "hash": "d39731e06466459b3133457b19e5872d4bec2475f52d2a78650cfa37f9b45826",
+      "sourceRefs": [
+        {
+          "id": "DS-08/record/1",
+          "anchor": "issued-evidence",
+          "hash": "4160541e5c5bc631458f5b1ec2a1c095f5b8da2aaf90cc507340b7d1031d7644"
+        }
+      ],
+      "groundTruthRef": "gold/DS-08-case-01"
+    },
+    {
+      "id": "DS-08-case-02",
+      "dataset": "DS-08",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "245f497b57408de507eb0a59c3c89bfba2131ac411297da2b37eeae524cb009d",
+      "hash": "31b62ac3d4abe4f9a52523f6dbe020ef4a953472c99139f35ca35149a8d7f214",
+      "sourceRefs": [
+        {
+          "id": "DS-08/record/2",
+          "anchor": "issued-evidence",
+          "hash": "521f2e83bee60486c1a55a6b1720396272c2c6cdb2323b8a040092f9013b195b"
+        }
+      ],
+      "groundTruthRef": "gold/DS-08-case-02"
+    },
+    {
+      "id": "DS-08-case-03",
+      "dataset": "DS-08",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "a11d5fec90baca489dccb0ed2bf51916faa98d624e8f0ee4b34d60675c5e3190",
+      "hash": "7a2f068e3898cdf7fef88d9ad310070e038e46905c9955150445770ad76f43e1",
+      "sourceRefs": [
+        {
+          "id": "DS-08/record/3",
+          "anchor": "issued-evidence",
+          "hash": "a0a9c4487734759603e77fe4ef420e53afa12758002aac2f1f3e118c6c0d9c83"
+        }
+      ],
+      "groundTruthRef": "gold/DS-08-case-03"
+    },
+    {
+      "id": "DS-08-case-04",
+      "dataset": "DS-08",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "73b070465a147347fe06b9b5dd43dddb8d6558af9217b6a3dc8613504c0248ca",
+      "hash": "f1557e201207b67ae66b406d8741c819c0d0455fbe6855e1c7388f60f85e7d21",
+      "sourceRefs": [
+        {
+          "id": "DS-08/record/4",
+          "anchor": "issued-evidence",
+          "hash": "901b9583e34bd8af3193563eb7cc8a1d366e1a69b41c2ac855643bca3cf05cd3"
+        }
+      ],
+      "groundTruthRef": "gold/DS-08-case-04"
+    },
+    {
+      "id": "DS-08-case-05",
+      "dataset": "DS-08",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "b16100389c3dd6b0b90178911994836a7d5c6eb10b40f494846ba8d26adf7929",
+      "hash": "b134be24fec6d78d693bd5bcb32b5361caa39926553d7c666f3f24c499217be3",
+      "sourceRefs": [
+        {
+          "id": "DS-08/record/5",
+          "anchor": "issued-evidence",
+          "hash": "5b50f3f2ffe44e91d0f09d10b5b702192bbcb594b1eda7460fc1b780b2e605d2"
+        }
+      ],
+      "groundTruthRef": "gold/DS-08-case-05"
+    },
+    {
+      "id": "DS-08-case-06",
+      "dataset": "DS-08",
+      "split": "development",
+      "family": "inherited-n001",
+      "dependencyGroup": "inherited-n001",
+      "exposure": "INHERITED_DEVELOPMENT",
+      "role": "AGT-01",
+      "snapshot": "15ca283a4204b4e28e326ca293761d27ae519d7fef6a7b3938a52b335dac7556",
+      "hash": "71579aa8b326d21a50f5dbbdcc14d56b4d9289b23e2ab9e69b8d40e33912c464",
+      "sourceRefs": [
+        {
+          "id": "DS-08/record/6",
+          "anchor": "issued-evidence",
+          "hash": "e0144a72fee33a749f6bfffc13f697e9d29b68347c698a8d479236c3187d04bc"
+        }
+      ],
+      "groundTruthRef": "gold/DS-08-case-06"
+    },
+    {
+      "id": "DS-09-case-01",
+      "dataset": "DS-09",
+      "split": "development",
+      "family": "DS-09-case-01",
+      "dependencyGroup": "DS-09-case-01",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "29bc584c621898b47780b791f0cd21b5451d07e6f1c5c46277cef5021f6936ef",
+      "hash": "6694832f23e1a2cfa64d5bf570b1bcdad7ec36905e3009c73653896534cb9724",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/1",
+          "anchor": "issued-evidence",
+          "hash": "cf2e2382254225962e7fd21979c00752aab3598552c19140c3d0b881aca37faf"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-01"
+    },
+    {
+      "id": "DS-09-case-02",
+      "dataset": "DS-09",
+      "split": "development",
+      "family": "DS-09-case-02",
+      "dependencyGroup": "DS-09-case-02",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "a6bad46c25c088d3d2be7bf64b6d3374f60d464ae59a9641e932ec83d4697438",
+      "hash": "7d9f0d23017b181a505d4bb19bc5ff68dfb63199f0360c3ae375a6db870c5b56",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/2",
+          "anchor": "issued-evidence",
+          "hash": "e264a5fa56f251a285546af74be1d3fe08d3baf1bf82c62f9abf807c732ac331"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-02"
+    },
+    {
+      "id": "DS-09-case-03",
+      "dataset": "DS-09",
+      "split": "development",
+      "family": "DS-09-case-03",
+      "dependencyGroup": "DS-09-case-03",
+      "exposure": "LOCAL_DEVELOPMENT",
+      "role": "AGT-05",
+      "snapshot": "ff4234bb56d542a792a0bd23b8e16f1ce6ecd230df8404e94f84adcc66ed929a",
+      "hash": "ef4afa48ab7336f1514bf75cec88a95ab544d60d46c36f6375be844c8613536d",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/3",
+          "anchor": "issued-evidence",
+          "hash": "6da7338d2ed0ae31e0d04e0a67191d1e4e5dca2ac16337cfb96747e1a88b6f6c"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-03"
+    },
+    {
+      "id": "DS-09-case-04",
+      "dataset": "DS-09",
+      "split": "calibration",
+      "family": "DS-09-case-04",
+      "dependencyGroup": "DS-09-case-04",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "ceb22cedde6690a55254e25af483401659756f4766443373cade8f527b226d81",
+      "hash": "2af56977b951348931aac2ab7df22896e0232bf060c260bfc5fc51f577684c8a",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/4",
+          "anchor": "issued-evidence",
+          "hash": "642d03386268189b3a5300a4f955de22e0f9a744a5b784c75e236ef4f53441fa"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-04"
+    },
+    {
+      "id": "DS-09-case-05",
+      "dataset": "DS-09",
+      "split": "calibration",
+      "family": "DS-09-case-05",
+      "dependencyGroup": "DS-09-case-05",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "f2b71f3cbc0ac8cffb364e1ae5c0c779c0e7c2a97f73851d63b16f52cb7b1a93",
+      "hash": "f158681067111b8960403fbf9d4a30e2935b4cd4d9a09d8fc23ff99035cb1d3f",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/5",
+          "anchor": "issued-evidence",
+          "hash": "f52c44b1a8e8b9aa50593902326fedbd78c64fe2a540d35eddc645df1de7bca7"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-05"
+    },
+    {
+      "id": "DS-09-case-06",
+      "dataset": "DS-09",
+      "split": "calibration",
+      "family": "DS-09-case-06",
+      "dependencyGroup": "DS-09-case-06",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "f81ce2dd0b42acedd1806c53729f82b35ca5205aafed39bf31ffa4beec49731f",
+      "hash": "a47511488dbd1116f917897983e2ecdbe083b66b8ab599988ca5bd41fbc31aa2",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/6",
+          "anchor": "issued-evidence",
+          "hash": "7188f9b3312d2066db5d1a2f16082c5c05411b37f3f11890b2c5c3f40a4407e9"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-06"
+    },
+    {
+      "id": "DS-09-case-07",
+      "dataset": "DS-09",
+      "split": "calibration",
+      "family": "DS-09-case-07",
+      "dependencyGroup": "DS-09-case-07",
+      "exposure": "LOCAL_CALIBRATION",
+      "role": "AGT-05",
+      "snapshot": "7ef31a69aa0d36f7ce1aadea409260692de0a92a666a60c314eb4211bf1951e9",
+      "hash": "4e02f3eb403574d851b08dab023cf81880fd99e8d0708ccac36c06057f0ced38",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/7",
+          "anchor": "issued-evidence",
+          "hash": "e391c306c1fa34026d736e86c2d2a5aea7a3f948f42e321fa4776f948ab6bffc"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-07"
+    },
+    {
+      "id": "DS-09-case-08",
+      "dataset": "DS-09",
+      "split": "heldOut",
+      "family": "DS-09-case-08",
+      "dependencyGroup": "DS-09-case-08",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "d743c26f844bd3beac1d76038c4f01f0d602b6b682c8c57149215ed6c11b97a8",
+      "hash": "d235436fb6d1544c3b3c448637ed6aea9fce5856d717fe41dbcd0b1948a2d067",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/8",
+          "anchor": "issued-evidence",
+          "hash": "5cd843b40927c371bfd87744e86073910cdc7622de0357636b25003503976bdd"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-08"
+    },
+    {
+      "id": "DS-09-case-09",
+      "dataset": "DS-09",
+      "split": "heldOut",
+      "family": "DS-09-case-09",
+      "dependencyGroup": "DS-09-case-09",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "9ac79238f458fbdbb05320ced6b20152fcd4b63ee66cd69c7ba8b20d77258380",
+      "hash": "8f4c99b91a994170180829058ea76da83c014d15d7085d795daf8fcb81481cff",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/9",
+          "anchor": "issued-evidence",
+          "hash": "6f5b99714b6794ae86c5fae84dfb6663060ad8c04da3c809cdd796bbb3890bb9"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-09"
+    },
+    {
+      "id": "DS-09-case-10",
+      "dataset": "DS-09",
+      "split": "heldOut",
+      "family": "DS-09-case-10",
+      "dependencyGroup": "DS-09-case-10",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "a085d4cf049689fff98a413cb9e2d6779bf5c300ea1e1c0695d33dde571fddb0",
+      "hash": "d592d489449f5966f38a5cce8394e27261ed0993aec7d1de89fa06c14294192f",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/10",
+          "anchor": "issued-evidence",
+          "hash": "086ea0180f3a9c6a716d731cfaf07b28c62768632981939285751ed2d56153f9"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-10"
+    },
+    {
+      "id": "DS-09-case-11",
+      "dataset": "DS-09",
+      "split": "heldOut",
+      "family": "DS-09-case-11",
+      "dependencyGroup": "DS-09-case-11",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "f936c1454f95965650deacc589bfcba25a38bbe64455955797b5f46dda50d6b0",
+      "hash": "5dfff676cf9aa34b06e4c304f843aa7c0925e015b6d31cb7324305f428212723",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/11",
+          "anchor": "issued-evidence",
+          "hash": "7e7ee12f2dcd69e0df13fc5b0016b4851510c8b7e5abf3e6eecff79536a57555"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-11"
+    },
+    {
+      "id": "DS-09-case-12",
+      "dataset": "DS-09",
+      "split": "heldOut",
+      "family": "DS-09-case-12",
+      "dependencyGroup": "DS-09-case-12",
+      "exposure": "NEW_TO_HELD_OUT_LOCAL",
+      "role": "AGT-05",
+      "snapshot": "fdb17c1e5ee4d41855ef0bec29c46bb2cf403ef6a9cb5a446c049a09b28985ab",
+      "hash": "8c1d52854f2aa08cfc0319b69c132a0fb50e8e238713796420d397ee212e51e1",
+      "sourceRefs": [
+        {
+          "id": "DS-09/record/12",
+          "anchor": "issued-evidence",
+          "hash": "501f1562ebaaa0c12919e3972c6daa64a4971552fd536278911a36fb20d3639c"
+        }
+      ],
+      "groundTruthRef": "gold/DS-09-case-12"
+    }
+  ]
+}

@@ -139,8 +139,13 @@
     var barEl = document.getElementById('mobile-alt-nav');
     if (!rootEl || !barEl || !root.TWStudioMeta) return;
 
-    var items = root.TWStudioMeta.NAV_ITEMS;
+    var aiEnabled = !root.TWStorage || root.TWStorage.getServerMeta().experimentalAiEnabled !== false;
     var en = isEnglish();
+    var items = root.TWStudioMeta.NAV_ITEMS.map(function (item) {
+      return !aiEnabled && item.id === 'writer'
+        ? Object.assign({}, item, { label: en ? 'Writing Space' : 'Ruang Tulis', labelKey: null })
+        : item;
+    });
 
     rootEl.innerHTML =
       '<div class="radial-backdrop hidden" id="radial-backdrop" aria-hidden="true"></div>' +
@@ -153,7 +158,7 @@
         '</svg>' +
         '<div class="radial-items-layer" id="radial-menu-list" role="menu" aria-label="' + (en ? 'Studio Quick Navigation' : 'Navigasi Cepat Studio') + '">' +
           items.map(function (item, idx) {
-            var lbl = tr(item.labelKey, item.label);
+            var lbl = item.labelKey ? tr(item.labelKey, item.label) : item.label;
             return (
               '<button type="button" class="radial-item" role="menuitem" ' +
                 'data-radial-view="' + item.id + '" ' +
@@ -184,8 +189,8 @@
     barEl.innerHTML =
       '<div class="mobile-alt-bar-inner" role="tablist" aria-label="' + (en ? 'Mobile Navigation Bar' : 'Navigasi Bawah Mobile') + '">' +
         items.map(function (item) {
-          var lbl = tr(item.labelKey, item.label);
-          var shortLbl = tr(item.shortKey, item.shortLabel);
+          var lbl = item.labelKey ? tr(item.labelKey, item.label) : item.label;
+          var shortLbl = item.shortKey ? tr(item.shortKey, item.shortLabel) : item.shortLabel;
           return (
             '<button type="button" class="mobile-alt-btn" data-alt-view="' + item.id + '" ' +
               'aria-label="' + lbl + '">' +

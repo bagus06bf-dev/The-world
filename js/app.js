@@ -122,12 +122,23 @@
       TWBibleView.init(this);
       TWCardsView.init(this);
       TWWriterView.init(this);
-      if (window.TWAiControlCenter) TWAiControlCenter.init(this);
-      if (window.TWAiAgentPanel) TWAiAgentPanel.init(this);
-      if (window.TWRadialNav) TWRadialNav.init(this, this.uiPrefs);
       this.bindGlobalUi();
 
       await TWStorage.detectMode();
+      var aiEnabled = TWStorage.getServerMeta().experimentalAiEnabled !== false;
+      if (aiEnabled) {
+        if (window.TWAiControlCenter) TWAiControlCenter.init(this);
+        if (window.TWAiAgentPanel) TWAiAgentPanel.init(this);
+      } else {
+        var writerNav = document.querySelector('.nav-item[data-view="writer"]');
+        if (writerNav) {
+          var plainWriterLabel = this.isEn() ? 'Writing Space' : 'Ruang Tulis';
+          writerNav.title = plainWriterLabel;
+          var lblNode = writerNav.querySelector('.nav-label');
+          if (lblNode) lblNode.textContent = plainWriterLabel;
+        }
+      }
+      if (window.TWRadialNav) TWRadialNav.init(this, this.uiPrefs);
       var redirectInfo = this.consumeAuthRedirectParams();
       this.refreshCloudAuthUi();
 

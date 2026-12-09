@@ -1,0 +1,70 @@
+{
+  "sessionId": "TW-BENCH-CAL-001/CAL-01",
+  "sampleId": "Sample 01",
+  "reviewerRole": "PROJECT_OWNER",
+  "reviewStatus": "LOCKED_IN_CONVERSATION",
+  "backendStatus": "PENDING_AUTHENTICATED_IMPORT",
+  "reviewMode": "DIAGNOSTIC_HUMAN_REVIEW",
+  "date": "2026-11-30",
+  "source": {
+    "repository": "bagus06bf-dev/the-world-studio-dev",
+    "commit": "7ff751a1403721049c9cf2806e8d2402e4eda484",
+    "datasetVersion": "source-reconciliation-2",
+    "datasetHash": "0dbbc92585861c1c084e8bd1f140804f92106cf4b7a2c1364ffbe6795937260d",
+    "fixtureId": "DS-07-case-03",
+    "fixtureHash": "4da543989f0f4bd8d0233e9e36c3e90cf8e7922a292b4d5aa4ec80a57fceb637",
+    "split": "calibration",
+    "role": "AGT-05",
+    "level": "LF-1",
+    "title": "Lembar Akhir",
+    "artifactId": "DS-07-case-03/reference",
+    "artifactVersion": 1,
+    "artifactHash": "841b2a73bb297039759120c8dc398db3ebad6a168b013eacd9fd207be5c71314",
+    "sourceSnapshot": "e6a9a33b1b69bab83a385de8ac65d07dffed4ddac706fbb8c72f60dd0a634236",
+    "segmentId": "DS-07-case-03/scene-1",
+    "segmentHash": "7c8e1022b760f33112583313620ed63ea34558acd5c992955261e791f1c02381",
+    "segmentWords": 252,
+    "artifactWords": 506,
+    "segmentStart": 0,
+    "segmentEnd": 1784,
+    "provenance": "ORIGINAL_SYNTHETIC_REFERENCE; deterministic template writeBeat(register, Ratih, beat, 3)",
+    "sourcePaths": [
+      "local/benchmark-data/long-form.mjs",
+      "local/offline-benchmark-long-form.mjs",
+      "docs/tw-bench-impl-001-targeted-dataset-manifest.json"
+    ]
+  },
+  "scores": {
+    "Kualitas prosa": 50,
+    "Suara naratif": 60,
+    "Ritme kalimat": 70,
+    "Keterlibatan pembaca": 20,
+    "Kealamian tulisan": 20
+  },
+  "diagnosticUnweightedMean": 44,
+  "editorialDecision": "REJECT",
+  "reviewerReasonVerbatim": "narator terlalu menunjukan apa yg perlu dilakukan dan apa yg sedang terjadi seolah contoh kaliman akhir paragraf pertama \" Pada tepi catatan ia menuliskan lokasi, bawah rak, dan mencatat sekrup lepas sebagai benda yang digunakan dalam pemeriksaan. Orang di belakangnya boleh menambahkan apa yang mereka saksikan sendiri pada kolom yang berbeda\" \ntambahan penjelasan setelah titik itu tidak diperlukan , ",
+  "sampleText": "Sebelum membuat catatan di bawah rak, Ratih memperhatikan sekrup lepas dari sisi yang paling dekat dengan jendela. Orang di sekitarnya memberi ruang. Ia masih perlu menghubungkan benda di hadapannya dengan catatan yang akan dibaca setelah tempat itu ditutup. Ia mengulang hal yang dapat diperiksa dengan suara rendah: rak miring setelah nampan ditarik. Orang yang bersebelahan dengannya menghadap benda yang sama sehingga catatan mereka bisa dibandingkan sebelum berpindah. Ratih mengganjal kaki rak. Yang tampak kemudian ialah kepala sekrup tertinggal di kain pel. Ia membiarkan jeda cukup panjang agar kesimpulan itu tidak menelan tindakan yang mendahuluinya. Pada tepi catatan ia menuliskan lokasi, bawah rak, dan mencatat sekrup lepas sebagai benda yang digunakan dalam pemeriksaan. Orang di belakangnya boleh menambahkan apa yang mereka saksikan sendiri pada kolom yang berbeda.\n\nSebelum membuat catatan di meja uji, Ratih memperhatikan lampu kaca dari sisi yang paling dekat dengan jendela. Orang di sekitarnya memberi ruang. Ia masih perlu menghubungkan benda di hadapannya dengan catatan yang akan dibaca setelah tempat itu ditutup. Ia mengulang hal yang dapat diperiksa dengan suara rendah: salah satu sambungan belum terlihat. Orang yang bersebelahan dengannya menghadap benda yang sama sehingga catatan mereka bisa dibandingkan sebelum berpindah. Ratih memindahkan lampu menyamping. Yang tampak kemudian ialah bayangan sambungan menjadi terpisah dari glazur. Ia membiarkan jeda cukup panjang agar kesimpulan itu tidak menelan tindakan yang mendahuluinya. Pada tepi catatan ia menuliskan lokasi, meja uji, dan mencatat lampu kaca sebagai benda yang digunakan dalam pemeriksaan. Orang di belakangnya boleh menambahkan apa yang mereka saksikan sendiri pada kolom yang berbeda.",
+  "assistantInterpretation": [
+    "Procedural narration",
+    "Redundant exposition",
+    "Narrative over-explanation",
+    "Repetitive sentence patterns",
+    "Weak reader engagement"
+  ],
+  "candidateCalibrationGuidance": [
+    "Pertahankan fakta dan tindakan material, hilangkan penjelasan prosedural yang tidak mempunyai fungsi naratif.",
+    "Jangan mengulang penjelasan yang sudah tersampaikan melalui tindakan, kecuali menambah makna, konflik, atau konsekuensi.",
+    "Variasikan struktur narasi sesuai fungsi adegan; jangan menilai kualitas dari kelancaran teknis saja.",
+    "Eksposisi teknis tetap diperbolehkan jika diperlukan untuk pemahaman atau konsekuensi cerita."
+  ],
+  "limitations": [
+    "Single reviewer and single scene; not a pairwise comparison.",
+    "Five diagnostic dimensions are not the official weighted rubric. No conversion to official scores.",
+    "Not a real-model output or evaluation.",
+    "Human calibration metrics and backend authenticated review remain pending.",
+    "Do not auto-promote to qualification or change official policies."
+  ],
+  "actualExternalInferenceCalls": 0,
+  "actualPaidUsd": 0
+}

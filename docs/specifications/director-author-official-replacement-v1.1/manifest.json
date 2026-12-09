@@ -1,0 +1,73 @@
+{
+  "packageVersion": "1.1",
+  "approvalStatus": "APPROVED_OFFICIAL_REPLACEMENT",
+  "sourceType": "RECONSTRUCTED_EDITION",
+  "historicalRecovery": "INCOMPLETE",
+  "files": [
+    {
+      "path": "APPROVAL_REGISTRY.md",
+      "bytes": 557,
+      "sha256": "b4402cbb90dbe9ab9137a8d5e9949e0670b75774e5209053b0260bee635a2728"
+    },
+    {
+      "path": "CODEX_INTEGRATION.md",
+      "bytes": 1923,
+      "sha256": "28fce5c38845a903688cc307d07ffdf868ad1ad9078700f1d45aaa2383e65deb"
+    },
+    {
+      "path": "MASTER_INDEX.md",
+      "bytes": 551,
+      "sha256": "c9366966aecdb86f30ac2a3910dabcfc4cd275ddfe3b2a13f41eedc60fc455c6"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "bytes": 974,
+      "sha256": "896c34bd42bdaf3b3cf0f625f88d0c66a22571b489adbb03121a41374fc4de39"
+    },
+    {
+      "path": "archive/The_World_Studio_Master_AI_Intelligence_Specification_Package_v1.0.zip",
+      "bytes": 84907,
+      "sha256": "1bb355e6bed55a63e67919cc8b3d6e2aaee9fe03f92bfbb12d6477195d985c23"
+    },
+    {
+      "path": "evaluation/acceptance-criteria-v1.1.json",
+      "bytes": 15467,
+      "sha256": "b5e6e90ea5f9b38703f917725e1fd72ff1bcd205819cbc9f9fddc70fa93c1584"
+    },
+    {
+      "path": "evaluation/acceptance-criteria-v1.1.md",
+      "bytes": 6711,
+      "sha256": "3534f11a5583c34cffbe525dbeadab250e57c5419bf6cea1086cc3519e92676c"
+    },
+    {
+      "path": "evaluation/qualification-thresholds-v1.1.json",
+      "bytes": 778,
+      "sha256": "5cd29f9e1bb43c521329d600437445782052c38ae797b74eb7736f4d05bbfecf"
+    },
+    {
+      "path": "evaluation/quality-rubrics-v1.1.json",
+      "bytes": 1992,
+      "sha256": "aaf59163f0f03053c031ad668931a30c262dd245d20515960347d908c3383bae"
+    },
+    {
+      "path": "prompts/author-system-prompt-v1.1.md",
+      "bytes": 8114,
+      "sha256": "61eb2566b2a6cba16f94199b5f87a045b498665d008c76583730589a5f8185b6"
+    },
+    {
+      "path": "prompts/director-system-prompt-v1.1.md",
+      "bytes": 7033,
+      "sha256": "ab503c3b477ccace6c360475cb1dc535b6dc9d2c69402b78f94010185b93e1ae"
+    },
+    {
+      "path": "specifications/TW-AGT-003-v1.1.md",
+      "bytes": 6996,
+      "sha256": "2732fc899d71bd24d6b4c01c3b5bb7974ffa41135338c618817fbf703ec2f6e9"
+    },
+    {
+      "path": "specifications/TW-AGT-004-v1.1.md",
+      "bytes": 8030,
+      "sha256": "af075aae70d9aef23d7dea62a57e2954e37cdb308c97f5b54d506d3b91a6b988"
+    }
+  ]
+}
