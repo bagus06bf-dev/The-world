@@ -3,7 +3,21 @@
   "main": "worker/worker.js",
   "compatibility_date": "2025-01-01",
   "workers_dev": true,
+  "preview_urls": true,
   "keep_vars": true,
+  // Konfigurasi Worker Previews (PR / branch via `npx wrangler preview`).
+  // Terisolasi penuh dari AUTH_DB / TW_KV produksi dan seluruh jalur AI live (tanpa duplikasi flag AI_LIVE_*).
+  "previews": {
+    "vars": {
+      "ENVIRONMENT": "preview",
+      "SYNTHETIC_ONLY": "true",
+      "PIN_AUTH_DISABLED": "true",
+      "MCP_OAUTH_DIAGNOSTICS": "0",
+      "BACKEND_APP_VERSION": "v1.32-ai-intelligence-foundation",
+      "AI_EXPERIMENT_KEY": "exp_phase5_preview",
+      "AI_EXPERIMENTAL_ENABLED": "false"
+    }
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
