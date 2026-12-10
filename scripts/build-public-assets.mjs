@@ -183,6 +183,15 @@ export function readVersionAlignment(rootDir = REPO_ROOT) {
 
   const expected = versions.frontendStorage;
   const mismatches = [];
+
+  // Label versi frontend/backend wajib sama dengan "v" + versi package.json,
+  // agar header X-TW-Backend-Version tidak tertinggal dari rilis aplikasi.
+  const packageJsonPath = path.join(rootDir, 'package.json');
+  if (fs.existsSync(packageJsonPath)) {
+    const pkgVersion = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')).version;
+    versions.packageJson = pkgVersion ? `v${pkgVersion}` : null;
+  }
+
   if (!expected) {
     mismatches.push('FRONTEND_APP_VERSION tidak ditemukan di js/storage.js');
   } else {

@@ -32,7 +32,7 @@
     }
   };
 
-  var FRONTEND_APP_VERSION = 'v1.32-ai-intelligence-foundation';
+  var FRONTEND_APP_VERSION = 'v1.36.0';
   var serverMode = null;
   var serverMeta = {
     mode: 'local',
