@@ -77,7 +77,7 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 };
 
-const BACKEND_APP_VERSION = process.env.BACKEND_APP_VERSION || 'v1.32-ai-intelligence-foundation';
+const BACKEND_APP_VERSION = process.env.BACKEND_APP_VERSION || 'v1.36.0';
 let backupCreatedThisSession = false;
 let cachedAiRuntimePromise = null;
 let cachedIntelligencePromise = null;

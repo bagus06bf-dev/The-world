@@ -36,7 +36,7 @@ import {
   sanitizeClientSmokeBody
 } from './ai-security-gateway.js';
 
-const BACKEND_APP_VERSION = 'v1.32-ai-intelligence-foundation';
+const BACKEND_APP_VERSION = 'v1.36.0';
 const AI_AGENT_SERVICE = createAiAgentService({ requireDistributedStoreForLive: true, enforceHardBudgetCeilings: true });
 
 function getRequestAiControlStore(env) {

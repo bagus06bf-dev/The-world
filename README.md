@@ -1,15 +1,16 @@
-# THE WORLD — Canon & Writing Studio (Edisi Konsolidasi 1.18)
+# THE WORLD — Canon & Writing Studio (Edisi Konsolidasi 1.20)
 
-Ruang kerja interaktif untuk mengelola, merapikan, dan menulis novel **The World** berlandaskan kanon aktif **Final Master Story Bible v1.18**.
+Ruang kerja interaktif untuk mengelola, merapikan, dan menulis novel **The World** berlandaskan kanon aktif **Final Master Story Bible v1.20** (disahkan 28 November 2026, `TW-DEV-003`).
+
+> **Catatan versi kanon:** Kanon aktif v1.20 tersimpan di Cloud KV (`theworld.my.id`). Berkas `data/bible.md` di repositori ini **sengaja dipertahankan pada v1.18** sebagai *fixture* uji (dipakai oleh audit integritas & `CANON_BLOCKED` di test suite) dan tidak boleh diganti tanpa memperbarui test terkait. Versi aplikasi: **v1.36.0**.
 
 - **Domain Utama Cloud (Cloudflare Workers + KV):** https://theworld.my.id
 - **Cermin Cloud (`workers.dev`):** https://the-world-studio.bagus06-bf.workers.dev
-- **Situs Live (GitHub Pages):** https://bagus06bf-dev.github.io/The-world/
 - **Repositori:** https://github.com/bagus06bf-dev/The-world
 
 ## Fitur Utama
 
-1. **Dek Komando:** Ringkasan statistik kanon (228.938 kata, 10 Volume + Kendali Sumber, 1.244 bagian terstruktur, 550 kartu bab, 16 rangkaian utama) serta pencarian cepat global (**`Ctrl+K`**).
+1. **Dek Komando:** Ringkasan statistik kanon (v1.20: 232.355 kata, 10 Volume + Kendali Sumber, 1.248 bagian terstruktur, 550 kartu bab, 16 rangkaian utama) serta pencarian cepat global (**`Ctrl+K`**).
 2. **Story Bible (Pembaca & Penyunting 3 Kolom):** Navigasi pohon hierarki `H1–H4`, filter tabel data besar, *pill link* rujukan silang interaktif (`V1.C.2`, `N063`, dst.), toggle log audit `TW-AUD`, edit isi/level/urutan bagian, serta inspektur rujukan keluar & *backlinks*.
 3. **Perapian & Audit Struktur:** Pemeriksaan skor kesehatan struktur dokumen, daftar temuan hierarki kode/rujukan/kartu bab, aksi perapian satu klik (`H3 → H4/H5`, hapus heading kosong), dan ekspor Markdown bersih tanpa *escape* Google Docs.
 4. **550 Kartu & Linimasa (`N001`–`N550`):** Tampilan **Grid Kartu**, **Tabel Padat**, **Kanban Progres**, dan **Linimasa Induk 2005–2026 (`V7`)**, lengkap dengan drawer detail & penyuntingan 10 bidang kartu bab.
@@ -57,7 +58,7 @@ Worker `the-world-studio` menyediakan **Remote MCP Server** berbasis **Streamabl
   - Mendukung **Dynamic Client Registration (RFC 7591)** di `POST /oauth/register`, **Static OAuth Clients** terpisah untuk Gemini (`theworld-gemini-mcp`, `MCP_GEMINI_CLIENT_ID`/`_SECRET`) dan Claude (`theworld-claude-mcp`, `MCP_CLAUDE_CLIENT_ID`/`_SECRET`), serta dukungan opt-in **Client ID Metadata Documents / CIMD** (`MCP_CIMD_ENABLED=1`). OAuth Client Google Login website (`GOOGLE_CLIENT_ID`) ditolak secara eksplisit bila dipakai langsung sebagai client MCP.
   - Wajib **PKCE `S256`**, RFC 9207 (`iss`), memvalidasi daftar callback resmi Gemini (`oauth-redirect*.googleusercontent.com`, `gemini.google.com`, `vertexaisearch.cloud.google.com`), ChatGPT (`chatgpt.com/connector_platform_oauth_redirect`, `/connector/oauth/*`, `platform.openai.com/apps-manage/oauth`), Claude (`claude.ai/api/mcp/auth_callback`, `claude.com/api/mcp/auth_callback`), dan loopback RFC 8252 (`localhost` / `127.0.0.1` / `[::1]` untuk Claude Code & MCP Inspector), mengizinkan CORS origin resmi (`claude.ai`, `claude.com`, `platform.claude.com`, `console.anthropic.com`, `chatgpt.com`, `platform.openai.com`, `gemini.google.com`), memverifikasi identitas melalui Google OAuth, dan membatasi akses berdasarkan `GOOGLE_ALLOWED_EMAILS` (*case-insensitive*).
 - **10 MCP Tools Tahap Pertama (100% Read-Only — `mcp:read`):**
-  1. `get_project_status` — Status proyek, statistik Story Bible v1.18, skor kesehatan struktur, dan progres 550 bab.
+  1. `get_project_status` — Status proyek, statistik Story Bible aktif (v1.20), skor kesehatan struktur, dan progres 550 bab.
   2. `list_story_bible_volumes` — Daftar 10 Volume Story Bible + Kendali Sumber beserta cakupan dan sub-bagiannya.
   3. `read_story_bible_volume` — Membaca isi kanon Volume (`0`–`10`) atau sub-bagian spesifik (misal `V1.D`, `V5.C`).
   4. `search_canon` — Pencarian global lintas bagian, paragraf, 550 kartu bab, dan linimasa 2005–2026.
@@ -70,7 +71,7 @@ Worker `the-world-studio` menyediakan **Remote MCP Server** berbasis **Streamabl
 
 ## Menjalankan Secara Lokal (Mode Simpan ke Disk)
 
-Di GitHub Pages, seluruh suntingan Story Bible dan draf bab otomatis tersimpan di browser Anda (`IndexedDB` & `localStorage`) serta dapat diekspor ke berkas `.md` kapan saja.
+Saat dibuka sebagai situs statis tanpa backend (GitHub Pages sudah tidak aktif), seluruh suntingan Story Bible dan draf bab otomatis tersimpan di browser Anda (`IndexedDB` & `localStorage`) serta dapat diekspor ke berkas `.md` kapan saja.
 
 Untuk menyimpan perubahan langsung ke berkas lokal (`data/bible.md`, `data/workspace.json`, `data/chapters/`), jalankan server Node.js bawaan tanpa instalasi dependensi tambahan:
 
@@ -79,3 +80,15 @@ node server.js
 ```
 
 Lalu buka `http://127.0.0.1:3456` di browser. Untuk menguji login Google secara lokal, tambahkan environment variable `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan opsional `GOOGLE_ALLOWED_EMAILS` + `REQUIRE_AUTH=true` saat menjalankan `node server.js`.
+
+## Pengujian & CI
+
+```bash
+npm ci
+npm run lint       # cek sintaks + sinkronisasi aset publik & label versi (package.json ↔ frontend ↔ backend ↔ wrangler)
+npm run test:all   # seluruh test suite (tests/*.test.mjs), dijalankan berurutan
+```
+
+Test berbasis browser memakai Chromium via `playwright-core`; set `CHROME_BIN` bila Chromium tidak berada di lokasi bawaan.
+
+GitHub Actions (`.github/workflows/ci.yml`) menjalankan `lint`, `build`, dan `test:all` pada setiap push ke `main` dan setiap pull request.

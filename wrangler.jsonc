@@ -13,7 +13,7 @@
       "SYNTHETIC_ONLY": "true",
       "PIN_AUTH_DISABLED": "true",
       "MCP_OAUTH_DIAGNOSTICS": "0",
-      "BACKEND_APP_VERSION": "v1.32-ai-intelligence-foundation",
+      "BACKEND_APP_VERSION": "v1.36.0",
       "AI_EXPERIMENT_KEY": "exp_phase5_preview",
       "AI_EXPERIMENTAL_ENABLED": "false"
     }
@@ -27,7 +27,7 @@
   },
   "vars": {
     "MCP_OAUTH_DIAGNOSTICS": "0",
-    "BACKEND_APP_VERSION": "v1.32-ai-intelligence-foundation",
+    "BACKEND_APP_VERSION": "v1.36.0",
     "AI_EXPERIMENT_KEY": "exp_phase5",
     "AI_EXPERIMENTAL_ENABLED": "false",
     "AI_LIVE_ENABLED": "false",
