@@ -282,7 +282,7 @@ test('8 & 10. Multi-Provider Adapter (mock ok, live diblokir Tahap 4) & OpenRout
   assert.equal(routingJson.zdr, true);
   assert.equal(routingJson.data_collection, 'deny');
   assert.equal(routingJson.allow_fallbacks, false);
-  assert.deepEqual(routingJson.only, ['amazon-bedrock', 'azure', 'google-vertex']);
+  assert.deepEqual(routingJson.only, ['amazon-bedrock', 'azure']);
 
   // Pelanggaran privasi HARUS ditolak fail-closed tanpa fallback diam-diam
   const badPrivacy = sanitizeAiConfig({
@@ -293,17 +293,55 @@ test('8 & 10. Multi-Provider Adapter (mock ok, live diblokir Tahap 4) & OpenRout
   assert.ok(privRes.violations.length >= 4);
 
   const svc = createAiAgentService({ controlStore: createLocalMemoryControlStore() });
-  const blockedPrivacy = await svc.handleAgentRequest({
+  const rejectedOverride = await svc.handleAgentRequest({
     body: {
       chapterId: 'N001',
       workflow: 'audit_canon',
       providerId: 'openrouter',
       configOverride: { privacy: { zdr: false, dataCollection: 'allow' } }
     },
-    actorKey: 't-privacy',
+    actorKey: 't-privacy-override',
     doc: BIBLE_DOC,
     rawMarkdown: BIBLE_MD,
     loadChapter: makeMemoryChapterLoader()
+  });
+  assert.equal(rejectedOverride.status, 403);
+  assert.equal(rejectedOverride.payload.code, 'CLIENT_POLICY_OVERRIDE_FORBIDDEN');
+
+  const blockedPrivacy = await svc.handleAgentRequest({
+    body: {
+      chapterId: 'N001',
+      workflow: 'audit_canon',
+      providerId: 'openrouter',
+      upstreamProvider: 'untrusted-vendor'
+    },
+    workspace: {
+      aiConfig: {
+        ...badPrivacy,
+        liveFeatureFlags: { openrouter: true },
+        modelsByAgent: { guardian: 'anthropic/claude-sonnet-4' }
+      }
+    },
+    actorKey: 't-privacy',
+    doc: BIBLE_DOC,
+    rawMarkdown: BIBLE_MD,
+    loadChapter: makeMemoryChapterLoader(),
+    env: {
+      OPENROUTER_API_KEY: 'sk-or-test-placeholder-never-called',
+      AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true',
+      AI_VERIFIED_PRICING_JSON: JSON.stringify({
+        'openrouter:anthropic/claude-sonnet-4': { fetchedAt: new Date().toISOString(),
+          inputPerMillion: 3,
+          outputPerMillion: 15,
+          contextLength: 200000,
+          zdrSupported: true,
+          strictZdrSupported: true,
+          zdrCatalogVerified: true,
+          upstreamProviders: ['amazon-bedrock', 'azure'],
+          strictZdrProviders: ['amazon-bedrock', 'azure']
+        }
+      })
+    }
   });
   assert.equal(blockedPrivacy.status, 422);
   assert.equal(blockedPrivacy.payload.code, 'PRIVACY_POLICY_VIOLATION');

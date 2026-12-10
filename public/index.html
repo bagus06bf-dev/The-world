@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light-paper" data-color-mode="system" data-preset="ivory" data-ui-font="jakarta" data-density="comfortable">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>THE WORLD — Studio Penulisan Novel</title>
+  <meta name="description" content="The World Studio — Modern Editorial Workspace for novel writing, Story Bible (V1–V10), 550 chapter cards (N001–N550), and structural audit." />
+  <meta property="og:title" content="THE WORLD — Studio Penulisan Novel" />
+  <meta property="og:description" content="The World Studio — Modern Editorial Workspace for novel writing, Story Bible (V1–V10), 550 chapter cards (N001–N550), and structural audit." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F5D50'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23FAF8F5'%3EW%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="auth-locked">
+  <div class="app-bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Editorial Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btn-toggle-rail" class="icon-btn desktop-only-btn" type="button" title="Lipat / Buka Navigasi" aria-label="Lipat atau buka navigasi">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Kembali ke Beranda Studio">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><ellipse cx="12" cy="12" rx="4" ry="9"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">THE WORLD</span>
+          <span class="brand-sub" id="brand-subtitle">Studio Penulisan Novel</span>
+        </div>
+        <span class="canon-badge" id="canon-edition-badge">MEMUAT KANON…</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <button id="btn-open-cmd" class="cmd-trigger" type="button" aria-label="Buka pencarian cepat kanon">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="cmd-placeholder" id="cmd-trigger-placeholder">Cari kanon, tokoh, rujukan V1–V10, bab N001–N550…</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <div class="save-pill locked" id="save-status-pill" title="Status sesi &amp; penyimpanan">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="save-status-text">Memeriksa sesi…</span>
+      </div>
+
+      <button id="btn-cloud-auth" class="btn btn-ghost btn-sm hidden" type="button" title="Masuk dengan Google / Kelola Akses Penulis">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span class="btn-label-hide-sm">Masuk Google</span>
+      </button>
+
+      <!-- Contextual File Menu (Import / Export Story Bible) -->
+      <input type="file" id="file-import-md" accept=".md,.markdown,.txt" hidden />
+      <div class="popover-anchor topbar-io-wrap" id="topbar-io-wrap">
+        <button id="btn-topbar-more" class="icon-btn" type="button" title="Menu Berkas Story Bible" aria-label="Menu Berkas Story Bible" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>
+          </svg>
+        </button>
+        <div class="popover-menu hidden" id="topbar-more-popover" role="menu" aria-label="Aksi Berkas Story Bible">
+          <button id="btn-import-md" class="popover-item" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span id="label-import-md">Impor .md</span>
+          </button>
+          <button id="btn-export-md" class="popover-item" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="label-export-md">Ekspor Bible</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Appearance Shortcut -->
+      <button id="btn-display-settings" class="icon-btn" type="button" title="Tema &amp; Personalisasi Tampilan" aria-label="Tema dan Personalisasi Tampilan">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </svg>
+      </button>
+
+      <!-- Profile Menu & Settings Center Trigger -->
+      <div class="popover-anchor profile-menu-wrap" id="profile-menu-wrap">
+        <button id="btn-profile-menu" class="profile-trigger" type="button" aria-label="Menu Profil &amp; Pengaturan" aria-haspopup="menu" aria-expanded="false">
+          <span id="topbar-profile-avatar" class="profile-avatar-slot">
+            <span class="auth-avatar-fallback-sm">P</span>
+          </span>
+          <span id="topbar-profile-name" class="profile-name-label btn-label-hide-sm">Penulis</span>
+          <svg class="profile-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="popover-menu profile-popover hidden" id="profile-menu-popover" role="menu" aria-label="Menu Profil"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Private Login Gate (Shown whenever user is not authenticated) -->
+  <section class="auth-gate" id="auth-gate" aria-label="Gerbang Masuk Studio">
+    <div class="auth-gate-card">
+      <div class="auth-gate-head">
+        <span class="mono badge-chip">AKSES PRIVAT · STUDIO KANON</span>
+        <h1>THE WORLD — Studio Penulisan Novel</h1>
+        <p class="auth-note">Ruang kerja Story Bible (V1–V10), registri 550 kartu bab, dan naskah novel ini bersifat privat. Silakan masuk menggunakan akun <strong>Google / Gmail</strong> penulis yang terdaftar untuk mengakses Studio.</p>
+      </div>
+      <div class="auth-gate-alert hidden" id="auth-gate-alert" role="alert"></div>
+      <div id="auth-gate-google-slot">
+        <a class="btn-google" id="gate-google-btn" href="api/auth/google/login">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Masuk dengan Google</span>
+        </a>
+      </div>
+      <div id="auth-gate-pin-slot"></div>
+    </div>
+  </section>
+
+  <div class="app-shell hidden" id="app-shell">
+    <!-- Left Navigation Rail (Desktop Collapsible) -->
+    <aside class="nav-rail" id="nav-rail" aria-label="Navigasi Desktop">
+      <nav class="nav-list" aria-label="Menu Utama">
+        <button class="nav-item active" data-view="dashboard" type="button" title="Beranda Studio">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav.dashboard">Beranda Studio</span>
+        </button>
+        <button class="nav-item" data-view="bible" type="button" title="Story Bible">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav.bible">Story Bible</span>
+          <span class="nav-badge" id="badge-volumes">10 Vol</span>
+        </button>
+        <button class="nav-item" data-view="cards" type="button" title="Kartu &amp; Linimasa">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav.cards">Kartu &amp; Linimasa</span>
+          <span class="nav-badge" id="badge-cards">550</span>
+        </button>
+        <button class="nav-item" data-view="audit" type="button" title="Perapian &amp; Audit">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav.audit">Perapian &amp; Audit</span>
+          <span class="nav-badge badge-warn" id="badge-issues">0</span>
+        </button>
+        <button class="nav-item" data-view="writer" type="button" title="Ruang Tulis">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav.writer">Ruang Tulis</span>
+          <span class="nav-badge badge-accent" id="badge-active-ch">N001</span>
+        </button>
+      </nav>
+
+      <div class="rail-bottom">
+        <button class="nav-item nav-item-subtle" id="rail-open-settings" data-open-settings="profile" type="button" title="Pengaturan Studio">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav.settings">Pengaturan Studio</span>
+        </button>
+
+        <div class="rail-footer">
+          <div class="rail-progress-head">
+            <span id="rail-progress-label">Progres Naskah</span>
+            <span class="mono" id="rail-progress-text">0 / 550</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="rail-progress-bar" style="width: 0%"></div>
+          </div>
+          <div class="rail-meta">
+            <span class="mono" id="rail-canon-checkpoint">—</span>
+            <span id="rail-arcs-meta">550 Bab · 16 Arc</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Views -->
+    <main class="main-stage" id="main-stage">
+      <section class="view active" id="view-dashboard"></section>
+      <section class="view" id="view-bible"></section>
+      <section class="view" id="view-audit"></section>
+      <section class="view" id="view-cards"></section>
+      <section class="view" id="view-writer"></section>
+      <section class="view" id="view-settings"></section>
+    </main>
+  </div>
+
+  <!-- Mobile Floating Radial Menu & Alternative Bottom Bar -->
+  <div id="radial-nav-root" class="radial-nav-root" aria-label="Navigasi Radial Mobile"></div>
+  <nav id="mobile-alt-nav" class="mobile-alt-nav" aria-label="Navigasi Bawah Alternatif"></nav>
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div class="modal-backdrop hidden" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Pencarian Cepat">
+    <div class="cmd-dialog">
+      <div class="cmd-input-row">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmd-input" type="text" placeholder="Ketik kata kunci, kode bagian (misal V5.D), atau nomor bab (misal N063)…" autocomplete="off" />
+        <button class="btn btn-ghost btn-xs" id="cmd-close" type="button">Esc</button>
+      </div>
+      <div class="cmd-filters" id="cmd-filters">
+        <button class="chip active" data-scope="all" type="button" id="cmd-scope-all">Semua</button>
+        <button class="chip" data-scope="cards" type="button" id="cmd-scope-cards">Kartu Bab</button>
+        <button class="chip" data-scope="sections" type="button" id="cmd-scope-sections">Bagian Bible</button>
+        <button class="chip" data-scope="content" type="button" id="cmd-scope-content">Isi Paragraf</button>
+      </div>
+      <div class="cmd-results" id="cmd-results"></div>
+      <div class="cmd-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigasi</span>
+        <span><kbd>Enter</kbd> buka</span>
+        <span><kbd>Esc</kbd> tutup</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Detail & Edit Kartu Bab -->
+  <div class="drawer-backdrop hidden" id="card-drawer">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Detail Kartu Bab">
+      <div class="drawer-header">
+        <div>
+          <span class="mono badge-chip" id="drawer-card-id">N001</span>
+          <h2 id="drawer-card-title">Judul Bab</h2>
+        </div>
+        <button class="icon-btn" id="drawer-close" type="button" aria-label="Tutup panel">✕</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+      <div class="drawer-footer" id="drawer-footer"></div>
+    </aside>
+  </div>
+
+  <!-- Quick Lore Preview Modal -->
+  <div class="modal-backdrop hidden" id="lore-modal" role="dialog" aria-modal="true" aria-label="Pratinjau Rujukan Kanon">
+    <div class="lore-dialog">
+      <div class="lore-header">
+        <div>
+          <span class="mono badge-chip" id="lore-ref-badge">V1.C</span>
+          <h3 id="lore-title">Judul Rujukan</h3>
+        </div>
+        <div class="lore-actions">
+          <button class="btn btn-ghost btn-sm" id="lore-pin-btn" type="button">Pin ke Ruang Tulis</button>
+          <button class="btn btn-primary btn-sm" id="lore-open-bible" type="button">Buka di Story Bible</button>
+          <button class="icon-btn" id="lore-close" type="button" aria-label="Tutup">✕</button>
+        </div>
+      </div>
+      <div class="lore-body" id="lore-body"></div>
+    </div>
+  </div>
+
+  <!-- Cloud Writer & Google Login Modal -->
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-label="Masuk &amp; Akses Penulis Cloud">
+    <div class="lore-dialog auth-dialog">
+      <div class="lore-header">
+        <div>
+          <span class="mono badge-chip" id="auth-badge">AKSES PENULIS</span>
+          <h3 id="auth-title">Masuk Penulis Cloud</h3>
+        </div>
+        <button class="icon-btn" id="auth-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="lore-body" id="auth-body"></div>
+    </div>
+  </div>
+
+  <!-- Phase 5A: AI Control Center Modal -->
+  <div class="modal-backdrop hidden" id="ai-control-modal" role="dialog" aria-modal="true" aria-label="AI Control Center">
+    <div class="lore-dialog aicc-dialog">
+      <div class="lore-header">
+        <div>
+          <span class="mono badge-chip">TW-UI-AI-001 · TAHAP 5A · LIVE READINESS</span>
+          <h3>AI Control Center</h3>
+        </div>
+        <button class="icon-btn" id="ai-control-close" type="button" aria-label="Tutup AI Control Center">✕</button>
+      </div>
+      <div class="aicc-tabs" role="tablist" aria-label="Tab AI Control Center">
+        <button type="button" class="aicc-tab active" data-aicc-tab="provider" role="tab" aria-selected="true">Provider &amp; Model</button>
+        <button type="button" class="aicc-tab" data-aicc-tab="privacy" role="tab" aria-selected="false">Privasi &amp; OpenRouter</button>
+        <button type="button" class="aicc-tab" data-aicc-tab="benchmark" role="tab" aria-selected="false">Benchmark Model</button>
+        <button type="button" class="aicc-tab" data-aicc-tab="history" role="tab" aria-selected="false">Riwayat Aktivitas</button>
+        <button type="button" class="aicc-tab" data-aicc-tab="integrity" role="tab" aria-selected="false">Integritas Kanon</button>
+      </div>
+      <div class="lore-body aicc-body" id="ai-control-body"></div>
+      <div class="drawer-footer aicc-footer" id="ai-control-footer"></div>
+    </div>
+  </div>
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="js/parser.js"></script>
+  <script src="js/studio-meta.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/radial-nav.js"></script>
+  <script src="js/bible-view.js"></script>
+  <script src="js/cards-view.js"></script>
+  <script src="js/writer-engine.js"></script>
+  <script src="js/ai-agent-sim.js"></script>
+  <script src="js/ai-control-center.js"></script>
+  <script src="js/ai-agent-panel.js"></script>
+  <script src="js/writer-view.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

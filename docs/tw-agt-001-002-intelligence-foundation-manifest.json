@@ -1,0 +1,161 @@
+{
+  "version": "v1.32-ai-intelligence-foundation",
+  "repository": "bagus06bf-dev/the-world-studio-dev",
+  "branch": "feature/tw-agt-001-002-intelligence-foundation",
+  "baseline": {
+    "branch": "fix/tw-ui-ai-001-phase5cr3-closure",
+    "commit": "f773711e31a759d83e899fe48c984881da5badb9",
+    "version": "v1.31-phase5c-r3-closure"
+  },
+  "implementationCommit": "27a60708b4b4193b9d94a9f4880307e90baa5fe5",
+  "deliveryCommitRef": "refs/tags/checkpoint-tw-agt-001-002",
+  "checkpointTag": "checkpoint-tw-agt-001-002",
+  "draftPR": {
+    "number": 2,
+    "url": "https://github.com/bagus06bf-dev/the-world-studio-dev/pull/2",
+    "previousDraftPreserved": 1
+  },
+  "architecture": {
+    "agents": 5,
+    "constitutionRules": 14,
+    "contextValidationGates": 12,
+    "contextPackageVersion": "1.0",
+    "workflowModes": [
+      "QUICK_ASSIST",
+      "STANDARD",
+      "FULL_PRODUCTION"
+    ],
+    "revisionLimit": 2
+  },
+  "decisions": {
+    "intelligenceFoundation": "IMPLEMENTED",
+    "localSimulation": "OPERATIONAL",
+    "actualCanon": "INCOMPLETE",
+    "realModel": "NOT_YET_VALIDATED",
+    "paidInference": "BLOCKED",
+    "production": "BLOCKED",
+    "phase5d": "BLOCKED — AUTHENTICATION & BILLING VERIFICATION",
+    "semanticRetrieval": "DEFERRED"
+  },
+  "canonIntegrity": {
+    "path": "data/bible.md",
+    "sha256": "54911aea40aacc79fbf100d9b8ad86a0093895bd3b3e065e44b921e6df9c0092",
+    "requiredVersion": "v1.19",
+    "detectedVersion": "v1.18",
+    "detectedVolumes": 10,
+    "importedVolumes": 0,
+    "detectedChapterCards": 550,
+    "approvedManuscriptsImported": 0,
+    "verifiedActualFlkrCategories": 0
+  },
+  "simulation": {
+    "mode": "FULL_PRODUCTION",
+    "projectId": "tw-intelligence-synthetic",
+    "snapshotId": "742d4f159ef0d975e231681625368fbefd0e0eaf97d16fbe8fbfb5f4469273ea",
+    "sourceCount": 8,
+    "canonVersion": "v1.19-synthetic",
+    "targetChapter": "N001",
+    "finalStatus": "AWAITING_HUMAN_APPROVAL",
+    "actualPaidUsd": 0,
+    "budgetsUsd": {
+      "globalLifetime": 5,
+      "daily": 1,
+      "perWorkflow": 0.5,
+      "cumulativeSmoke": 0.05
+    }
+  },
+  "verification": {
+    "tests": {
+      "totalPassed": 124,
+      "baselinePassed": 87,
+      "newPassed": 37,
+      "chromiumPassed": 4,
+      "cePassed": 20
+    },
+    "build": "PASS",
+    "lint": "PASS",
+    "diff": "PASS",
+    "wranglerDryRun": [
+      "wrangler.jsonc",
+      "wrangler.testing.jsonc",
+      "wrangler.staging.jsonc"
+    ],
+    "newMigrations": 0,
+    "secretScan": {
+      "tool": "gitleaks@8.28.0",
+      "findings": 0
+    }
+  },
+  "assets": [
+    {
+      "path": "public/index.html",
+      "sha256": "b7631aa9eb2ab68829fdfbcb24bd0a4129e20de66eaeabc9842936c09977900c",
+      "bytes": 22150
+    },
+    {
+      "path": "public/css/styles.css",
+      "sha256": "2373e6b4d9c5b35e8bccf7c81785714ab8a0172e7c428f3cf02f1f81717130c9",
+      "bytes": 95827
+    },
+    {
+      "path": "public/js/parser.js",
+      "sha256": "fa4a922dcb2a94ac8f57baaa7bb894695c33f2ad80e532b45881d30aa02e8940",
+      "bytes": 22106
+    },
+    {
+      "path": "public/js/studio-meta.js",
+      "sha256": "182392bad9e40bb60fdb776ba52b3432990c95064bdbf069edd79cb908b377b5",
+      "bytes": 15061
+    },
+    {
+      "path": "public/js/storage.js",
+      "sha256": "d6f96370ec71afd348cb01920f6b8b6521ec35cf592d4f38632f00dfe19af734",
+      "bytes": 25958
+    },
+    {
+      "path": "public/js/radial-nav.js",
+      "sha256": "7a5fe34c04de93ffd6a59a372e1028e7f4c60a38d2212e007fcb22363b461716",
+      "bytes": 19262
+    },
+    {
+      "path": "public/js/bible-view.js",
+      "sha256": "ce322ee043ac365205b682dd3728a8a2798c7bc9d5c76cbdce3cd922b0e1686c",
+      "bytes": 42640
+    },
+    {
+      "path": "public/js/cards-view.js",
+      "sha256": "6a095314598630172e5b1f46fb40f434c25a71930befa8136a53721f1811909b",
+      "bytes": 20960
+    },
+    {
+      "path": "public/js/writer-engine.js",
+      "sha256": "f855e3b39feaf3f343f19a274356f0e0946b27ec5c469c28e2de25135d774180",
+      "bytes": 7906
+    },
+    {
+      "path": "public/js/ai-agent-sim.js",
+      "sha256": "d1519ae556545be1fd9570551db74fbc6960a2cb58f510341bfc6e54eb779e76",
+      "bytes": 14552
+    },
+    {
+      "path": "public/js/ai-control-center.js",
+      "sha256": "b142202622a66a8df1c49bfab21426226b7bbcd9491daa75b5ab17606f054a43",
+      "bytes": 64117
+    },
+    {
+      "path": "public/js/ai-agent-panel.js",
+      "sha256": "56522673833c45a78d74b3633e4d080fe87b8773f690b45e3eeeb5e771f0f13f",
+      "bytes": 47383
+    },
+    {
+      "path": "public/js/writer-view.js",
+      "sha256": "596e20bc85b8dfe96f644935ef031ea0e1b61fc1ae33c3ab9589655e08112611",
+      "bytes": 62403
+    },
+    {
+      "path": "public/js/app.js",
+      "sha256": "a897d415c1a438454f9701d0aad53c1f0dc7810d1812ce90f433aeb2424fd7de",
+      "bytes": 68425
+    }
+  ]
+}

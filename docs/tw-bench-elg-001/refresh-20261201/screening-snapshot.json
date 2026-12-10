@@ -1,0 +1,4724 @@
+{
+  "schemaVersion": "1.0",
+  "baseline": "v1.36-benchmark-ready",
+  "checkpoint": "checkpoint-tw-bench-elg-001-refresh-20261201",
+  "sourceCommit": "3c7842c19e76f36c067acf0ce9864d427a24dd09",
+  "previousCheckpoint": "checkpoint-tw-bench-elg-001",
+  "previousCommit": "3927387910d07fd93be06fb63d8d5d306542795d",
+  "previousSnapshotSha256": "1543414b2560973cefc675aaeb1eb60931bfc3ad96a5042be9630358f334418f",
+  "screenedAtUtc": "2026-12-01T08:02:26.409446+00:00",
+  "scope": {
+    "endpoints": 11,
+    "models": 3,
+    "eligibilityGatesPerEndpoint": 14,
+    "q1": 0
+  },
+  "definitions": {
+    "ELG-01": "Exact model and version identification.",
+    "ELG-02": "Exact provider endpoint identification.",
+    "ELG-03": "Strict ZDR compliance.",
+    "ELG-04": "No prohibited safety retention.",
+    "ELG-05": "Verified and fresh privacy metadata.",
+    "ELG-06": "Verified input and output pricing.",
+    "ELG-07": "Sufficient context capacity.",
+    "ELG-08": "Sufficient output capacity.",
+    "ELG-09": "Required structured output support.",
+    "ELG-10": "Endpoint operational availability.",
+    "ELG-11": "Experiment budget compatibility.",
+    "ELG-12": "Central Security Gateway compatibility.",
+    "ELG-13": "Synthetic-only benchmark data.",
+    "ELG-14": "Usage and cost accounting capability."
+  },
+  "reasonCodes": {
+    "VERSION_MATCH": "Catalog ID and canonical revision match exact model and endpoint display revision. This binds published metadata.",
+    "VERSION_UNVERIFIED": "The exact public model/revision binding is missing, ambiguous, or expired.",
+    "TAG_UNIQUE": "A single endpoint record has this model, provider, tag and named revision in the public model endpoint response.",
+    "TAG_UNVERIFIED": "Exact endpoint metadata lacks a unique public tag or matching identity.",
+    "STRICT_TIER_PUBLISHED": "Exact public ZDR row explicitly reports safety_retention=false. ZDR account/guardrail application is separate.",
+    "SAFETY_TIER": "Exact catalog row reports safety_retention=true. This tier fails strict ZDR.",
+    "NO_EXACT_ZDR_MATCH": "Fresh public ZDR endpoint catalog has no exact model/tag/name/provider row. No strict public eligibility established.",
+    "ZDR_UNVERIFIED": "No fresh unambiguous record with a literal Boolean safety-retention field.",
+    "SAFETY_EXCLUDED_PUBLIC": "Public route row explicitly excludes the separate Safety Retention tier. Effective account settings remain unverified.",
+    "SAFETY_UNKNOWN": "No exact current row explicitly identifies its Safety Retention disposition.",
+    "FRESH_PRIVACY_TIER": "Fresh endpoint and ZDR documents establish the published privacy tier. This is not an account check.",
+    "PRIVACY_INCOMPLETE": "No verifiable fresh endpoint-level privacy classification.",
+    "ENDPOINT_RATES": "Published endpoint text input/output rates and override fields read. Credits, fee treatment and receipts for the specific account remain unverified.",
+    "RATES_INCOMPLETE": "Required endpoint text rates, fresh source or billing schema are missing or unknown.",
+    "CONTEXT_AND_PROMPT_FIT": "Context and explicit prompt cap fit the proposed smoke envelope (see per-stage results).",
+    "CONTEXT_TOO_SMALL": "Context or explicit prompt cap is below the proposed smoke envelope.",
+    "PROMPT_CAP_UNSPECIFIED": "Explicit max_prompt_tokens or context unavailable; total window does not prove an endpoint prompt cap.",
+    "OUTPUT_CAP_FIT": "Documented max_completion_tokens covers visible output plus reasoning allowance.",
+    "OUTPUT_CAP_TOO_SMALL": "The documented completion cap is below the planning envelope.",
+    "OUTPUT_CAP_UNSPECIFIED": "Endpoint completion cap is missing.",
+    "JSON_SCHEMA_ADVERTISED": "Endpoint advertises structured_outputs and response_format. Capability on this key has not been exercised.",
+    "JSON_SCHEMA_NOT_ADVERTISED": "Endpoint does not advertise both structured_outputs and response_format for strict JSON schema.",
+    "JSON_CAPABILITY_UNKNOWN": "Endpoint parameter inventory is absent.",
+    "PUBLIC_STATUS_OK": "Public status is 0 with positive recent uptime. Access for a specific account/key is unverified.",
+    "PUBLIC_STATUS_NONZERO": "Nonzero public endpoint status. Route fails conservative availability screen.",
+    "AVAILABILITY_UNKNOWN": "No suitable recent public availability evidence.",
+    "SMOKE_PLAN_OVER_CAP": "Conservative smoke scenario estimate exceeds USD 0.05.",
+    "LEDGER_KEY_UNVERIFIED": "Public planning estimate only. Current credit balance, account charging terms, actual reasoning limit and available ledger headroom are unverified.",
+    "ENDPOINT_SUFFIX_LOST": "The existing gateway normalizes provider to the base slug. Public routing rules admit other variants or exclude the selected tier; exact pinning is unproved.",
+    "ACCOUNT_POLICY_UNVERIFIED": "Route is uniquely represented by its base in this snapshot; account/key ZDR-only, both Safety Retention settings, allowlist, no logging, response cache, and budget enforcement are still unverified.",
+    "SYNTHETIC_ONLY_PLAN": "Existing synthetic fixture-only smoke protocol and local deny controls. No benchmark payload was sent.",
+    "USAGE_RECEIPT_UNVERIFIED": "Usage/cost and generation metadata are documented; candidate endpoint native counts and billed receipt were not verified under an authorized key.",
+    "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING": "Tier publik sesuai. ZDR-only, dua pengaturan Safety Retention, dan pengikatan workspace/key belum dibuktikan.",
+    "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED": "GET /key dan /credits tanpa kredensial menghasilkan 401. Sisa pagu aktual dari ledger proyek dan pembatasan key belum tersedia.",
+    "EXACT_REHEARSAL_READY_LIVE_BINDING_PENDING": "Evidence publik lolos builder dengan approval/akun sintetis. Bukti akun nyata dan binding envelope ke jalur live tetap pending.",
+    "EXACT_REHEARSAL_CAPACITY_BLOCKED": "Rehearsal ditolak karena batas prompt tidak dipublikasikan. Jalur live dan binding akun belum terverifikasi.",
+    "USAGE_ACCOUNTING_SYNTHETIC_ONLY": "Settlement/reconciliation lokal lulus dengan receipt sintetis. GET penggunaan, identitas key, dan akuntansi aktual belum terverifikasi."
+  },
+  "limitsUsd": {
+    "lifetime": 5,
+    "daily": 1,
+    "workflow": 0.5,
+    "cumulativeSmoke": 0.05
+  },
+  "getReceipts": [
+    {
+      "label": "catalog",
+      "url": "https://openrouter.ai/api/v1/models",
+      "method": "GET",
+      "retrievedAtUtc": "2026-12-01T08:02:26.408304+00:00",
+      "httpStatus": 200,
+      "curlExit": 0,
+      "rawSha256": "fbc225376266674252f4436fe08e6ae220d0dc70a331a70f8ed6b4c2c9fb240d",
+      "headers": {
+        "date": "Tue, 01 Dec 2026 08:02:26 GMT",
+        "content-type": "application/json",
+        "cf-cache-status": "HIT",
+        "age": "97",
+        "cache-control": "public, max-age=120, stale-while-revalidate=3600, stale-if-error=3600"
+      }
+    },
+    {
+      "label": "zdr",
+      "url": "https://openrouter.ai/api/v1/endpoints/zdr",
+      "method": "GET",
+      "retrievedAtUtc": "2026-12-01T08:02:26.408545+00:00",
+      "httpStatus": 200,
+      "curlExit": 0,
+      "rawSha256": "9a48ab5bb9c00b76a880fc29b9f8623333c2b367a965e2407004a0a6c096e822",
+      "headers": {
+        "date": "Tue, 01 Dec 2026 08:02:26 GMT",
+        "content-type": "application/json",
+        "cf-cache-status": "BYPASS",
+        "cache-control": "private, no-store"
+      }
+    },
+    {
+      "label": "openai--gpt-5.6-luna",
+      "url": "https://openrouter.ai/api/v1/models/openai/gpt-5.6-luna/endpoints",
+      "method": "GET",
+      "retrievedAtUtc": "2026-12-01T08:02:26.408751+00:00",
+      "httpStatus": 200,
+      "curlExit": 0,
+      "rawSha256": "f88525d1a0cc44f0359a372ba8cf4a2459513c84a2f8397f8a8f65b482040e57",
+      "headers": {
+        "date": "Tue, 01 Dec 2026 08:02:26 GMT",
+        "content-type": "application/json",
+        "cache-control": "private, no-store"
+      }
+    },
+    {
+      "label": "deepseek--deepseek-v3.2",
+      "url": "https://openrouter.ai/api/v1/models/deepseek/deepseek-v3.2/endpoints",
+      "method": "GET",
+      "retrievedAtUtc": "2026-12-01T08:02:26.408909+00:00",
+      "httpStatus": 200,
+      "curlExit": 0,
+      "rawSha256": "5869676db00fba3eb56741df973402dab1dc70f9f8091d5eb1ec4f240ba7624d",
+      "headers": {
+        "date": "Tue, 01 Dec 2026 08:02:26 GMT",
+        "content-type": "application/json",
+        "cache-control": "private, no-store"
+      }
+    },
+    {
+      "label": "deepseek--deepseek-v4.1-flash-1017",
+      "url": "https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1017/endpoints",
+      "method": "GET",
+      "retrievedAtUtc": "2026-12-01T08:02:26.409446+00:00",
+      "httpStatus": 200,
+      "curlExit": 0,
+      "rawSha256": "2dd0278fd2a69c34cef36eaa8c4c6311ac4cec83f8eae3c1bd9dfd250f50cf13",
+      "headers": {
+        "date": "Tue, 01 Dec 2026 08:02:26 GMT",
+        "content-type": "application/json",
+        "cache-control": "private, no-store"
+      }
+    }
+  ],
+  "inheritedEvidenceFile": "../screening-snapshot.json",
+  "accountVerification": {
+    "newOwnerEvidenceAvailable": false,
+    "authorizedKeyAvailable": false,
+    "authenticatedGetPerformed": false,
+    "lastUnauthenticatedGet": "2026-11-30; /key and /credits HTTP 401. See inherited evidence.",
+    "effectivePrivacyVerification": "PENDING",
+    "actualLedgerAndUsageVerification": "PENDING"
+  },
+  "tests": {
+    "command": "node tests/tw-bench-exact-eligibility.test.mjs",
+    "pass": 3,
+    "fail": 0,
+    "logSha256": "e59b1d02f5d2a07d6dd09af881da0a6101fa3784f055351c3f8355a03eb1a67b",
+    "previousGatewayRegressionPassed": 15,
+    "previousGatewayRegressionRerun": false
+  },
+  "liveInferenceFlags": "false",
+  "externalInferenceRequests": 0,
+  "externalPostInferenceRequests": 0,
+  "actualInferenceUsd": 0,
+  "endpoints": [
+    {
+      "modelId": "openai/gpt-5.6-luna",
+      "modelRevision": "openai/gpt-5.6-luna-20260709",
+      "endpointTag": "azure",
+      "providerName": "Azure",
+      "endpointRecord": {
+        "model_id": "openai/gpt-5.6-luna",
+        "tag": "azure",
+        "name": "Azure | openai/gpt-5.6-luna-20260709",
+        "provider_name": "Azure",
+        "pricing": {
+          "prompt": "0.0000002",
+          "completion": "0.0000012",
+          "web_search": "0.01",
+          "input_cache_read": "0.00000002",
+          "input_cache_write": "0.00000025",
+          "discount": 0,
+          "overrides": [
+            {
+              "min_prompt_tokens": 272000,
+              "prompt": "0.0000004",
+              "completion": "0.0000018",
+              "input_cache_read": "0.00000004",
+              "input_cache_write": "0.0000005"
+            }
+          ]
+        },
+        "context_length": 1050000,
+        "max_prompt_tokens": 922000,
+        "max_completion_tokens": 128000,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_completion_tokens",
+          "tools",
+          "tool_choice",
+          "seed",
+          "response_format",
+          "structured_outputs",
+          "verbosity",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": 100,
+        "uptime_last_30m": 100,
+        "uptime_last_1d": 100
+      },
+      "changedPublicFields": [],
+      "zdrEvidence": {
+        "model_id": "openai/gpt-5.6-luna",
+        "tag": "azure",
+        "name": "Azure | openai/gpt-5.6-luna-20260709",
+        "provider_name": "Azure",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "openai--gpt-5.6-luna",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "openai--gpt-5.6-luna",
+            "docs-zdr-md",
+            "incident",
+            "upstream-azure"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "openai--gpt-5.6-luna",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "PASS",
+          "CONTEXT_AND_PROMPT_FIT",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "openai--gpt-5.6-luna",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "openai--gpt-5.6-luna",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "openai--gpt-5.6-luna",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "openai--gpt-5.6-luna",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "openai--gpt-5.6-luna",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "openai--gpt-5.6-luna",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "openai--gpt-5.6-luna",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "openai--gpt-5.6-luna",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "openai--gpt-5.6-luna",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-07": [
+          "PASS",
+          "CONTEXT_AND_PROMPT_FIT",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_READY_LIVE_BINDING_PENDING",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "openai--gpt-5.6-luna",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "openai--gpt-5.6-luna",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "openai--gpt-5.6-luna",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "openai--gpt-5.6-luna",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-07": [
+          "PASS",
+          "CONTEXT_AND_PROMPT_FIT",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "openai--gpt-5.6-luna"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_READY_LIVE_BINDING_PENDING",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "openai/gpt-5.6-luna",
+        "endpointTag": "azure",
+        "result": "PASS",
+        "reservedUsd": 0.013274,
+        "dispatchAuthorized": false,
+        "wirePayload": {
+          "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+          "headersMeta": {
+            "Content-Type": "application/json",
+            "X-OpenRouter-Cache": "false"
+          },
+          "body": {
+            "model": "openai/gpt-5.6-luna",
+            "max_tokens": 350,
+            "stream": false,
+            "provider": {
+              "only": [
+                "azure"
+              ],
+              "order": [
+                "azure"
+              ],
+              "allow_fallbacks": false,
+              "require_parameters": true,
+              "zdr": true,
+              "data_collection": "deny",
+              "max_price": {
+                "prompt": 0.4,
+                "completion": 1.8,
+                "request": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v3.2",
+      "modelRevision": "deepseek/deepseek-v3.2-20251201",
+      "endpointTag": "venice",
+      "providerName": "Venice",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v3.2",
+        "tag": "venice",
+        "name": "Venice | deepseek/deepseek-v3.2-20251201",
+        "provider_name": "Venice",
+        "pricing": {
+          "prompt": "0.00000026",
+          "completion": "0.00000038",
+          "input_cache_read": "0.00000013",
+          "discount": 0
+        },
+        "context_length": 160000,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 32768,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "top_k",
+          "response_format",
+          "structured_outputs"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": 80,
+        "uptime_last_30m": 96.66666666666667,
+        "uptime_last_1d": 94.72222222222221
+      },
+      "changedPublicFields": [
+        "uptime_last_5m",
+        "uptime_last_30m",
+        "uptime_last_1d"
+      ],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v3.2",
+        "tag": "venice",
+        "name": "Venice | deepseek/deepseek-v3.2-20251201",
+        "provider_name": "Venice",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v3.2",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v3.2",
+            "docs-zdr-md",
+            "incident",
+            "upstream-venice"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v3.2",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v3.2",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v3.2",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v3.2",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v3.2",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v3.2",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v3.2",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v3.2",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v3.2",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v3.2",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v3.2",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v3.2",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v3.2",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v3.2",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v3.2"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v3.2",
+        "endpointTag": "venice",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v4.1-flash-1017",
+      "modelRevision": "deepseek/deepseek-v4.1-flash-20261017",
+      "endpointTag": "cloudflare",
+      "providerName": "Cloudflare",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "cloudflare",
+        "name": "Cloudflare | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Cloudflare",
+        "pricing": {
+          "prompt": "0.000000075",
+          "completion": "0.0000003",
+          "input_cache_read": "0.000000003",
+          "discount": 0
+        },
+        "context_length": 1048576,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 943718,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "top_k",
+          "seed",
+          "repetition_penalty",
+          "frequency_penalty",
+          "presence_penalty",
+          "min_p",
+          "stop",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": 100,
+        "uptime_last_30m": 100,
+        "uptime_last_1d": 100
+      },
+      "changedPublicFields": [],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "cloudflare",
+        "name": "Cloudflare | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Cloudflare",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md",
+            "incident"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v4.1-flash-1017",
+        "endpointTag": "cloudflare",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v4.1-flash-1017",
+      "modelRevision": "deepseek/deepseek-v4.1-flash-20261017",
+      "endpointTag": "river",
+      "providerName": "River",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "river",
+        "name": "River | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "River",
+        "pricing": {
+          "prompt": "0.00000012",
+          "completion": "0.00000048",
+          "input_cache_read": "0.0000000024",
+          "discount": 0
+        },
+        "context_length": 1048576,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 393216,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "response_format",
+          "structured_outputs",
+          "logprobs",
+          "top_logprobs",
+          "tools",
+          "tool_choice",
+          "temperature",
+          "top_p",
+          "top_k",
+          "seed",
+          "max_tokens",
+          "stop",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": 100,
+        "uptime_last_30m": 100,
+        "uptime_last_1d": 100
+      },
+      "changedPublicFields": [
+        "supported_parameters"
+      ],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "river",
+        "name": "River | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "River",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md",
+            "incident"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v4.1-flash-1017",
+        "endpointTag": "river",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v4.1-flash-1017",
+      "modelRevision": "deepseek/deepseek-v4.1-flash-20261017",
+      "endpointTag": "primeintellect",
+      "providerName": "PrimeIntellect",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "primeintellect",
+        "name": "PrimeIntellect | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "PrimeIntellect",
+        "pricing": {
+          "prompt": "0.000000194",
+          "completion": "0.0000007",
+          "input_cache_read": "0.000000007",
+          "discount": 0
+        },
+        "context_length": 1048576,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 131072,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "max_completion_tokens",
+          "temperature",
+          "top_p",
+          "top_k",
+          "stop",
+          "frequency_penalty",
+          "repetition_penalty",
+          "parallel_tool_calls",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": 100,
+        "uptime_last_30m": 100,
+        "uptime_last_1d": 99.72222222222223
+      },
+      "changedPublicFields": [
+        "uptime_last_1d"
+      ],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "primeintellect",
+        "name": "PrimeIntellect | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "PrimeIntellect",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md",
+            "incident"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v4.1-flash-1017",
+        "endpointTag": "primeintellect",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v4.1-flash-1017",
+      "modelRevision": "deepseek/deepseek-v4.1-flash-20261017",
+      "endpointTag": "digitalocean",
+      "providerName": "DigitalOcean",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "digitalocean",
+        "name": "DigitalOcean | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "DigitalOcean",
+        "pricing": {
+          "prompt": "0.000000195",
+          "completion": "0.00000078",
+          "input_cache_read": "0.0000000039",
+          "discount": 0
+        },
+        "context_length": 1048576,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 943718,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": 100,
+        "uptime_last_30m": 100,
+        "uptime_last_1d": 100
+      },
+      "changedPublicFields": [],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "digitalocean",
+        "name": "DigitalOcean | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "DigitalOcean",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md",
+            "incident"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v4.1-flash-1017",
+        "endpointTag": "digitalocean",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v4.1-flash-1017",
+      "modelRevision": "deepseek/deepseek-v4.1-flash-20261017",
+      "endpointTag": "ionstream",
+      "providerName": "Ionstream",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "ionstream",
+        "name": "Ionstream | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Ionstream",
+        "pricing": {
+          "prompt": "0.00000021",
+          "completion": "0.00000062",
+          "input_cache_read": "0.0000000105",
+          "discount": 0
+        },
+        "context_length": 1048576,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 943718,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "frequency_penalty",
+          "logit_bias",
+          "presence_penalty",
+          "seed",
+          "stop",
+          "top_k",
+          "top_p",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": 100,
+        "uptime_last_30m": 100,
+        "uptime_last_1d": 99.43859649122807
+      },
+      "changedPublicFields": [
+        "uptime_last_1d"
+      ],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "ionstream",
+        "name": "Ionstream | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Ionstream",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md",
+            "incident"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v4.1-flash-1017",
+        "endpointTag": "ionstream",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v4.1-flash-1017",
+      "modelRevision": "deepseek/deepseek-v4.1-flash-20261017",
+      "endpointTag": "primalabs",
+      "providerName": "PrimaLabs",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "primalabs",
+        "name": "PrimaLabs | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "PrimaLabs",
+        "pricing": {
+          "prompt": "0.00000024",
+          "completion": "0.00000096",
+          "input_cache_read": "0.0000000048",
+          "discount": 0
+        },
+        "context_length": 1048576,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 943718,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "frequency_penalty",
+          "presence_penalty",
+          "stop",
+          "seed",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "logprobs",
+          "top_logprobs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": null,
+        "uptime_last_30m": 100,
+        "uptime_last_1d": 99.58071278825996
+      },
+      "changedPublicFields": [
+        "uptime_last_5m",
+        "uptime_last_1d"
+      ],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "primalabs",
+        "name": "PrimaLabs | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "PrimaLabs",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md",
+            "incident"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v4.1-flash-1017",
+        "endpointTag": "primalabs",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v4.1-flash-1017",
+      "modelRevision": "deepseek/deepseek-v4.1-flash-20261017",
+      "endpointTag": "modal",
+      "providerName": "Modal",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "modal",
+        "name": "Modal | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Modal",
+        "pricing": {
+          "prompt": "0.00000025",
+          "completion": "0.000001",
+          "input_cache_read": "0.000000005",
+          "discount": 0
+        },
+        "context_length": 1048576,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 943718,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "stop",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": 100,
+        "uptime_last_30m": 100,
+        "uptime_last_1d": 100
+      },
+      "changedPublicFields": [],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "modal",
+        "name": "Modal | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Modal",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md",
+            "incident"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v4.1-flash-1017",
+        "endpointTag": "modal",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v4.1-flash-1017",
+      "modelRevision": "deepseek/deepseek-v4.1-flash-20261017",
+      "endpointTag": "near-ai",
+      "providerName": "Near AI",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "near-ai",
+        "name": "Near AI | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Near AI",
+        "pricing": {
+          "prompt": "0.0000003",
+          "completion": "0.0000012",
+          "input_cache_read": "0.000000006",
+          "discount": 0
+        },
+        "context_length": 1048576,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 943718,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": null,
+        "uptime_last_30m": null,
+        "uptime_last_1d": 100
+      },
+      "changedPublicFields": [
+        "uptime_last_30m"
+      ],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "near-ai",
+        "name": "Near AI | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Near AI",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md",
+            "incident"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "UNKNOWN",
+          "AVAILABILITY_UNKNOWN",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v4.1-flash-1017",
+        "endpointTag": "near-ai",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    },
+    {
+      "modelId": "deepseek/deepseek-v4.1-flash-1017",
+      "modelRevision": "deepseek/deepseek-v4.1-flash-20261017",
+      "endpointTag": "reka",
+      "providerName": "Reka",
+      "endpointRecord": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "reka",
+        "name": "Reka | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Reka",
+        "pricing": {
+          "prompt": "0.0000003",
+          "completion": "0.0000012",
+          "input_cache_read": "0.000000006",
+          "discount": 0
+        },
+        "context_length": 1048576,
+        "max_prompt_tokens": null,
+        "max_completion_tokens": 393216,
+        "status": 0,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "max_tokens",
+          "stop",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "service_tier": null,
+        "quantization": "unknown",
+        "uptime_last_5m": null,
+        "uptime_last_30m": 100,
+        "uptime_last_1d": 100
+      },
+      "changedPublicFields": [
+        "uptime_last_5m"
+      ],
+      "zdrEvidence": {
+        "model_id": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "reka",
+        "name": "Reka | deepseek/deepseek-v4.1-flash-20261017",
+        "provider_name": "Reka",
+        "safety_retention": false
+      },
+      "status": "METADATA_UNVERIFIED",
+      "qualification": "Q0",
+      "dispatchAuthorized": false,
+      "eligibilityBeforeInitialClosure": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "catalog",
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "PASS",
+          "STRICT_TIER_PUBLISHED",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-04": [
+          "PASS",
+          "SAFETY_EXCLUDED_PUBLIC",
+          [
+            "zdr",
+            "docs-zdr-md"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "zdr",
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-zdr-md",
+            "incident"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-structured"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-endpoints-md"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "LEDGER_KEY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-usage-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "ACCOUNT_POLICY_UNVERIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "docs-routing-md",
+            "docs-privacy-md",
+            "docs-response-caching-md",
+            "docs-guardrails-md",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_GATEWAY_TESTS",
+            "worker/ai-smoke.js"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_RECEIPT_UNVERIFIED",
+          [
+            "docs-usage-md",
+            "docs-account-usage-v2",
+            "LOCAL_GATEWAY_TESTS"
+          ]
+        ]
+      },
+      "eligibilityBeforeRefresh": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "privacy",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr",
+            "zdr-policy"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "key-doc-v2",
+            "credits-doc-v2",
+            "account-key-unauthenticated",
+            "credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "routing",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "key-doc-v2",
+            "usage-doc",
+            "LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "eligibilityAfter": {
+        "ELG-01": [
+          "PASS",
+          "VERSION_MATCH",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "catalog"
+          ]
+        ],
+        "ELG-02": [
+          "PASS",
+          "TAG_UNIQUE",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-03": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-04": [
+          "UNKNOWN",
+          "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-05": [
+          "PASS",
+          "FRESH_PRIVACY_TIER",
+          [
+            "deepseek--deepseek-v4.1-flash-1017",
+            "zdr"
+          ]
+        ],
+        "ELG-06": [
+          "PASS",
+          "ENDPOINT_RATES",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-07": [
+          "UNKNOWN",
+          "PROMPT_CAP_UNSPECIFIED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-08": [
+          "PASS",
+          "OUTPUT_CAP_FIT",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-09": [
+          "PASS",
+          "JSON_SCHEMA_ADVERTISED",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-10": [
+          "PASS",
+          "PUBLIC_STATUS_OK",
+          [
+            "deepseek--deepseek-v4.1-flash-1017"
+          ]
+        ],
+        "ELG-11": [
+          "UNKNOWN",
+          "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED",
+          [
+            "prior:key-doc-v2",
+            "prior:credits-doc-v2",
+            "prior:account-key-unauthenticated",
+            "prior:credits-unauthenticated"
+          ]
+        ],
+        "ELG-12": [
+          "UNKNOWN",
+          "EXACT_REHEARSAL_CAPACITY_BLOCKED",
+          [
+            "prior:routing",
+            "prior:LOCAL_MOCK_TESTS",
+            "REFRESHED_PUBLIC_METADATA_REHEARSAL"
+          ]
+        ],
+        "ELG-13": [
+          "PASS",
+          "SYNTHETIC_ONLY_PLAN",
+          [
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ],
+        "ELG-14": [
+          "UNKNOWN",
+          "USAGE_ACCOUNTING_SYNTHETIC_ONLY",
+          [
+            "prior:key-doc-v2",
+            "prior:usage-doc",
+            "prior:LOCAL_MOCK_TESTS"
+          ]
+        ]
+      },
+      "publicMetadataRehearsal": {
+        "modelId": "deepseek/deepseek-v4.1-flash-1017",
+        "endpointTag": "reka",
+        "result": "BLOCKED",
+        "code": "EXACT_ENDPOINT_CAPACITY_UNVERIFIED",
+        "dispatchAuthorized": false
+      }
+    }
+  ]
+}

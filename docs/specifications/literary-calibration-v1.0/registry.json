@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "1.0",
+  "recordId": "TW-BENCH-CAL-SCR-001",
+  "guide": {
+    "title": "The World Studio Literary Calibration Guide v1.0",
+    "version": "1.0",
+    "reference": "archive/The_World_Studio_Literary_Calibration_Guide_v1.0_CANDIDATE.md",
+    "sha256": "af96afc59e68fe038b133190135a1ed062b4cc070bfb3e29ed7227811d7a2742",
+    "status": "LITERARY_CALIBRATION_GUIDE_OWNER_APPROVED",
+    "approvalReceipt": "owner-approval.json"
+  },
+  "archive": {
+    "zip": "archive/TW-BENCH-CAL-001_Initial_Calibration_Candidate.zip",
+    "sha256": "ee04af8fec2a45dab08d066c64cb983b62aa8532521522053a961670d3f9e6ba",
+    "internalManifest": "archive/TW-BENCH-CAL-001_candidate_SHA256.txt",
+    "members": 8,
+    "verifiedChecksums": 7
+  },
+  "orders": {
+    "active": "archive/TW-BENCH-CAL-SCR-001_Codex_Integration_Order_CORRECTED.md",
+    "activeSha256": "fc1a0ee1e5621581cbf42e4d9cfde3d76eccd92698310347e2fbe56f653a938c",
+    "superseded": "archive/TW-BENCH-CAL-SCR-001_Codex_Integration_Order _1_.md",
+    "supersededSha256": "8993b4ffd604c8258f62cc5329fbf9e02385f0d7be45ee6df8561759efeddd32",
+    "corrigendum": "ZIP_SHA256_ONLY"
+  },
+  "baseline": {
+    "branch": "feature/tw-bench-impl-001-benchmark-ready",
+    "commit": "7ff751a1403721049c9cf2806e8d2402e4eda484",
+    "version": "v1.36-benchmark-ready",
+    "datasetVersion": "source-reconciliation-2",
+    "datasetHash": "0dbbc92585861c1c084e8bd1f140804f92106cf4b7a2c1364ffbe6795937260d",
+    "fixtureCount": 132,
+    "split": {
+      "development": 40,
+      "calibration": 39,
+      "heldOut": 53
+    }
+  },
+  "statuses": [
+    "INITIAL_HUMAN_CALIBRATION_CLOSED_DIAGNOSTIC",
+    "LITERARY_CALIBRATION_GUIDE_OWNER_APPROVED",
+    "NATIVE_REVIEW_BINDING_PENDING",
+    "STATISTICAL_CALIBRATION_NOT_YET_VALIDATED",
+    "MODEL_QUALIFICATION_NOT_YET_VALIDATED"
+  ],
+  "reviews": [
+    {
+      "session": "CAL-01",
+      "archive": "archive/TW-BENCH-CAL-001_CAL-01_review.json",
+      "sha256": "6cb368832bf4ef8a137a4c9c7793845d445fe739b7accebb6402a06dfc15486c",
+      "registration": "CONVERSATION_DIAGNOSTIC",
+      "scoreOrigin": "HUMAN_SUPPLIED_IN_CONVERSATION",
+      "sampleProvenance": "DETERMINISTIC_SYNTHETIC_SEGMENT",
+      "ratedSamples": 1,
+      "baselineFixtureReferences": [
+        "DS-07-case-03"
+      ],
+      "nativeBinding": "NATIVE_REVIEW_BINDING_PENDING"
+    },
+    {
+      "session": "CAL-02",
+      "archive": "archive/TW-BENCH-CAL-001_CAL-02_review.json",
+      "sha256": "9f8ac61cd788d76b9ad8112e36496c9cd0223d72de83238a18fb7e57766f1695",
+      "registration": "CONVERSATION_DIAGNOSTIC",
+      "scoreOrigin": "HUMAN_SUPPLIED_IN_CONVERSATION",
+      "sampleProvenance": "CHAT_AUTHORED_ADAPTATIONS",
+      "ratedSamples": 2,
+      "baselineFixtureReferences": [
+        "DS-03-case-06",
+        "DS-03-case-07"
+      ],
+      "nativeBinding": "NATIVE_REVIEW_BINDING_PENDING"
+    },
+    {
+      "session": "CAL-03",
+      "archive": "archive/TW-BENCH-CAL-001_CAL-03_review.json",
+      "sha256": "75d5a958c05bb24572ad8a14020c4c9894c2fa09c226db194e76d8bc9c45a7a0",
+      "registration": "CONVERSATION_DIAGNOSTIC",
+      "scoreOrigin": "HUMAN_SUPPLIED_IN_CONVERSATION",
+      "sampleProvenance": "CHAT_AUTHORED_ADAPTATIONS",
+      "ratedSamples": 2,
+      "baselineFixtureReferences": [
+        "DS-03-case-08"
+      ],
+      "nativeBinding": "NATIVE_REVIEW_BINDING_PENDING"
+    },
+    {
+      "session": "CAL-04",
+      "archive": "archive/TW-BENCH-CAL-001_CAL-04_review.json",
+      "sha256": "a7686cb323dd717d09de1017e22817d38d204531a5945f0e81c71766c8bc9b8a",
+      "registration": "CONVERSATION_DIAGNOSTIC",
+      "scoreOrigin": "HUMAN_SUPPLIED_IN_CONVERSATION",
+      "sampleProvenance": "CHAT_AUTHORED_ADAPTATIONS",
+      "ratedSamples": 2,
+      "baselineFixtureReferences": [
+        "DS-03-case-05"
+      ],
+      "nativeBinding": "NATIVE_REVIEW_BINDING_PENDING"
+    },
+    {
+      "session": "CAL-05",
+      "archive": "archive/TW-BENCH-CAL-001_CAL-05_review.json",
+      "sha256": "bffb91a1a1e8daab0fbb056636c45fe50711faa61ada50476b21a343155daf38",
+      "registration": "CONVERSATION_DIAGNOSTIC",
+      "scoreOrigin": "HUMAN_SUPPLIED_IN_CONVERSATION",
+      "sampleProvenance": "CHAT_AUTHORED_ADAPTATIONS",
+      "ratedSamples": 2,
+      "baselineFixtureReferences": [
+        "DS-07-case-05"
+      ],
+      "nativeBinding": "NATIVE_REVIEW_BINDING_PENDING"
+    },
+    {
+      "session": "CAL-06",
+      "archive": "archive/TW-BENCH-CAL-001_CAL-06_review.json",
+      "sha256": "0aef9d09891e2161ed9c7cd81b70c4b476cab1afb308720649579637f89d2e57",
+      "registration": "CONVERSATION_DIAGNOSTIC",
+      "scoreOrigin": "HUMAN_SUPPLIED_IN_CONVERSATION",
+      "sampleProvenance": "CHAT_AUTHORED_ADAPTATIONS",
+      "ratedSamples": 2,
+      "baselineFixtureReferences": [
+        "DS-05-case-05",
+        "DS-05-case-08",
+        "DS-05-case-09"
+      ],
+      "nativeBinding": "NATIVE_REVIEW_BINDING_PENDING",
+      "ownerGateJudgment": {
+        "A": "PASS",
+        "B": "FAIL"
+      }
+    }
+  ],
+  "ratedSampleTotal": 11,
+  "referenceExcerpts": {
+    "count": 4,
+    "provenance": "OWNER_SUPPLIED",
+    "authorship": "UNVERIFIED"
+  },
+  "heldOutExposure": {
+    "knownInspectedFixtureIds": [
+      "DS-03-case-12",
+      "DS-03-case-13"
+    ],
+    "session": "CAL-05_SELECTION",
+    "restriction": "EXCLUDE_FROM_INDEPENDENT_BLIND_EVIDENCE_FOR_EXPOSED_EVALUATOR",
+    "datasetMutation": false,
+    "auditBoundary": "SUPPLIED_ARCHIVE_AND_INTEGRATION_ORDER; NO CLAIM ABOUT OFF_RECORD_EXPOSURE"
+  },
+  "nativeImport": "ARCHIVE_ONLY",
+  "checks": [
+    {
+      "session": "CAL-01",
+      "numberOfSamples": 1,
+      "verifiedSourceRefs": [
+        "DS-07-case-03"
+      ]
+    },
+    {
+      "session": "CAL-02",
+      "numberOfSamples": 2,
+      "verifiedSourceRefs": [
+        "DS-03-case-06",
+        "DS-03-case-07"
+      ]
+    },
+    {
+      "session": "CAL-03",
+      "numberOfSamples": 2,
+      "verifiedSourceRefs": [
+        "DS-03-case-08"
+      ]
+    },
+    {
+      "session": "CAL-04",
+      "numberOfSamples": 2,
+      "verifiedSourceRefs": [
+        "DS-03-case-05"
+      ]
+    },
+    {
+      "session": "CAL-05",
+      "numberOfSamples": 2,
+      "verifiedSourceRefs": [
+        "DS-07-case-05"
+      ]
+    },
+    {
+      "session": "CAL-06",
+      "numberOfSamples": 2,
+      "verifiedSourceRefs": [
+        "DS-05-case-05",
+        "DS-05-case-08",
+        "DS-05-case-09"
+      ]
+    }
+  ],
+  "errata": []
+}

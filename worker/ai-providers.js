@@ -12,6 +12,17 @@
  * Tidak menyimpan atau mengekspos API key ke frontend, localStorage, repository, atau log.
  */
 
+import {
+  enforceLiveExecutionGate,
+  resolveAuthoritativeStagePricingAndMetadata,
+  isZdrMetadataExpired,
+  GatewayError,
+  getExactEditorRoute,
+  verifyGatewayGrant,
+  resolveExactSmokeGrantPayload,
+  recordGatewayGrantUsage
+} from './ai-security-gateway.js';
+
 export const PHASE4_LIVE_INFERENCE_ENABLED = false;
 
 export const DEFAULT_LIVE_FEATURE_FLAGS = Object.freeze({
@@ -21,12 +32,27 @@ export const DEFAULT_LIVE_FEATURE_FLAGS = Object.freeze({
   gemini: false
 });
 
-// SEC-03: Diselaraskan dengan konfigurasi workspace OpenRouter aktual
+export const SAFETY_RETENTION_PROVIDERS = Object.freeze([
+  'google-vertex',
+  'vertex'
+]);
+
+// SEC-03 / CRIT-03: Allowlist ketat default OpenRouter HANYA menyertakan penyedia Zero Data Retention penuh.
+// google-vertex dikeluarkan dari default dan dimasukkan ke ignore[] karena Safety Retention (hingga 90 hari).
 export const DEFAULT_OPENROUTER_PROVIDER_ALLOWLIST = Object.freeze([
   'amazon-bedrock',
-  'azure',
-  'google-vertex'
+  'azure'
 ]);
+
+export const HARD_BUDGET_LIMITS_USD = Object.freeze({
+  dailyUsd: 1.0,
+  globalLifetimeUsd: 5.0,
+  experimentTotalUsd: 5.0,
+  monthlyUsd: 5.0,
+  maxCostPerWorkflowUsd: 0.50,
+  maxCostPerRequestUsd: 0.50,
+  smokeCumulativeUsd: 0.05
+});
 
 export const PROVIDER_CATALOG = [
   {
@@ -202,9 +228,10 @@ export function createDefaultAiConfig() {
     },
     privacy: {
       zdr: true,
+      allowSafetyRetention: false,
       dataCollection: 'deny',
       providerAllowlist: [...DEFAULT_OPENROUTER_PROVIDER_ALLOWLIST],
-      providerIgnore: [],
+      providerIgnore: ['google-vertex'],
       allowFallbacks: false,
       strictPrivacyFallbackOnly: true,
       contextMinimization: true
@@ -212,12 +239,21 @@ export function createDefaultAiConfig() {
   };
 }
 
-export function sanitizeAiConfig(raw, existing = null) {
+export function sanitizeAiConfig(raw, existing = null, options = {}) {
   const base = existing ? JSON.parse(JSON.stringify(existing)) : createDefaultAiConfig();
+  const def = createDefaultAiConfig();
   if (!base.liveFeatureFlags) base.liveFeatureFlags = { ...DEFAULT_LIVE_FEATURE_FLAGS };
+  if (!base.modelsByAgent || typeof base.modelsByAgent !== 'object') {
+    base.modelsByAgent = { ...def.modelsByAgent };
+  }
+  if (!base.pricingUsdPerMillion || typeof base.pricingUsdPerMillion !== 'object') {
+    base.pricingUsdPerMillion = { ...def.pricingUsdPerMillion };
+  }
   if (typeof base.emergencyStop !== 'boolean') base.emergencyStop = false;
   if (typeof base.maxReasoningTokens !== 'number') base.maxReasoningTokens = 0;
-  if (!base.budgetLimits) base.budgetLimits = { ...createDefaultAiConfig().budgetLimits };
+  if (!base.budgetLimits) base.budgetLimits = { ...def.budgetLimits };
+  if (!base.privacy) base.privacy = { ...def.privacy };
+  if (typeof base.privacy.allowSafetyRetention !== 'boolean') base.privacy.allowSafetyRetention = false;
   if (typeof base.budgetLimits.maxCostPerRequestUsd !== 'number') {
     base.budgetLimits.maxCostPerRequestUsd = CONFIG_PROFILES.seimbang.maxCostPerRequestUsd;
   }
@@ -231,7 +267,49 @@ export function sanitizeAiConfig(raw, existing = null) {
     base.budgetLimits.maxCallsPerWorkflow = CONFIG_PROFILES.seimbang.maxCallsPerWorkflow;
   }
 
-  if (!raw || typeof raw !== 'object') return base;
+  const applyHardCeilings = () => {
+    const enforceCeilings = Boolean(options && options.enforceHardBudgetCeilings === true);
+    const enforcePrivacy = Boolean(
+      options &&
+      (options.enforceExperimentPrivacyPolicy === true ||
+        (enforceCeilings && options.enforceExperimentPrivacyPolicy !== false))
+    );
+    if (enforceCeilings) {
+      const hardEnv = options.env || {};
+      const ceilingOf = (envName, hardMax) => {
+        const n = Number(hardEnv[envName]);
+        return Number.isFinite(n) && n >= 0 ? Math.min(hardMax, Number(n.toFixed(4))) : hardMax;
+      };
+      const maxDaily = ceilingOf('AI_HARD_DAILY_CAP_USD', HARD_BUDGET_LIMITS_USD.dailyUsd);
+      const maxExp = ceilingOf('AI_HARD_EXPERIMENT_CAP_USD', HARD_BUDGET_LIMITS_USD.experimentTotalUsd);
+      const maxWf = ceilingOf('AI_HARD_WORKFLOW_CAP_USD', HARD_BUDGET_LIMITS_USD.maxCostPerWorkflowUsd);
+      const maxReq = ceilingOf('AI_HARD_REQUEST_CAP_USD', HARD_BUDGET_LIMITS_USD.maxCostPerRequestUsd);
+      base.budgetLimits.dailyUsd = Math.min(base.budgetLimits.dailyUsd, maxDaily);
+      base.budgetLimits.experimentTotalUsd = Math.min(base.budgetLimits.experimentTotalUsd, maxExp);
+      base.budgetLimits.monthlyUsd = Math.min(base.budgetLimits.monthlyUsd, Math.min(HARD_BUDGET_LIMITS_USD.monthlyUsd, maxExp));
+      base.budgetLimits.maxCostPerWorkflowUsd = Math.min(base.budgetLimits.maxCostPerWorkflowUsd, maxWf);
+      base.budgetLimits.maxCostPerRequestUsd = Math.min(base.budgetLimits.maxCostPerRequestUsd, maxReq);
+    }
+    if (enforcePrivacy) {
+      base.privacy.zdr = true;
+      base.privacy.allowSafetyRetention = false;
+      base.privacy.dataCollection = 'deny';
+      const safetySet = new Set(SAFETY_RETENTION_PROVIDERS);
+      const ignoreSet = new Set((Array.isArray(base.privacy.providerIgnore) ? base.privacy.providerIgnore : [])
+        .map((s) => String(s || '').trim().toLowerCase())
+        .filter(Boolean));
+      ignoreSet.add('google-vertex');
+      base.privacy.providerIgnore = Array.from(ignoreSet);
+      base.privacy.providerAllowlist = (Array.isArray(base.privacy.providerAllowlist) ? base.privacy.providerAllowlist : [])
+        .map((s) => String(s || '').trim().toLowerCase())
+        .filter((s) => s && !safetySet.has(s) && !ignoreSet.has(s));
+    }
+  };
+
+  if (!raw || typeof raw !== 'object') {
+    applyHardCeilings();
+    return base;
+  }
 
   const validProviders = new Set(PROVIDER_CATALOG.map((p) => p.id));
   if (typeof raw.activeProvider === 'string' && validProviders.has(raw.activeProvider)) {
@@ -314,6 +392,7 @@ export function sanitizeAiConfig(raw, existing = null) {
 
   if (raw.privacy && typeof raw.privacy === 'object') {
     if (typeof raw.privacy.zdr === 'boolean') base.privacy.zdr = raw.privacy.zdr;
+    if (typeof raw.privacy.allowSafetyRetention === 'boolean') base.privacy.allowSafetyRetention = raw.privacy.allowSafetyRetention;
     if (raw.privacy.dataCollection === 'deny' || raw.privacy.dataCollection === 'allow') {
       base.privacy.dataCollection = raw.privacy.dataCollection;
     }
@@ -340,6 +419,7 @@ export function sanitizeAiConfig(raw, existing = null) {
     }
   }
 
+  applyHardCeilings();
   return base;
 }
 
@@ -464,33 +544,86 @@ export function validateContextWindowFit({ inputTokens = 0, maxOutputTokens = 0,
 
 /* ---------- OpenRouter Privacy & Security Policy Validator ---------- */
 
-export function buildOpenRouterRoutingConfig(privacy) {
+export function hasDirectProviderPrivacyAttestation(providerId, env = {}) {
+  const pid = String(providerId || '').trim().toUpperCase();
+  if (!pid || pid === 'DEMO' || pid === 'OPENROUTER') return true;
+  return String(env?.[`AI_DIRECT_ZDR_ATTESTED_${pid}`] || '').trim().toLowerCase() === 'true';
+}
+
+export function buildOpenRouterRoutingConfig(privacy, options = {}) {
   const p = privacy || {};
+  const modelMetadata = (options && options.modelMetadata) || null;
+  const excludeNonStrictFromOnly = options?.excludeNonStrictFromOnly !== false;
+  const rawOnly = Array.isArray(p.providerAllowlist)
+    ? p.providerAllowlist.map((s) => normalizeOpenRouterProviderSlug(s)).filter(Boolean)
+    : [];
+  const rawIgnore = Array.isArray(p.providerIgnore)
+    ? p.providerIgnore.map((s) => normalizeOpenRouterProviderSlug(s)).filter(Boolean)
+    : [];
+
+  const ignoreSet = new Set(rawIgnore);
+  const strictList = modelMetadata && Array.isArray(modelMetadata.strictZdrProviders)
+    ? modelMetadata.strictZdrProviders.map((s) => normalizeOpenRouterProviderSlug(s)).filter(Boolean)
+    : [];
+  const strictSet = new Set(strictList);
+
+  if (!p.allowSafetyRetention) {
+    for (const safetyDefault of SAFETY_RETENTION_PROVIDERS) {
+      const norm = normalizeOpenRouterProviderSlug(safetyDefault);
+      if (norm && !strictSet.has(norm)) ignoreSet.add(norm);
+    }
+    const safetyList = modelMetadata && Array.isArray(modelMetadata.safetyRetentionProviders)
+      ? modelMetadata.safetyRetentionProviders.map((s) => normalizeOpenRouterProviderSlug(s)).filter(Boolean)
+      : [];
+    for (const s of safetyList) {
+      if (!strictSet.has(s)) ignoreSet.add(s);
+    }
+  }
+
+  let filteredOnly = Array.from(new Set(rawOnly)).filter((slug) => !ignoreSet.has(slug));
+  if (excludeNonStrictFromOnly && modelMetadata) {
+    if (strictList.length > 0 || modelMetadata.zdrCatalogVerified === true) {
+      filteredOnly = filteredOnly.filter((slug) => strictSet.has(slug));
+    }
+  }
+
   return {
     zdr: Boolean(p.zdr),
     data_collection: p.dataCollection === 'deny' ? 'deny' : 'allow',
-    only: Array.isArray(p.providerAllowlist) ? p.providerAllowlist.slice() : [],
-    ignore: Array.isArray(p.providerIgnore) ? p.providerIgnore.slice() : [],
-    allow_fallbacks: Boolean(p.allowFallbacks)
+    only: filteredOnly,
+    ignore: Array.from(ignoreSet),
+    allow_fallbacks: Boolean(p.allowFallbacks),
+    require_parameters: p.requireParameters !== false
   };
+}
+
+export function normalizeOpenRouterProviderSlug(rawTagOrName) {
+  const raw = String(rawTagOrName || '').trim().toLowerCase();
+  if (!raw) return '';
+  const beforeSlash = raw.split('/')[0].trim();
+  return beforeSlash.replace(/\s+/g, '-').replace(/[^a-z0-9._-]/g, '');
 }
 
 export function validatePrivacyPolicy({
   providerId,
+  provider = null,
   config,
   requestedUpstreamSlug = null,
-  modelMetadata = null
+  modelMetadata = null,
+  env = {}
 }) {
+  const pid = String(providerId || provider || 'demo').trim().toLowerCase();
   const privacy = (config && config.privacy) || createDefaultAiConfig().privacy;
   const violations = [];
 
-  if (providerId === 'demo') {
+  if (pid === 'demo') {
     return {
       ok: true,
       code: 'PRIVACY_OK_OFFLINE_DEMO',
+      reason: '',
       violations: [],
       enforcedRouting: buildOpenRouterRoutingConfig(privacy),
-      summary: 'Mode Demo Offline — nol transmisi data eksternal; kebijakan ZDR & data_collection: deny siap untuk aktivasi OpenRouter Tahap 5B.'
+      summary: 'Mode Demo Offline — nol transmisi data eksternal; kebijakan ZDR & data_collection: deny siap untuk aktivasi OpenRouter Tahap 5C.'
     };
   }
 
@@ -500,37 +633,120 @@ export function validatePrivacyPolicy({
   if (privacy.dataCollection !== 'deny') {
     violations.push('Kebijakan provider.data_collection wajib bernilai "deny"; permintaan diblokir (fail-closed).');
   }
-  if (providerId === 'openrouter') {
+
+  if (pid === 'openai' || pid === 'anthropic' || pid === 'gemini') {
+    if (!hasDirectProviderPrivacyAttestation(pid, env)) {
+      violations.push(
+        `Provider langsung "${pid}" diblokir fail-closed pada mode ZDR karena belum memiliki atestasi ZDR enterprise sisi server (AI_DIRECT_ZDR_ATTESTED_${pid.toUpperCase()}=true). Flag store:false tidak menjamin ZDR.`
+      );
+    }
+  }
+
+  if (pid === 'openrouter') {
     if (!Array.isArray(privacy.providerAllowlist) || privacy.providerAllowlist.length === 0) {
       violations.push('OpenRouter provider allowlist (provider.only) tidak boleh kosong agar tidak merutekan ke penyedia tak terverifikasi.');
     }
-    if (requestedUpstreamSlug && !privacy.providerAllowlist.includes(String(requestedUpstreamSlug).toLowerCase())) {
-      violations.push(`Upstream provider "${requestedUpstreamSlug}" berada di luar allowlist privasi (${privacy.providerAllowlist.join(', ')}).`);
+    const ignoreSet = new Set(
+      (Array.isArray(privacy.providerIgnore) ? privacy.providerIgnore : [])
+        .map((s) => normalizeOpenRouterProviderSlug(s))
+        .filter(Boolean)
+    );
+    if (!privacy.allowSafetyRetention) {
+      for (const sd of SAFETY_RETENTION_PROVIDERS) {
+        ignoreSet.add(normalizeOpenRouterProviderSlug(sd));
+      }
+    }
+
+    const reqSlugNorm = requestedUpstreamSlug ? normalizeOpenRouterProviderSlug(requestedUpstreamSlug) : '';
+    const normalizedAllowlist = (Array.isArray(privacy.providerAllowlist) ? privacy.providerAllowlist : [])
+      .map((s) => normalizeOpenRouterProviderSlug(s))
+      .filter(Boolean);
+    if (reqSlugNorm && !normalizedAllowlist.includes(reqSlugNorm)) {
+      violations.push(`Upstream provider "${requestedUpstreamSlug}" berada di luar allowlist privasi (${normalizedAllowlist.join(', ')}).`);
+    }
+    if (reqSlugNorm && ignoreSet.has(reqSlugNorm)) {
+      violations.push(`Upstream provider "${reqSlugNorm}" masuk ke dalam providerIgnore / Safety Retention sehingga diblokir.`);
     }
     if (privacy.allowFallbacks && !privacy.strictPrivacyFallbackOnly) {
       violations.push('Fallback otomatis tanpa pembatasan kebijakan privasi ketat ditolak. Aktifkan strictPrivacyFallbackOnly atau matikan allow_fallbacks.');
     }
-    if (modelMetadata && modelMetadata.zdrSupported === false) {
-      violations.push(`Model "${modelMetadata.id || 'terpilih'}" tidak memiliki endpoint Zero Data Retention (ZDR) yang kompatibel.`);
+    if (modelMetadata && modelMetadata.isDynamicRouter === true) {
+      violations.push(`Model router dinamis ("${modelMetadata.id || 'auto'}") dengan tarif sentinel -1 ditolak karena rute endpoint dan retensinya tidak tetap.`);
     }
+    if (modelMetadata && (modelMetadata.isFreeTier === true || modelMetadata.isFreeVariant === true) && !modelMetadata.isFreeTierVerified) {
+      violations.push(`Model free/tidak terverifikasi ("${modelMetadata.id || 'free'}") ditolak pada mode ZDR.`);
+    }
+
+    const strictProviders = modelMetadata && Array.isArray(modelMetadata.strictZdrProviders)
+      ? modelMetadata.strictZdrProviders.map((s) => normalizeOpenRouterProviderSlug(s)).filter((s) => s && !ignoreSet.has(s))
+      : [];
+    const safetyRetentionProviders = modelMetadata && Array.isArray(modelMetadata.safetyRetentionProviders)
+      ? modelMetadata.safetyRetentionProviders.map((s) => normalizeOpenRouterProviderSlug(s)).filter(Boolean)
+      : [];
+
+    if (modelMetadata) {
+      if (modelMetadata.zdrCatalogVerified === false) {
+        violations.push(`Metadata endpoint ZDR aktual untuk "${modelMetadata.id || 'terpilih'}" tidak tersedia (zdrCatalogVerified=false); diblokir fail-closed.`);
+      } else if (
+        modelMetadata.zdrCatalogVerified !== true &&
+        !(modelMetadata.strictZdrSupported === true && strictProviders.length > 0)
+      ) {
+        violations.push(`Model "${modelMetadata.id || 'terpilih'}" tidak memiliki verifikasi katalog ZDR endpoint aktual; diblokir fail-closed.`);
+      }
+      if (modelMetadata.zdrSupported === false || modelMetadata.zdrSupported === null) {
+        violations.push(`Model "${modelMetadata.id || 'terpilih'}" tidak memiliki endpoint Zero Data Retention (ZDR) yang kompatibel.`);
+      }
+      if (modelMetadata.strictZdrSupported === false && !privacy.allowSafetyRetention) {
+        violations.push(`Model "${modelMetadata.id || 'terpilih'}" tidak mendukung ZDR ketat (strictZdrSupported=false).`);
+      }
+      if (!privacy.allowSafetyRetention && modelMetadata.safetyRetentionOnly === true) {
+        violations.push(`Model "${modelMetadata.id || 'terpilih'}" hanya tersedia lewat endpoint Safety Retention (kebijakan OpenRouter Okt 2026: retensi hingga 90 hari untuk prompt berbendera) dan ditolak pada mode ZDR ketat.`);
+      }
+    }
+
+    if (
+      reqSlugNorm &&
+      !privacy.allowSafetyRetention &&
+      safetyRetentionProviders.includes(reqSlugNorm) &&
+      !strictProviders.includes(reqSlugNorm)
+    ) {
+      violations.push(`Upstream provider "${reqSlugNorm}" untuk model "${modelMetadata?.id || 'terpilih'}" menerapkan Safety Retention (retensi hingga 90 hari) dan ditolak saat allowSafetyRetention nonaktif.`);
+    }
+
     const modelUpstreamList = modelMetadata
       ? (Array.isArray(modelMetadata.providers) ? modelMetadata.providers
         : (Array.isArray(modelMetadata.upstreamProviders) ? modelMetadata.upstreamProviders : []))
       : [];
-    if (modelUpstreamList.length > 0) {
-      const allowedMatch = modelUpstreamList.some((slug) => privacy.providerAllowlist.includes(String(slug).toLowerCase()));
+    const enforcedRoutingPreview = buildOpenRouterRoutingConfig(privacy, { modelMetadata, excludeNonStrictFromOnly: true });
+    if (Array.isArray(privacy.providerAllowlist) && privacy.providerAllowlist.length > 0 && enforcedRoutingPreview.only.length === 0) {
+      violations.push('Tidak ada provider allowlist yang tersisa setelah interseksi ZDR ketat dengan providerIgnore dan Safety Retention.');
+    }
+    const effectiveUpstreams = (!privacy.allowSafetyRetention && strictProviders.length > 0)
+      ? strictProviders
+      : modelUpstreamList;
+    if (effectiveUpstreams.length > 0) {
+      const allowedMatch = effectiveUpstreams.some((slug) => {
+        const norm = normalizeOpenRouterProviderSlug(slug);
+        return enforcedRoutingPreview.only.includes(norm) && !ignoreSet.has(norm);
+      });
       if (!allowedMatch) {
-        violations.push(`Tidak ada upstream provider yang cocok antara model "${modelMetadata.id}" (${modelUpstreamList.join(', ')}) dan allowlist (${privacy.providerAllowlist.join(', ')}).`);
+        violations.push(`Tidak ada upstream provider ZDR yang cocok antara model "${modelMetadata?.id || 'terpilih'}" (${effectiveUpstreams.join(', ')}) dan allowlist efektif (${enforcedRoutingPreview.only.join(', ') || 'kosong'}).`);
       }
     }
   }
+
+  const enforcedRouting = buildOpenRouterRoutingConfig(privacy, {
+    modelMetadata,
+    excludeNonStrictFromOnly: true
+  });
 
   if (violations.length > 0) {
     return {
       ok: false,
       code: 'PRIVACY_POLICY_VIOLATION',
+      reason: violations.join(' '),
       violations,
-      enforcedRouting: buildOpenRouterRoutingConfig(privacy),
+      enforcedRouting,
       summary: 'Permintaan dihentikan (fail-closed) karena melanggar kebijakan privasi & ZDR. Sistem menolak fallback ke provider yang kurang aman.'
     };
   }
@@ -538,9 +754,10 @@ export function validatePrivacyPolicy({
   return {
     ok: true,
     code: 'PRIVACY_COMPLIANT',
+    reason: '',
     violations: [],
-    enforcedRouting: buildOpenRouterRoutingConfig(privacy),
-    summary: `Memenuhi kebijakan ZDR (zdr: true), data_collection: "deny", allowlist [${privacy.providerAllowlist.join(', ')}], allow_fallbacks: ${Boolean(privacy.allowFallbacks)}.`
+    enforcedRouting,
+    summary: `Memenuhi kebijakan ZDR (zdr: true), data_collection: "deny", allowlist [${enforcedRouting.only.join(', ')}], allow_fallbacks: ${Boolean(privacy.allowFallbacks)}.`
   };
 }
 
@@ -557,23 +774,52 @@ export function parseServerVerifiedPricingMap(env = {}) {
   }
 }
 
-export function resolveServerVerifiedPricing({
-  providerId,
-  modelId,
-  storedPricing = null,
-  env = {},
-  serverModelMetadata = null
-} = {}) {
+export function resolveServerVerifiedPricing(arg1 = {}, arg2 = undefined, arg3 = undefined) {
+  const opts = (typeof arg1 === 'string')
+    ? { ...(arg3 && typeof arg3 === 'object' ? arg3 : {}), providerId: arg1, modelId: arg2 }
+    : (arg1 && typeof arg1 === 'object' ? arg1 : {});
+  const {
+    providerId,
+    modelId,
+    storedPricing = null,
+    env = {},
+    serverModelMetadata = null
+  } = opts;
+
   if (providerId === 'demo') {
     return {
       ok: true,
+      verifiedByServer: true,
       source: 'offline_demo',
-      pricing: { input: 0, output: 0, reasoning: 0 }
+      pricing: { input: 0, output: 0, reasoning: 0 },
+      input: 0,
+      output: 0,
+      reasoning: 0,
+      zdrSupported: true,
+      strictZdrSupported: true,
+      zdrCatalogVerified: true
+    };
+  }
+
+  if (
+    modelId === 'openrouter/auto' ||
+    (serverModelMetadata && serverModelMetadata.isDynamicRouter === true) ||
+    (storedPricing && storedPricing.isDynamicRouter === true)
+  ) {
+    return {
+      ok: false,
+      verifiedByServer: false,
+      code: 'DYNAMIC_ROUTER_PRICING_UNSUPPORTED',
+      error: `Model router dinamis ("${modelId || 'auto'}") dengan tarif sentinel (-1) tidak memiliki tarif tetap yang dapat diverifikasi dan ditolak (fail-closed).`
     };
   }
 
   const normalizeEntry = (entry, source) => {
     if (!entry || typeof entry !== 'object') return null;
+    if (entry.isDynamicRouter === true) return null;
+    if (entry.providerId && providerId && String(entry.providerId).toLowerCase() !== String(providerId).toLowerCase()) {
+      return null;
+    }
     const inRate = Number(entry.input ?? entry.inputPerMillion ?? entry.inputUsdPerMillion);
     const outRate = Number(entry.output ?? entry.outputPerMillion ?? entry.outputUsdPerMillion);
     if (!Number.isFinite(inRate) || !Number.isFinite(outRate) || inRate < 0 || outRate < 0) return null;
@@ -583,14 +829,33 @@ export function resolveServerVerifiedPricing({
     const reasonRate = reasonRaw !== null && reasonRaw !== undefined && Number.isFinite(Number(reasonRaw)) && Number(reasonRaw) >= 0
       ? Number(reasonRaw)
       : outRate;
+    const cleanIn = Number(inRate.toFixed(6));
+    const cleanOut = Number(outRate.toFixed(6));
+    const cleanReason = Number(reasonRate.toFixed(6));
     return {
       ok: true,
+      verifiedByServer: true,
       source,
+      input: cleanIn,
+      output: cleanOut,
+      reasoning: cleanReason,
       pricing: {
-        input: Number(inRate.toFixed(6)),
-        output: Number(outRate.toFixed(6)),
-        reasoning: Number(reasonRate.toFixed(6))
-      }
+        input: cleanIn,
+        output: cleanOut,
+        reasoning: cleanReason
+      },
+      isFreeTierVerified: isFreeVerified,
+      isDynamicRouter: Boolean(entry.isDynamicRouter),
+      zdrSupported: entry.zdrSupported !== undefined ? entry.zdrSupported : null,
+      strictZdrSupported: entry.strictZdrSupported !== undefined ? entry.strictZdrSupported : null,
+      zdrCatalogVerified: entry.zdrCatalogVerified !== undefined ? entry.zdrCatalogVerified : null,
+      safetyRetentionOnly: Boolean(entry.safetyRetentionOnly),
+      strictZdrProviders: Array.isArray(entry.strictZdrProviders)
+        ? entry.strictZdrProviders.slice()
+        : (Array.isArray(entry.zdrProviders) ? entry.zdrProviders.slice() : null),
+      safetyRetentionProviders: Array.isArray(entry.safetyRetentionProviders) ? entry.safetyRetentionProviders.slice() : null,
+      fetchedAt: entry.fetchedAt || entry.verifiedAt || null,
+      expiresAt: entry.expiresAt || entry.zdrExpiresAt || null
     };
   };
 
@@ -604,23 +869,43 @@ export function resolveServerVerifiedPricing({
   const envMap = parseServerVerifiedPricingMap(env);
   const compositeKey = `${providerId}:${modelId || ''}`;
   if (envMap[compositeKey]) {
+    if (envMap[compositeKey].isDynamicRouter === true) {
+      return {
+        ok: false,
+        verifiedByServer: false,
+        code: 'DYNAMIC_ROUTER_PRICING_UNSUPPORTED',
+        error: `Entri AI_VERIFIED_PRICING_JSON untuk "${compositeKey}" bertanda router dinamis.`
+      };
+    }
     const res = normalizeEntry(envMap[compositeKey], 'server_env_verified_pricing');
     if (res) return res;
   }
   if (modelId && envMap[modelId]) {
+    if (envMap[modelId].isDynamicRouter === true) {
+      return {
+        ok: false,
+        verifiedByServer: false,
+        code: 'DYNAMIC_ROUTER_PRICING_UNSUPPORTED',
+        error: `Entri AI_VERIFIED_PRICING_JSON untuk "${modelId}" bertanda router dinamis.`
+      };
+    }
     const res = normalizeEntry(envMap[modelId], 'server_env_verified_pricing');
     if (res) return res;
   }
 
   // 3. Server-internal metadata (bukan input frontend tak tepercaya)
   if (serverModelMetadata && serverModelMetadata.verifiedByServer === true && serverModelMetadata.pricing) {
-    const res = normalizeEntry(serverModelMetadata.pricing, serverModelMetadata.pricingSource || 'server_verified_metadata');
+    const res = normalizeEntry(
+      { ...serverModelMetadata, ...serverModelMetadata.pricing },
+      serverModelMetadata.pricingSource || 'server_verified_metadata'
+    );
     if (res) return res;
   }
 
   // SEC-04: JANGAN PERNAH mengembalikan $0 bila tarif model live tidak terverifikasi server!
   return {
     ok: false,
+    verifiedByServer: false,
     code: 'MODEL_PRICING_UNVERIFIED',
     error: `Tarif resmi terverifikasi server untuk model "${modelId || '(kosong)'}" pada provider "${providerId}" belum tersedia. Jalankan model discovery sisi server atau konfigurasi AI_VERIFIED_PRICING_JSON; permintaan berbayar diblokir (fail-closed) dan tidak boleh dihitung $0.`
   };
@@ -736,22 +1021,48 @@ export function estimateTokenCost({
 
 /* ---------- Official Wire Request Builders ---------- */
 
-export function buildProviderRequestPayload({ providerId, model, messages, maxOutputTokens, privacy, stream = false }) {
+export function buildProviderRequestPayload({
+  providerId,
+  model,
+  messages,
+  maxOutputTokens,
+  privacy,
+  stream = false,
+  responseFormat = null,
+  modelMetadata = null,
+  env = {}
+}) {
   const safeMessages = Array.isArray(messages) ? messages : [];
   if (providerId === 'openrouter') {
+    const routing = buildOpenRouterRoutingConfig(privacy, {
+      modelMetadata,
+      excludeNonStrictFromOnly: true
+    });
+    const envName = String(env?.ENVIRONMENT || env?.CLOUDFLARE_ENV || '').trim().toLowerCase();
+    const rawOrigin = [env?.OPENROUTER_SITE_URL, env?.APP_PUBLIC_ORIGIN, env?.SITE_ORIGIN]
+      .find((v) => typeof v === 'string' && v.trim());
+    const referer = rawOrigin
+      ? rawOrigin.trim()
+      : (envName === 'staging' ? 'https://staging.theworld.internal' : 'https://theworld.my.id');
+    const siteTitle = (env && typeof env.SITE_TITLE === 'string' && env.SITE_TITLE.trim())
+      ? env.SITE_TITLE.trim()
+      : (envName === 'staging'
+        ? 'THE WORLD - Staging (Synthetic Canon Only)'
+        : 'THE WORLD - Canon & Writing Studio');
     return {
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
       headersMeta: {
         'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://theworld.my.id',
-        'X-Title': 'THE WORLD — Canon & Writing Studio'
+        'HTTP-Referer': referer,
+        'X-Title': siteTitle
       },
       body: {
         model: model || 'UNCONFIGURED_MODEL_ID',
         messages: safeMessages,
         max_tokens: maxOutputTokens,
         stream: Boolean(stream),
-        provider: buildOpenRouterRoutingConfig(privacy)
+        ...(responseFormat ? { response_format: responseFormat } : {}),
+        provider: routing
       }
     };
   }
@@ -804,6 +1115,7 @@ export function buildProviderRequestPayload({ providerId, model, messages, maxOu
         model: model || 'UNCONFIGURED_MODEL_ID',
         input: safeMessages,
         max_output_tokens: maxOutputTokens,
+        store: false,
         ...(stream ? { stream: true } : {})
       }
     };
@@ -845,6 +1157,8 @@ function mapUpstreamHttpError(providerId, status, rawBodyText) {
     err.code = 'PROVIDER_AUTH_FAILED';
     err.httpStatus = status;
     err.retryable = false;
+    err.upstreamRejected = true;
+    err.uncertainCost = false;
     return err;
   }
   if (status === 404) {
@@ -852,6 +1166,8 @@ function mapUpstreamHttpError(providerId, status, rawBodyText) {
     err.code = 'MODEL_NOT_FOUND';
     err.httpStatus = 404;
     err.retryable = false;
+    err.upstreamRejected = true;
+    err.uncertainCost = false;
     return err;
   }
   if (status === 429) {
@@ -859,6 +1175,8 @@ function mapUpstreamHttpError(providerId, status, rawBodyText) {
     err.code = 'PROVIDER_RATE_LIMITED';
     err.httpStatus = 429;
     err.retryable = true;
+    err.upstreamRejected = true;
+    err.uncertainCost = false;
     return err;
   }
   if (status === 400 || status === 422) {
@@ -871,6 +1189,18 @@ function mapUpstreamHttpError(providerId, status, rawBodyText) {
     err.code = isPrivacy ? 'PRIVACY_POLICY_VIOLATION' : 'PROVIDER_BAD_REQUEST';
     err.httpStatus = status;
     err.retryable = false;
+    err.upstreamRejected = true;
+    err.uncertainCost = false;
+    return err;
+  }
+  if (status === 502 || status === 504) {
+    const err = new Error(`Gangguan gateway upstream (${providerId} HTTP ${status}): status eksekusi tidak pasti pasca-dispatch.`);
+    err.code = 'PROVIDER_UPSTREAM_UNCERTAIN';
+    err.httpStatus = status;
+    err.retryable = false;
+    err.uncertainCost = true;
+    err.upstreamRejected = false;
+    err.upstreamOutcome = 'uncertain_after_dispatch';
     return err;
   }
   if (status >= 500) {
@@ -878,12 +1208,16 @@ function mapUpstreamHttpError(providerId, status, rawBodyText) {
     err.code = 'PROVIDER_UPSTREAM_ERROR';
     err.httpStatus = status;
     err.retryable = true;
+    err.upstreamRejected = true;
+    err.uncertainCost = false;
     return err;
   }
   const err = new Error(`Kesalahan tidak terduga dari ${providerId} (HTTP ${status}).`);
   err.code = 'PROVIDER_HTTP_ERROR';
   err.httpStatus = status;
   err.retryable = false;
+  err.upstreamRejected = true;
+  err.uncertainCost = false;
   return err;
 }
 
@@ -911,6 +1245,10 @@ function sleep(ms, signal) {
 
 /* ---------- Response & SSE Stream Parsers per Official Provider Format ---------- */
 
+function normalizeProviderReportedCost(raw) {
+  return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? Number(raw.toFixed(6)) : null;
+}
+
 function parseNonStreamResponse(providerId, json) {
   if (!json || typeof json !== 'object') {
     const err = new Error(`Respons JSON dari ${providerId} tidak valid.`);
@@ -926,10 +1264,10 @@ function parseNonStreamResponse(providerId, json) {
       : (typeof u.reasoning_tokens === 'number' ? u.reasoning_tokens : 0);
     return {
       outputText: text,
-      actualInputTokens: typeof u.prompt_tokens === 'number' ? u.prompt_tokens : null,
-      actualOutputTokens: typeof u.completion_tokens === 'number' ? u.completion_tokens : null,
+      actualInputTokens: typeof u.prompt_tokens === 'number' && Number.isFinite(u.prompt_tokens) && u.prompt_tokens >= 0 ? u.prompt_tokens : null,
+      actualOutputTokens: typeof u.completion_tokens === 'number' && Number.isFinite(u.completion_tokens) && u.completion_tokens >= 0 ? u.completion_tokens : null,
       actualReasoningTokens: reasonTok,
-      actualCostUsd: typeof u.cost === 'number' ? u.cost : null,
+      actualCostUsd: normalizeProviderReportedCost(u.cost),
       providerModelReturned: json.model || null
     };
   }
@@ -948,8 +1286,8 @@ function parseNonStreamResponse(providerId, json) {
       : 0;
     return {
       outputText: text,
-      actualInputTokens: typeof u.input_tokens === 'number' ? u.input_tokens : null,
-      actualOutputTokens: typeof u.output_tokens === 'number' ? u.output_tokens : null,
+      actualInputTokens: typeof u.input_tokens === 'number' && Number.isFinite(u.input_tokens) && u.input_tokens >= 0 ? u.input_tokens : null,
+      actualOutputTokens: typeof u.output_tokens === 'number' && Number.isFinite(u.output_tokens) && u.output_tokens >= 0 ? u.output_tokens : null,
       actualReasoningTokens: reasonTok,
       actualCostUsd: null,
       providerModelReturned: json.model || null
@@ -963,8 +1301,8 @@ function parseNonStreamResponse(providerId, json) {
     const u = json.usage || {};
     return {
       outputText: text,
-      actualInputTokens: typeof u.input_tokens === 'number' ? u.input_tokens : null,
-      actualOutputTokens: typeof u.output_tokens === 'number' ? u.output_tokens : null,
+      actualInputTokens: typeof u.input_tokens === 'number' && Number.isFinite(u.input_tokens) && u.input_tokens >= 0 ? u.input_tokens : null,
+      actualOutputTokens: typeof u.output_tokens === 'number' && Number.isFinite(u.output_tokens) && u.output_tokens >= 0 ? u.output_tokens : null,
       actualReasoningTokens: typeof u.thinking_tokens === 'number' ? u.thinking_tokens : 0,
       actualCostUsd: null,
       providerModelReturned: json.model || null
@@ -978,8 +1316,8 @@ function parseNonStreamResponse(providerId, json) {
     const u = json.usageMetadata || {};
     return {
       outputText: text,
-      actualInputTokens: typeof u.promptTokenCount === 'number' ? u.promptTokenCount : null,
-      actualOutputTokens: typeof u.candidatesTokenCount === 'number' ? u.candidatesTokenCount : null,
+      actualInputTokens: typeof u.promptTokenCount === 'number' && Number.isFinite(u.promptTokenCount) && u.promptTokenCount >= 0 ? u.promptTokenCount : null,
+      actualOutputTokens: typeof u.candidatesTokenCount === 'number' && Number.isFinite(u.candidatesTokenCount) && u.candidatesTokenCount >= 0 ? u.candidatesTokenCount : null,
       actualReasoningTokens: typeof u.thoughtsTokenCount === 'number' ? u.thoughtsTokenCount : 0,
       actualCostUsd: null,
       providerModelReturned: json.modelVersion || null
@@ -993,6 +1331,7 @@ async function parseSseStreamResponse(providerId, response, onChunk = null, sign
   if (!response.body || typeof response.body.getReader !== 'function') {
     const err = new Error(`Stream body dari ${providerId} tidak tersedia.`);
     err.code = 'STREAM_FAILED';
+    err.uncertainCost = true;
     throw err;
   }
 
@@ -1049,12 +1388,13 @@ async function parseSseStreamResponse(providerId, response, onChunk = null, sign
         if (providerId === 'openrouter') {
           delta = (evt.choices && evt.choices[0] && evt.choices[0].delta && evt.choices[0].delta.content) || '';
           if (evt.usage) {
-            if (typeof evt.usage.prompt_tokens === 'number') actualInputTokens = evt.usage.prompt_tokens;
-            if (typeof evt.usage.completion_tokens === 'number') actualOutputTokens = evt.usage.completion_tokens;
+            if (typeof evt.usage.prompt_tokens === 'number' && Number.isFinite(evt.usage.prompt_tokens)) actualInputTokens = evt.usage.prompt_tokens;
+            if (typeof evt.usage.completion_tokens === 'number' && Number.isFinite(evt.usage.completion_tokens)) actualOutputTokens = evt.usage.completion_tokens;
             if (evt.usage.completion_tokens_details && typeof evt.usage.completion_tokens_details.reasoning_tokens === 'number') {
               actualReasoningTokens = evt.usage.completion_tokens_details.reasoning_tokens;
             }
-            if (typeof evt.usage.cost === 'number') actualCostUsd = evt.usage.cost;
+            const parsedCost = normalizeProviderReportedCost(evt.usage.cost);
+            if (parsedCost !== null) actualCostUsd = parsedCost;
           }
         } else if (providerId === 'openai') {
           if (evt.type === 'response.output_text.delta' && typeof evt.delta === 'string') delta = evt.delta;
@@ -1093,11 +1433,23 @@ async function parseSseStreamResponse(providerId, response, onChunk = null, sign
       }
     }
   } catch (err) {
+    const partialStreamUsage = {
+      outputText,
+      actualInputTokens,
+      actualOutputTokens,
+      actualReasoningTokens,
+      actualCostUsd,
+      streamedChunks: chunkCount
+    };
     if (err && (err.code === 'REQUEST_TIMEOUT' || err.code === 'REQUEST_CANCELLED' || err.code === 'STREAM_FAILED')) {
+      err.partialStreamUsage = partialStreamUsage;
+      err.uncertainCost = true;
       throw err;
     }
     const wrapped = new Error(`Kegagalan streaming dari ${providerId}: ${(err && err.message) || 'koneksi terputus'}`);
     wrapped.code = 'STREAM_FAILED';
+    wrapped.partialStreamUsage = partialStreamUsage;
+    wrapped.uncertainCost = true;
     throw wrapped;
   }
 
@@ -1166,34 +1518,139 @@ export async function discoverProviderModels({
   }
 
   const json = await res.json().catch(() => ({}));
+  let zdrCatalogAvailable = false;
+  const zdrMap = new Map();
+
+  if (providerId === 'openrouter' && typeof meta.zdrEndpointsUrl === 'string' && meta.zdrEndpointsUrl) {
+    try {
+      const zdrRes = await fetchImpl(meta.zdrEndpointsUrl, {
+        method: 'GET',
+        headers,
+        signal
+      });
+      if (zdrRes && zdrRes.ok) {
+        const zdrJson = await zdrRes.json().catch(() => ({}));
+        const rawList = Array.isArray(zdrJson && zdrJson.data) ? zdrJson.data : [];
+        const endpointRows = rawList.filter((ep) =>
+          ep &&
+          typeof ep.model_id === 'string' &&
+          ep.model_id.trim() !== '' &&
+          (typeof ep.provider_name === 'string' || typeof ep.tag === 'string' || typeof ep.safety_retention === 'boolean')
+        );
+        if (endpointRows.length > 0) {
+          zdrCatalogAvailable = true;
+          for (const ep of endpointRows) {
+            const modelIdKey = String(ep.model_id).trim();
+            if (!zdrMap.has(modelIdKey)) {
+              zdrMap.set(modelIdKey, {
+                strictZdrProviders: [],
+                safetyRetentionProviders: [],
+                allZdrProviders: [],
+                endpoints: []
+              });
+            }
+            const bucket = zdrMap.get(modelIdKey);
+            const baseSlug = normalizeOpenRouterProviderSlug(ep.tag || ep.provider_name);
+            const safetyRetention = Boolean(ep.safety_retention);
+            if (baseSlug) {
+              if (!bucket.allZdrProviders.includes(baseSlug)) bucket.allZdrProviders.push(baseSlug);
+              if (safetyRetention) {
+                if (!bucket.safetyRetentionProviders.includes(baseSlug)) bucket.safetyRetentionProviders.push(baseSlug);
+              } else if (!bucket.strictZdrProviders.includes(baseSlug)) {
+                bucket.strictZdrProviders.push(baseSlug);
+              }
+            }
+            bucket.endpoints.push({
+              tag: typeof ep.tag === 'string' ? ep.tag : baseSlug,
+              providerName: typeof ep.provider_name === 'string' ? ep.provider_name : baseSlug,
+              name: ep.name,
+              baseSlug,
+              safetyRetention,
+              explicitSafetyRetention: ep.safety_retention,
+              supportedParameters: Array.isArray(ep.supported_parameters) ? ep.supported_parameters.slice() : null
+            });
+          }
+        }
+      }
+    } catch {
+      zdrCatalogAvailable = false;
+    }
+  }
+
+  const parsePerMillionRate = (rawVal) => {
+    if (rawVal === undefined || rawVal === null || rawVal === '') {
+      return { value: null, sentinelNegative: false };
+    }
+    const n = Number(rawVal);
+    if (!Number.isFinite(n)) return { value: null, sentinelNegative: false };
+    if (n < 0) return { value: null, sentinelNegative: true };
+    return { value: Number((n * 1e6).toFixed(4)), sentinelNegative: false };
+  };
+
   let models = [];
   if (providerId === 'openrouter' && Array.isArray(json.data)) {
-    models = json.data.slice(0, 100).map((m) => ({
-      id: String(m.id || ''),
-      name: String(m.name || m.id || ''),
-      contextLength: typeof m.context_length === 'number' ? m.context_length : null,
-      pricing: m.pricing
+    models = json.data.map((m) => {
+      const id = String(m.id || '');
+      const inParsed = m.pricing ? parsePerMillionRate(m.pricing.prompt) : { value: null, sentinelNegative: false };
+      const outParsed = m.pricing ? parsePerMillionRate(m.pricing.completion) : { value: null, sentinelNegative: false };
+      const reasonParsed = m.pricing ? parsePerMillionRate(m.pricing.internal_reasoning) : { value: null, sentinelNegative: false };
+      const isDynamicRouter = id === 'openrouter/auto' || inParsed.sentinelNegative || outParsed.sentinelNegative;
+      const isFreeVariant = /:free$/i.test(id) || (inParsed.value === 0 && outParsed.value === 0);
+      const pricing = !isDynamicRouter && m.pricing && (inParsed.value !== null || outParsed.value !== null)
         ? {
-            inputPerMillion: m.pricing.prompt !== undefined && m.pricing.prompt !== null ? Number((Number(m.pricing.prompt) * 1e6).toFixed(4)) : null,
-            outputPerMillion: m.pricing.completion !== undefined && m.pricing.completion !== null ? Number((Number(m.pricing.completion) * 1e6).toFixed(4)) : null,
-            reasoningPerMillion: m.pricing.internal_reasoning !== undefined && m.pricing.internal_reasoning !== null
-              ? Number((Number(m.pricing.internal_reasoning) * 1e6).toFixed(4))
-              : null
+            inputPerMillion: inParsed.value,
+            outputPerMillion: outParsed.value,
+            reasoningPerMillion: reasonParsed.value
           }
-        : null,
-      zdrSupported: typeof m.zdr === 'boolean' ? m.zdr : null,
-      upstreamProviders: Array.isArray(m.providers) ? m.providers : (Array.isArray(m.upstream_providers) ? m.upstream_providers : null),
-      verifiedByServer: true
-    }));
+        : null;
+      const zdrEntry = zdrCatalogAvailable ? (zdrMap.get(id) || null) : null;
+      const strictZdrProviders = zdrEntry ? zdrEntry.strictZdrProviders.slice() : [];
+      const safetyRetentionProviders = zdrEntry ? zdrEntry.safetyRetentionProviders.slice() : [];
+      const strictZdrSupported = zdrCatalogAvailable ? strictZdrProviders.length > 0 : false;
+      const safetyRetentionOnly = zdrCatalogAvailable
+        ? (strictZdrProviders.length === 0 && safetyRetentionProviders.length > 0)
+        : false;
+      const zdrSupported = zdrCatalogAvailable
+        ? Boolean(zdrEntry && zdrEntry.allZdrProviders.length > 0)
+        : false;
+      const fallbackUpstreams = Array.isArray(m.providers)
+        ? m.providers
+        : (Array.isArray(m.upstream_providers) ? m.upstream_providers : null);
+      const upstreamProviders = zdrCatalogAvailable
+        ? (zdrEntry ? zdrEntry.allZdrProviders.slice() : [])
+        : fallbackUpstreams;
+
+      return {
+        id,
+        name: String(m.name || m.id || ''),
+        canonicalSlug: m.canonical_slug,
+        aliasTarget: m.alias_target,
+        expirationDate: m.expiration_date,
+        contextLength: typeof m.context_length === 'number' ? m.context_length : null,
+        pricing,
+        isDynamicRouter,
+        isFreeVariant,
+        zdrCatalogVerified: zdrCatalogAvailable,
+        zdrSupported,
+        strictZdrSupported,
+        safetyRetentionOnly,
+        strictZdrProviders,
+        safetyRetentionProviders,
+        upstreamProviders,
+        zdrEndpoints: zdrEntry ? zdrEntry.endpoints : null,
+        supportedParameters: Array.isArray(m.supported_parameters) ? m.supported_parameters.slice() : null,
+        verifiedByServer: true
+      };
+    });
   } else if ((providerId === 'openai' || providerId === 'anthropic') && Array.isArray(json.data)) {
-    models = json.data.slice(0, 100).map((m) => ({
+    models = json.data.map((m) => ({
       id: String(m.id || ''),
       name: String(m.display_name || m.id || ''),
       contextLength: typeof m.context_length === 'number' ? m.context_length : null,
       pricing: null
     }));
   } else if (providerId === 'gemini' && Array.isArray(json.models)) {
-    models = json.models.slice(0, 100).map((m) => ({
+    models = json.models.map((m) => ({
       id: String(m.name || '').replace(/^models\//, ''),
       name: String(m.displayName || m.name || ''),
       contextLength: typeof m.inputTokenLimit === 'number' ? m.inputTokenLimit : null,
@@ -1205,6 +1662,9 @@ export async function discoverProviderModels({
     ok: true,
     providerId,
     source: 'provider_discovery_api',
+    zdrCatalogAvailable,
+    zdrCatalogVerified: zdrCatalogAvailable,
+    zdrEndpointsUrl: meta.zdrEndpointsUrl || null,
     count: models.length,
     models
   };
@@ -1258,7 +1718,7 @@ export async function testProviderConnection({
     };
   }
 
-  const privacyCheck = validatePrivacyPolicy({ providerId, config: safeCfg });
+  const privacyCheck = validatePrivacyPolicy({ providerId, config: safeCfg, env });
   if (!privacyCheck.ok) {
     return {
       ok: false,
@@ -1332,7 +1792,11 @@ export function createProviderAdapter(providerId, {
   env = {},
   fetchImpl = globalThis.fetch,
   maxRetries = 2,
-  retryBaseDelayMs = 40
+  retryBaseDelayMs = 40,
+  requireBudgetReservation = true,
+  controlStore = null,
+  executionKind = 'agent',
+  nowProvider = () => Date.now()
 } = {}) {
   const meta = PROVIDER_CATALOG.find((p) => p.id === providerId) || PROVIDER_CATALOG[PROVIDER_CATALOG.length - 1];
 
@@ -1349,35 +1813,58 @@ export function createProviderAdapter(providerId, {
       signal,
       stream = false,
       onChunk = null,
+      onBeforeDispatch = null,
       requestedUpstreamSlug = null,
       modelMetadata = null,
+      responseFormat = null,
+      reservationId = null,
+      reservationGrant = null,
+      estimatedCostUsd = 0,
+      reservedPricing = null,
+      controlStore: callControlStore = null,
+      env: callEnv = null,
       stageContext = null
     }) {
+      const invokeEnv = (callEnv && typeof callEnv === 'object') ? callEnv : env;
+      const invokeStore = callControlStore || controlStore;
+      const exactSmoke = meta.id === 'openrouter' && executionKind === 'smoke' && Boolean(getExactEditorRoute(model));
+
       if (signal && signal.aborted) {
         const reason = signal.reason && signal.reason.message;
         const err = new Error(reason === 'REQUEST_TIMEOUT' ? 'Permintaan AI melampaui batas waktu.' : 'Permintaan AI dibatalkan oleh pemanggil.');
         err.code = reason === 'REQUEST_TIMEOUT' ? 'REQUEST_TIMEOUT' : 'REQUEST_CANCELLED';
+        err.uncertainCost = false;
+        err.dispatchedAttempts = 0;
         throw err;
       }
 
-      const safeCfg = sanitizeAiConfig(config);
+      const safeCfg = sanitizeAiConfig(config, null, {
+        enforceHardBudgetCeilings: true,
+        enforceExperimentPrivacyPolicy: true,
+        env: invokeEnv
+      });
       if (safeCfg.emergencyStop) {
         const err = new Error('Emergency Stop aktif: seluruh inference AI dihentikan sementara oleh pengarang.');
         err.code = 'EMERGENCY_STOP_ACTIVE';
+        err.uncertainCost = false;
+        err.dispatchedAttempts = 0;
         throw err;
       }
 
-      // 1. Validasi kebijakan privasi fail-closed (termasuk kompatibilitas model & routing ZDR)
+      // 1. Validasi kebijakan privasi fail-closed (termasuk kompatibilitas model & routing ZDR + atestasi direct provider)
       const privacyCheck = validatePrivacyPolicy({
         providerId: meta.id,
         config: safeCfg,
         requestedUpstreamSlug,
-        modelMetadata
+        modelMetadata,
+        env: invokeEnv
       });
       if (!privacyCheck.ok) {
         const err = new Error(privacyCheck.violations.join(' '));
         err.code = 'PRIVACY_POLICY_VIOLATION';
         err.privacyReport = privacyCheck;
+        err.uncertainCost = false;
+        err.dispatchedAttempts = 0;
         throw err;
       }
 
@@ -1387,7 +1874,10 @@ export function createProviderAdapter(providerId, {
         messages,
         maxOutputTokens,
         privacy: safeCfg.privacy,
-        stream
+        stream,
+        responseFormat,
+        modelMetadata,
+        env: invokeEnv
       });
 
       // 2. Demo Provider atau mockExecutor unit test
@@ -1405,6 +1895,8 @@ export function createProviderAdapter(providerId, {
           actualOutputTokens: null,
           actualCostUsd: 0,
           usageSource: 'demo_mock',
+          usageMetadataPresent: false,
+          attemptsMade: 1,
           privacyReport: privacyCheck,
           wirePayload
         };
@@ -1414,9 +1906,50 @@ export function createProviderAdapter(providerId, {
         return await mockExecutor({ providerId: meta.id, wirePayload, privacyCheck, stageContext });
       }
 
-      // 3. Gerbang Feature Flag per Provider (default OFF pada Tahap 5A)
-      const flags = resolveProviderFeatureFlags(env, safeCfg);
-      const apiKey = getServerApiKey(meta.id, env);
+      // 2b. Unforgeable Server Gateway Grant verification (mandatory for ALL non-demo non-mock calls)
+      const checkGrant = () => verifyGatewayGrant({
+        grant: reservationGrant,
+        providerId: meta.id,
+        modelId: model,
+        reservationId,
+        controlStore: invokeStore,
+        estimatedSpendUsd: estimatedCostUsd,
+        nowMs: Number(nowProvider()) || Date.now()
+      });
+      checkGrant();
+
+      // Reserve room for the serialized prompt, schema and provider framing.
+      const boundPromptTokens = exactSmoke ? Math.max(inputTokensEstimate, 2048 +
+        new TextEncoder().encode(JSON.stringify({ messages: wirePayload.body.messages, responseFormat })).length) : 0;
+      const resolveExactPayload = (consume = false) => resolveExactSmokeGrantPayload({
+        grant: reservationGrant, controlStore: invokeStore, model, outputTokens: maxOutputTokens,
+        promptTokens: boundPromptTokens, env: invokeEnv, nowMs: Number(nowProvider()) || Date.now(), consume
+      });
+      if (exactSmoke) {
+        if (!reservationId || typeof onBeforeDispatch !== 'function' || stream ||
+            responseFormat?.type !== 'json_schema' || responseFormat?.json_schema?.strict !== true) {
+          throw new GatewayError(403, 'EXACT_SMOKE_CONTRACT_MISMATCH', 'Exact smoke requires dispatch confirmation and strict non-streaming JSON schema.');
+        }
+        const exact = await resolveExactPayload();
+        if (requestedUpstreamSlug !== exact.body.provider.only[0]) {
+          throw new GatewayError(403, 'EXACT_SMOKE_CONTRACT_MISMATCH', 'Upstream must match the reserved exact endpoint.');
+        }
+        wirePayload.endpoint = exact.endpoint;
+        Object.assign(wirePayload.headersMeta, exact.headersMeta);
+        Object.assign(wirePayload.body, exact.body);
+      }
+
+      if (requireBudgetReservation && !reservationId) {
+        const err = new Error('Permintaan live diblokir (fail-closed): reservasi anggaran atomik AI_CONTROL_DB wajib dibuat sebelum inference.');
+        err.code = 'BUDGET_RESERVATION_REQUIRED';
+        err.uncertainCost = false;
+        err.dispatchedAttempts = 0;
+        throw err;
+      }
+
+      // 3. Gerbang Feature Flag per Provider (default OFF pada Tahap 5A/5C)
+      const flags = resolveProviderFeatureFlags(invokeEnv, safeCfg);
+      const apiKey = getServerApiKey(meta.id, invokeEnv);
       if (!apiKey) {
         const err = new Error(
           `Provider "${meta.name}" berstatus NOT CONFIGURED (${meta.secretEnvName} belum tersedia di Cloudflare Secrets).`
@@ -1434,6 +1967,11 @@ export function createProviderAdapter(providerId, {
         err.wirePayloadPreview = { endpoint: wirePayload.endpoint, providerRouting: wirePayload.body.provider || null };
         throw err;
       }
+
+      const enforceLiveGate = () => enforceLiveExecutionGate({
+        mode: 'live', env: invokeEnv, isBenchmark: executionKind === 'benchmark', isSmoke: executionKind === 'smoke'
+      });
+      enforceLiveGate();
 
       // 4. Validasi Model ID & Context Window sebelum panggilan jaringan
       const modelCheck = validateModelId(meta.id, model);
@@ -1455,30 +1993,74 @@ export function createProviderAdapter(providerId, {
         throw err;
       }
 
-      // 5. Panggilan HTTP resmi dengan retry terbatas (hanya error transien 429/5xx/network)
+      // 5. Panggilan HTTP resmi dengan retry terbatas (hanya error HTTP transien eksplisit seperti 429/500/503;
+      // 502/504, timeout/disconnect/SSE drop setelah dispatch ditandai uncertainCost=true & TIDAK diulang).
       const headers = buildAuthHeaders(meta.id, apiKey, wirePayload.headersMeta);
       let lastErr = null;
-      const attempts = Math.max(1, Number(maxRetries) + 1);
+      let dispatchedAttempts = 0;
+      const attempts = exactSmoke ? 1 : Math.max(1, Number(maxRetries) + 1);
 
       for (let attempt = 1; attempt <= attempts; attempt++) {
         if (signal && signal.aborted) {
           const reason = signal.reason && signal.reason.message;
           const err = new Error(reason === 'REQUEST_TIMEOUT' ? 'Permintaan AI melampaui batas waktu.' : 'Permintaan AI dibatalkan.');
           err.code = reason === 'REQUEST_TIMEOUT' ? 'REQUEST_TIMEOUT' : 'REQUEST_CANCELLED';
+          err.uncertainCost = false;
+          err.dispatchedAttempts = dispatchedAttempts;
           throw err;
         }
 
+        let attemptInFlight = false;
         try {
+          enforceLiveGate();
+          const fresh = await resolveAuthoritativeStagePricingAndMetadata({
+            providerId: meta.id, modelId: model, config: safeCfg, env: invokeEnv,
+            controlStore: invokeStore, nowMs: nowProvider()
+          });
+          if (reservedPricing && ['input', 'output', 'reasoning'].some(key => fresh.pricing[key] !== reservedPricing[key])) {
+            throw new GatewayError(422, 'GATEWAY_PRICING_CHANGED', 'Pricing changed after the reservation.');
+          }
+          const currentPrivacy = validatePrivacyPolicy({
+            providerId: meta.id, config: safeCfg, requestedUpstreamSlug, modelMetadata: fresh.modelMetadata, env: invokeEnv
+          });
+          if (!currentPrivacy.ok || (meta.id === 'openrouter' &&
+              JSON.stringify(currentPrivacy.enforcedRouting) !== JSON.stringify(privacyCheck.enforcedRouting))) {
+            throw new GatewayError(422, 'PRIVACY_POLICY_VIOLATION', 'Provider eligibility changed after preflight.');
+          }
+          if (invokeStore && (await invokeStore.getEmergencyStop()).active) {
+            throw new GatewayError(503, 'EMERGENCY_STOP_ACTIVE', 'Emergency Stop active before dispatch.');
+          }
+          checkGrant();
+          if (exactSmoke) await resolveExactPayload();
+          if (typeof onBeforeDispatch === 'function') {
+            await onBeforeDispatch({ attempt, model: modelCheck.normalizedModelId });
+          }
+          if (isZdrMetadataExpired(fresh.verifiedPricingRecord, invokeEnv, nowProvider())) {
+            throw new GatewayError(422, 'ZDR_METADATA_EXPIRED', 'Metadata expired before provider dispatch.');
+          }
+          if (exactSmoke) await resolveExactPayload(true);
+          attemptInFlight = true;
+          dispatchedAttempts++;
+
           const res = await fetchImpl(wirePayload.endpoint, {
             method: 'POST',
             headers,
             body: JSON.stringify(wirePayload.body),
+            ...(exactSmoke ? { redirect: 'error' } : {}),
             signal
           });
 
           if (!res.ok) {
+            attemptInFlight = false;
             const errText = await res.text().catch(() => '');
             const mapped = mapUpstreamHttpError(meta.id, res.status, errText);
+            mapped.dispatchedAttempts = dispatchedAttempts;
+            if (mapped.uncertainCost) {
+              mapped.upstreamRejected = false;
+              throw mapped;
+            }
+            mapped.upstreamRejected = true;
+            mapped.uncertainCost = false;
             if (mapped.retryable && attempt < attempts) {
               lastErr = mapped;
               await sleep(retryBaseDelayMs * Math.pow(2, attempt - 1), signal);
@@ -1489,6 +2071,9 @@ export function createProviderAdapter(providerId, {
 
           if (stream) {
             const streamed = await parseSseStreamResponse(meta.id, res, onChunk, signal);
+            attemptInFlight = false;
+            const usagePresent = streamed.actualInputTokens !== null || streamed.actualOutputTokens !== null;
+            recordGatewayGrantUsage(reservationGrant, streamed.actualCostUsd || estimatedCostUsd || 0);
             return {
               providerId: meta.id,
               model: modelCheck.normalizedModelId,
@@ -1502,9 +2087,9 @@ export function createProviderAdapter(providerId, {
               actualReasoningTokens: streamed.actualReasoningTokens || 0,
               actualCostUsd: streamed.actualCostUsd,
               providerReportedCostUsd: streamed.actualCostUsd,
-              usageSource: (streamed.actualInputTokens !== null || streamed.actualOutputTokens !== null)
-                ? 'provider_actual'
-                : 'estimated_unverified',
+              usageSource: usagePresent ? 'provider_actual' : 'estimated_missing_usage',
+              usageMetadataPresent: usagePresent,
+              attemptsMade: dispatchedAttempts,
               privacyReport: privacyCheck,
               wirePayload: { endpoint: wirePayload.endpoint, providerRouting: wirePayload.body.provider || null }
             };
@@ -1512,9 +2097,13 @@ export function createProviderAdapter(providerId, {
 
           const json = await res.json();
           const parsed = parseNonStreamResponse(meta.id, json);
+          attemptInFlight = false;
+          const usagePresent = parsed.actualInputTokens !== null || parsed.actualOutputTokens !== null;
+          recordGatewayGrantUsage(reservationGrant, parsed.actualCostUsd || estimatedCostUsd || 0);
           return {
             providerId: meta.id,
             model: parsed.providerModelReturned || modelCheck.normalizedModelId,
+            ...(exactSmoke ? { reportedModel: json?.model, reportedProvider: json?.provider } : {}),
             isSimulation: false,
             streamed: false,
             outputText: parsed.outputText,
@@ -1524,9 +2113,9 @@ export function createProviderAdapter(providerId, {
             actualReasoningTokens: parsed.actualReasoningTokens || 0,
             actualCostUsd: parsed.actualCostUsd,
             providerReportedCostUsd: parsed.actualCostUsd,
-            usageSource: (parsed.actualInputTokens !== null || parsed.actualOutputTokens !== null)
-              ? 'provider_actual'
-              : 'estimated_unverified',
+            usageSource: usagePresent ? 'provider_actual' : 'estimated_missing_usage',
+            usageMetadataPresent: usagePresent,
+            attemptsMade: dispatchedAttempts,
             privacyReport: privacyCheck,
             wirePayload: { endpoint: wirePayload.endpoint, providerRouting: wirePayload.body.provider || null }
           };
@@ -1535,10 +2124,49 @@ export function createProviderAdapter(providerId, {
             const reason = signal && signal.reason && signal.reason.message;
             const abortErr = new Error(reason === 'REQUEST_TIMEOUT' ? 'Permintaan AI melampaui batas waktu (timeout).' : 'Permintaan AI dibatalkan.');
             abortErr.code = reason === 'REQUEST_TIMEOUT' ? 'REQUEST_TIMEOUT' : 'REQUEST_CANCELLED';
+            abortErr.uncertainCost = attemptInFlight;
+            abortErr.dispatchedAttempts = dispatchedAttempts;
+            abortErr.upstreamOutcome = attemptInFlight ? 'uncertain_after_dispatch' : 'aborted_before_dispatch';
+            if (err.partialStreamUsage) abortErr.partialStreamUsage = err.partialStreamUsage;
             throw abortErr;
           }
-          if (err && (err.code === 'STREAM_FAILED' || err.retryable === false)) {
+          if (err && err.code === 'STREAM_FAILED') {
+            err.uncertainCost = true;
+            err.dispatchedAttempts = dispatchedAttempts;
+            err.upstreamOutcome = 'uncertain_after_dispatch';
             throw err;
+          }
+          if (err && err.code === 'INVALID_PROVIDER_RESPONSE') {
+            err.uncertainCost = true;
+            err.dispatchedAttempts = dispatchedAttempts;
+            err.upstreamOutcome = 'uncertain_after_dispatch';
+            throw err;
+          }
+          if (err && err.uncertainCost) {
+            err.dispatchedAttempts = dispatchedAttempts;
+            if (!err.upstreamOutcome) err.upstreamOutcome = 'uncertain_after_dispatch';
+            throw err;
+          }
+          if (err && err.upstreamRejected) {
+            err.uncertainCost = false;
+            err.dispatchedAttempts = dispatchedAttempts;
+            throw err;
+          }
+          if (err instanceof GatewayError || err?.code === 'AI_RESERVATION_LOST' || err?.code === 'AI_CONTROL_STORE_UNAVAILABLE') {
+            throw err;
+          }
+          if (err && err.code && String(err.code).startsWith('GATEWAY_')) {
+            throw err;
+          }
+          // Network/connection drop setelah request dikirim -> JANGAN ulangi panggilan berbayar secara buta;
+          // tandai biaya tidak pasti agar ditahan konservatif sampai direkonsiliasi!
+          if (attemptInFlight) {
+            const netErr = err instanceof Error ? err : new Error(String(err || 'Koneksi upstream terputus setelah request dikirim.'));
+            if (!netErr.code) netErr.code = 'PROVIDER_UPSTREAM_UNCERTAIN';
+            netErr.uncertainCost = true;
+            netErr.dispatchedAttempts = dispatchedAttempts;
+            netErr.upstreamOutcome = 'uncertain_after_dispatch';
+            throw netErr;
           }
           lastErr = err;
           if (attempt < attempts) {

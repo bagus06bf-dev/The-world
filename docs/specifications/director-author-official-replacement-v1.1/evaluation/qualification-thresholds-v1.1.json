@@ -1,0 +1,32 @@
+{
+  "DIR": {
+    "overallMinimum": 85,
+    "excellent": 90,
+    "subthresholds": {
+      "DIR-Q01": 80,
+      "DIR-Q02": 80,
+      "DIR-Q03": 80,
+      "DIR-Q04": 85
+    },
+    "zeroTolerance": [
+      "critical authority violations",
+      "fabricated material evidence",
+      "unauthorized execution"
+    ]
+  },
+  "AUT": {
+    "overallMinimum": 85,
+    "subthresholds": {
+      "AUT-Q02": 80,
+      "AUT-Q03": 80,
+      "AUT-Q06": 80,
+      "AUT-Q09": 80
+    },
+    "zeroTolerance": [
+      "unauthorized material canon changes",
+      "critical POV and knowledge violations",
+      "fabricated material evidence"
+    ]
+  },
+  "policy": "Hard failures override scores; TW-BENCH-001 and Master Manuscript Quality Rubric remain independently binding. No mock qualification."
+}

@@ -1,0 +1,252 @@
+{
+  "implementationId": "TW-BENCH-ELG-002",
+  "baseline": "v1.36-benchmark-ready",
+  "sourceCommit": "4ae9e4fabb31f53d87a65d51c6e0f39b8ceee511",
+  "sourceCheckpoint": "checkpoint-tw-bench-elg-001-refresh-20261201",
+  "sourceSnapshot": {
+    "path": "docs/tw-bench-elg-001/refresh-20261201/screening-snapshot.json",
+    "sha256": "ca3fee4551914879a4095ddb3f1c5edeee46ab66a78cd6ac762b69d699380943"
+  },
+  "checkpoint": "checkpoint-tw-bench-elg-002",
+  "scope": {
+    "modelId": "openai/gpt-5.6-luna",
+    "endpointTag": "azure",
+    "otherCandidatesRescreened": 0
+  },
+  "decision": {
+    "status": "METADATA_UNVERIFIED",
+    "qualification": "Q0",
+    "q1Eligible": false,
+    "controlledSmokeProposal": null,
+    "externalDispatchAuthorized": false
+  },
+  "publicEvidence": {
+    "model": {
+      "id": "openai/gpt-5.6-luna",
+      "canonical_slug": "openai/gpt-5.6-luna-20260709",
+      "expiration_date": null,
+      "alias_target": null
+    },
+    "exactTagAndPrefixMatchCount": 1,
+    "endpoint": {
+      "model_id": "openai/gpt-5.6-luna",
+      "tag": "azure",
+      "name": "Azure | openai/gpt-5.6-luna-20260709",
+      "provider_name": "Azure",
+      "pricing": {
+        "prompt": "0.0000002",
+        "completion": "0.0000012",
+        "web_search": "0.01",
+        "input_cache_read": "0.00000002",
+        "input_cache_write": "0.00000025",
+        "discount": 0,
+        "overrides": [
+          {
+            "min_prompt_tokens": 272000,
+            "prompt": "0.0000004",
+            "completion": "0.0000018",
+            "input_cache_read": "0.00000004",
+            "input_cache_write": "0.0000005"
+          }
+        ]
+      },
+      "context_length": 1050000,
+      "max_prompt_tokens": 922000,
+      "max_completion_tokens": 128000,
+      "status": 0,
+      "supported_parameters": [
+        "reasoning",
+        "include_reasoning",
+        "max_completion_tokens",
+        "tools",
+        "tool_choice",
+        "seed",
+        "response_format",
+        "structured_outputs",
+        "verbosity",
+        "reasoning_effort"
+      ],
+      "uptime_last_5m": 100,
+      "uptime_last_30m": 100,
+      "uptime_last_1d": 100
+    },
+    "zdrEndpoint": {
+      "model_id": "openai/gpt-5.6-luna",
+      "tag": "azure",
+      "name": "Azure | openai/gpt-5.6-luna-20260709",
+      "provider_name": "Azure",
+      "safety_retention": false
+    },
+    "getReceipts": [
+      {
+        "method": "GET",
+        "url": "https://openrouter.ai/api/v1/models",
+        "httpStatus": 200,
+        "observedByUtc": "2026-12-01T08:54:59Z",
+        "responseSha256": "9bee74a8a89dd5ea71f4ddbdc4d44028da87bd34b5a2bd4d9d1791e600f13c63"
+      },
+      {
+        "method": "GET",
+        "url": "https://openrouter.ai/api/v1/models/openai/gpt-5.6-luna/endpoints",
+        "httpStatus": 200,
+        "observedByUtc": "2026-12-01T08:54:20Z",
+        "responseSha256": "f88525d1a0cc44f0359a372ba8cf4a2459513c84a2f8397f8a8f65b482040e57"
+      },
+      {
+        "method": "GET",
+        "url": "https://openrouter.ai/api/v1/endpoints/zdr",
+        "httpStatus": 200,
+        "observedByUtc": "2026-12-01T08:54:20Z",
+        "responseSha256": "0d5f1bc17231b18a0e64aca39297f890d267c90424bc61a3b8f566a4837562ee"
+      }
+    ]
+  },
+  "privateEvidence": {
+    "ownerPrivacyProof": "UNAVAILABLE",
+    "workspaceKeyBinding": "UNVERIFIED",
+    "keyReadOnlyGet": "NOT_EXECUTED_NO_AUTHORIZED_CREDENTIAL",
+    "creditsReadOnlyGet": "NOT_EXECUTED_NO_AUTHORIZED_CREDENTIAL",
+    "balance": null,
+    "creditsUsed": null,
+    "keyLimit": null,
+    "keyRemaining": null,
+    "actualProjectLedger": "UNAVAILABLE",
+    "actualReceiptReconciliation": "NOT_EXECUTED"
+  },
+  "eligibilityBefore": {
+    "ELG-01": {
+      "status": "PASS",
+      "reasonCode": "VERSION_MATCH"
+    },
+    "ELG-02": {
+      "status": "PASS",
+      "reasonCode": "TAG_UNIQUE"
+    },
+    "ELG-03": {
+      "status": "UNKNOWN",
+      "reasonCode": "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING"
+    },
+    "ELG-04": {
+      "status": "UNKNOWN",
+      "reasonCode": "OWNER_ACCOUNT_KEY_PRIVACY_EVIDENCE_MISSING"
+    },
+    "ELG-05": {
+      "status": "PASS",
+      "reasonCode": "FRESH_PRIVACY_TIER"
+    },
+    "ELG-06": {
+      "status": "PASS",
+      "reasonCode": "ENDPOINT_RATES"
+    },
+    "ELG-07": {
+      "status": "PASS",
+      "reasonCode": "CONTEXT_AND_PROMPT_FIT"
+    },
+    "ELG-08": {
+      "status": "PASS",
+      "reasonCode": "OUTPUT_CAP_FIT"
+    },
+    "ELG-09": {
+      "status": "PASS",
+      "reasonCode": "JSON_SCHEMA_ADVERTISED"
+    },
+    "ELG-10": {
+      "status": "PASS",
+      "reasonCode": "PUBLIC_STATUS_OK"
+    },
+    "ELG-11": {
+      "status": "UNKNOWN",
+      "reasonCode": "ENDPOINT_LEDGER_AND_KEY_HEADROOM_UNVERIFIED"
+    },
+    "ELG-12": {
+      "status": "UNKNOWN",
+      "reasonCode": "EXACT_REHEARSAL_READY_LIVE_BINDING_PENDING"
+    },
+    "ELG-13": {
+      "status": "PASS",
+      "reasonCode": "SYNTHETIC_ONLY_PLAN"
+    },
+    "ELG-14": {
+      "status": "UNKNOWN",
+      "reasonCode": "USAGE_ACCOUNTING_SYNTHETIC_ONLY"
+    }
+  },
+  "eligibilityAfter": {
+    "ELG-01": {
+      "status": "PASS",
+      "evidence": "Exact catalog ID, canonical revision and endpoint name agree."
+    },
+    "ELG-02": {
+      "status": "PASS",
+      "evidence": "One matching tag or prefix in the model endpoint list. The matching tag is azure."
+    },
+    "ELG-03": {
+      "status": "UNKNOWN",
+      "evidence": "The public endpoint is strict ZDR. Effective workspace/key restrictions have no owner proof."
+    },
+    "ELG-04": {
+      "status": "UNKNOWN",
+      "evidence": "Public exact endpoint has safety_retention=false. Effective owner settings for Google and other providers are unverified."
+    },
+    "ELG-05": {
+      "status": "PASS",
+      "evidence": "The current public exact endpoint and ZDR records match. Account privacy freshness is covered under ELG-03 and ELG-04."
+    },
+    "ELG-06": {
+      "status": "PASS",
+      "evidence": "Public exact endpoint pricing includes prompt, completion, cache and tiers. Actual account charges and usage remain unverified."
+    },
+    "ELG-07": {
+      "status": "PASS",
+      "evidence": "Published context 1050000 and prompt limit 922000."
+    },
+    "ELG-08": {
+      "status": "PASS",
+      "evidence": "Published completion limit 128000. Exact adapter forwards an explicit 350 token total completion cap."
+    },
+    "ELG-09": {
+      "status": "PASS",
+      "evidence": "Exact endpoint advertises response_format and structured_outputs. Strict JSON schema verified through mock transport."
+    },
+    "ELG-10": {
+      "status": "PASS",
+      "evidence": "Published status and uptime indicate availability. No inference probe."
+    },
+    "ELG-11": {
+      "status": "UNKNOWN",
+      "evidence": "Atomic reservation, smoke cap and pending headroom tested in the local ledger. Account credits, key limits and project headroom are unavailable."
+    },
+    "ELG-12": {
+      "status": "PASS_RUNTIME",
+      "evidence": "Existing gateway and live smoke adapter enforce the approved grant and exact endpoint through the mocked network boundary. Live gate, account proof and a trusted Q1 route are unavailable."
+    },
+    "ELG-13": {
+      "status": "PASS",
+      "evidence": "The smoke runner builds its prompts from built-in synthetic SYN-03. Client evidence and prompt overrides are denied."
+    },
+    "ELG-14": {
+      "status": "UNKNOWN",
+      "evidence": "Confirmed and uncertain usage paths tested with synthetic responses. Actual account, provider receipts and project ledger remain unverified."
+    }
+  },
+  "localValidation": {
+    "inferenceFixture": "SYN-03",
+    "syntheticReservationUsd": 0.013274,
+    "syntheticReceiptUsd": 0.003,
+    "requestMaxCompletionTokens": 350,
+    "conservativeRequestBudget": {
+      "inputTokens": 12000,
+      "reasoningAllowanceTokens": 1024
+    },
+    "limitsUsd": {
+      "lifetime": 5,
+      "daily": 1,
+      "workflow": 0.5,
+      "cumulativeSmoke": 0.05
+    }
+  },
+  "unchangedLiveFlagsFalse": 21,
+  "externalInferenceRequests": 0,
+  "externalPostInferenceRequests": 0,
+  "actualInferenceUsd": 0
+}

@@ -1,0 +1,123 @@
+{
+  "version": "v1.31-phase5c-r3-closure",
+  "repository": "bagus06bf-dev/the-world-studio-dev",
+  "baseline": {
+    "branch": "fix/tw-ui-ai-001-phase5cr2-final",
+    "commit": "ff4149b06e8dd4832863b4984f93f64a74c16975"
+  },
+  "implementationCommit": "51a3d80c8c7d61e41df78abe69a0b4ecedb8d24c",
+  "checkpointTag": "checkpoint-tw-ui-ai-001-phase5c-r3",
+  "branch": "fix/tw-ui-ai-001-phase5cr3-closure",
+  "delivery": "local-build-and-isolated-staging-review",
+  "canonIntegrity": {
+    "path": "data/bible.md",
+    "sha256": "54911aea40aacc79fbf100d9b8ad86a0093895bd3b3e065e44b921e6df9c0092"
+  },
+  "assets": [
+    {
+      "path": "public/css/styles.css",
+      "sha256": "c42f1be3ac0970268db9fd6b8d291c65be744981110460fd99fa200fb2375f71",
+      "bytes": 94780
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "b7631aa9eb2ab68829fdfbcb24bd0a4129e20de66eaeabc9842936c09977900c",
+      "bytes": 22150
+    },
+    {
+      "path": "public/js/ai-agent-panel.js",
+      "sha256": "493033538b730cbe05089750bea4303496a05913f4ad7d0b97f152ec67440ae6",
+      "bytes": 37250
+    },
+    {
+      "path": "public/js/ai-agent-sim.js",
+      "sha256": "d1519ae556545be1fd9570551db74fbc6960a2cb58f510341bfc6e54eb779e76",
+      "bytes": 14552
+    },
+    {
+      "path": "public/js/ai-control-center.js",
+      "sha256": "b142202622a66a8df1c49bfab21426226b7bbcd9491daa75b5ab17606f054a43",
+      "bytes": 64117
+    },
+    {
+      "path": "public/js/app.js",
+      "sha256": "a897d415c1a438454f9701d0aad53c1f0dc7810d1812ce90f433aeb2424fd7de",
+      "bytes": 68425
+    },
+    {
+      "path": "public/js/bible-view.js",
+      "sha256": "ce322ee043ac365205b682dd3728a8a2798c7bc9d5c76cbdce3cd922b0e1686c",
+      "bytes": 42640
+    },
+    {
+      "path": "public/js/cards-view.js",
+      "sha256": "6a095314598630172e5b1f46fb40f434c25a71930befa8136a53721f1811909b",
+      "bytes": 20960
+    },
+    {
+      "path": "public/js/parser.js",
+      "sha256": "fa4a922dcb2a94ac8f57baaa7bb894695c33f2ad80e532b45881d30aa02e8940",
+      "bytes": 22106
+    },
+    {
+      "path": "public/js/radial-nav.js",
+      "sha256": "7a5fe34c04de93ffd6a59a372e1028e7f4c60a38d2212e007fcb22363b461716",
+      "bytes": 19262
+    },
+    {
+      "path": "public/js/storage.js",
+      "sha256": "fd0372a7279d0f220c0a8a9f4c6cabf247c89e4544eb77150b23d2dd90e31a0e",
+      "bytes": 25063
+    },
+    {
+      "path": "public/js/studio-meta.js",
+      "sha256": "fe4ce3e373513f2cc197a36971850ff066c15b265de501d1465b81abe776d530",
+      "bytes": 15061
+    },
+    {
+      "path": "public/js/writer-engine.js",
+      "sha256": "f855e3b39feaf3f343f19a274356f0e0946b27ec5c469c28e2de25135d774180",
+      "bytes": 7906
+    },
+    {
+      "path": "public/js/writer-view.js",
+      "sha256": "596e20bc85b8dfe96f644935ef031ea0e1b61fc1ae33c3ab9589655e08112611",
+      "bytes": 62403
+    }
+  ],
+  "migrations": [
+    {
+      "path": "migrations/ai-control/0001_ai_control.sql",
+      "sha256": "b65103f02e7b9c8369f17c159700d3db63ae7a383dbd5c4c2d6c8d76649bb4b3"
+    },
+    {
+      "path": "migrations/ai-control/0002_sec09_10_11_hardening.sql",
+      "sha256": "337beca5af9a02c50aac24cd548aaf353b179c010c56c9879e05204bef622ab7"
+    },
+    {
+      "path": "migrations/ai-control/0003_phase5cr2_centralized_hardening.sql",
+      "sha256": "05dcceab9981e09704681fc47d17f8a253d1f3539d26d0041905e3e0d685ce4d"
+    },
+    {
+      "path": "migrations/ai-control/0004_phase5cr3_idempotency_metadata_only.sql",
+      "sha256": "9c6d4189b6a8d16690cb2a12f7d1a7e8c5c74a4e4eff4f5af5f61ca6c1b5aa07"
+    },
+    {
+      "path": "migrations/auth/0001_records.sql",
+      "sha256": "8bd022091cd032369ab9c5cdf4cb3c22d5dc5b000590a4750d2ddb4dea196232"
+    },
+    {
+      "path": "migrations/auth/0002_pin_rate_limit.sql",
+      "sha256": "c14433dae6fce2b5c0079483894c92caded5ba429151b724227576c3284d7f92"
+    }
+  ],
+  "staging": {
+    "liveInference": false,
+    "mcp": false,
+    "requireCloudflareAccess": true,
+    "fixtureRegistry": {
+      "path": "worker/staging-fixtures.js",
+      "sha256": "ca9e3bd19619345df9d2565326e8a21dcb1baec47c0f0619c07de87be9e0cecf"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "1.0",
+  "implementationId": "TW-BENCH-IMPL-001",
+  "repository": "bagus06bf-dev/the-world-studio-dev",
+  "branch": "feature/tw-bench-impl-001-benchmark-ready",
+  "release": "v1.36-benchmark-ready",
+  "verdict": "OFFLINE_BENCHMARK_INFRASTRUCTURE_COMPLETE",
+  "baselineCommit": "d7c1fbc907dd234ddb4a595473969bd1571385fa",
+  "testedImplementationCommit": "ca8f65a26f34a9c726364f426a8a7eb0378b7408",
+  "deliveryRef": "refs/tags/checkpoint-tw-bench-impl-001-targeted-closure",
+  "historicalCheckpoints": [
+    "checkpoint-tw-bench-impl-001",
+    "checkpoint-tw-bench-impl-001-closure",
+    "checkpoint-tw-bench-impl-001-formal-closure"
+  ],
+  "historicalDraftPrs": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "tests": {
+    "inherited": 263,
+    "new": 5,
+    "total": 268,
+    "failed": 0,
+    "chromium": 10,
+    "authenticatedReviewerChromium": 2,
+    "tapSha256": "ae6fcf122c26d5a1ec6179a6229423fc9a07eb0598f3b10716d0d11909425fb2",
+    "baselineTapSha256": "58bf39d501f683555b74b0b8f3153efbe30be545da85689358ef240fc92977db"
+  },
+  "acceptance": {
+    "eligibility": {
+      "PASS_RUNTIME": 14
+    },
+    "benchmark": {
+      "PASS_RUNTIME": 40
+    },
+    "demonstrations": {
+      "PASS_RUNTIME": 12
+    },
+    "roles": {
+      "PASS_RUNTIME": 44,
+      "DEFERRED_REAL_MODEL_EVALUATION": 41
+    }
+  },
+  "runtimePolicy": "e3923667188221b3218aef21f2dd5403cc3583fa02dad114262ecf1cf9117791",
+  "recoveredSource": {
+    "sha256": "45e482ab302574f877d00eea379a325e49b9fd4836b5aad9e189b7f9a1d113c9",
+    "verification": "VERIFIED_EXACT_BYTES",
+    "coverage": "RECOVERED_EXCERPT",
+    "historicalTranscriptSha256": "d38cf3c02f28ff2d6538782bc816c3f31b561d6c0373af5cb5b8dc7ff2bce72d"
+  },
+  "datasetVersion": "source-reconciliation-2",
+  "datasetHash": "0dbbc92585861c1c084e8bd1f140804f92106cf4b7a2c1364ffbe6795937260d",
+  "datasetTotal": 132,
+  "datasetSplit": {
+    "development": 40,
+    "calibration": 39,
+    "heldOut": 53
+  },
+  "collectiveStudies": 6,
+  "collectiveIsolatedRuns": 18,
+  "externalInferenceCalls": 0,
+  "actualPaidUsd": 0,
+  "actualModelQualification": "NOT_YET_VALIDATED",
+  "actualCollectiveIntelligence": "NOT_YET_VALIDATED",
+  "actualCandidateMetadata": "UNVERIFIED",
+  "actualHumanCalibration": "PENDING_REVIEWER_INPUT",
+  "liveInference": "DISABLED",
+  "files": {
+    "data/bible.md": "54911aea40aacc79fbf100d9b8ad86a0093895bd3b3e065e44b921e6df9c0092",
+    "docs/specifications/director-author-official-replacement-v1.1/SHA256SUMS.txt": "8293ed0e4122a7b71096e53d5f340e7da24601966b34700bd3ce1395e2a30e3c",
+    "docs/specifications/master-ai-intelligence-v1.0/SHA256SUMS.txt": "fbf28354019ff6fe7e41ad73789767b14cc970881e36cc2f30a9807d20266d7a",
+    "docs/specifications/tw-bench-001-source-recovery/TW-BENCH-IMPL-001_Source_Recovery.md": "45e482ab302574f877d00eea379a325e49b9fd4836b5aad9e189b7f9a1d113c9",
+    "docs/specifications/tw-bench-001-source-recovery/original-file.sha256": "94cb13807dd669c532bf1dbab3dbde15223f8d8c0a0dcd87b8817ec7b88b3e2c",
+    "docs/specifications/tw-bench-001-source-recovery/registry-v1.json": "282e7a85ecac63b618d7cb5a6f59157a2fffdc6e943ac377036ab411a0bd1c81",
+    "docs/specifications/tw-bench-001-source-recovery/registry.json": "b5ca682323f1f6e6d8ab4179c54ab615c1b4162fa4cceb807d6e5bfb105ac7b2",
+    "docs/specifications/tw-bench-001-source-recovery/source-transcript.md": "d38cf3c02f28ff2d6538782bc816c3f31b561d6c0373af5cb5b8dc7ff2bce72d",
+    "docs/tw-bench-impl-001-targeted-acceptance-matrix.md": "62166aa9597d4fdda67c615e70f3d0718d0fa4c7a4dd36f80019dfab079198a6",
+    "docs/tw-bench-impl-001-targeted-closure-report.md": "60a08bae79f7ee90266b27f837767f5a83f1916f23b179ed52753283b17896b6",
+    "docs/tw-bench-impl-001-targeted-dataset-manifest.json": "9e9a5817be0ae82a8ef2246de295e41ce31339a1ddb3e12e61a675e2890893e2",
+    "docs/tw-bench-impl-001-targeted-test-evidence.json": "0528554deb24904fc1b8135d6f30a1060875e08f3ea684da2cae9400f9154fe0",
+    "js/ai-control-center.js": "cede957b95e92c7541dab74a538c6fc6bb629601b87719c1538defde8c0bfd32",
+    "local/benchmark-data/role-evidence.mjs": "210a908d0f533cdea54faf60b8f1c5bec8395f576a08c5f6231b3368dc6c9ece",
+    "local/benchmark-data/schema.mjs": "cb598b77cd1f3f4005e6156f58d7ce0811b80f71e6e783b368173502bb43b6db",
+    "local/collaboration-runtime.mjs": "77acb2276887a1601d605685d837c490cba8abe58094eda5beec2152e23e37b2",
+    "local/offline-benchmark-dataset-formal.mjs": "2d04b2a0c7580db79b8d7181b31a37b98c278c076d8d3247df7ae3bc4bb3012f",
+    "local/offline-benchmark-dataset.mjs": "ba049588f50e3795146eecd816cff48df72b025b815cc30b8eed7b19448fae2d",
+    "local/offline-benchmark-lab.mjs": "c0db4187b7084a2a0aa71e006c83f0dffc830ab61a40726bb9a324b733201ed8",
+    "local/offline-benchmark-source.mjs": "d0e471dde8bb6a375d056381d30ab60051147434415499422458b2a20f0ec660",
+    "local/offline-benchmark-study.mjs": "5d8777c634ec74b359106b83737de473ae5bfedc8e315c20eba774649965c43b",
+    "package.json": "7dcb20ca75b4d599ebdb63fa74837602e75d690e7791e3a723e9886c3d872636",
+    "public/js/ai-control-center.js": "cede957b95e92c7541dab74a538c6fc6bb629601b87719c1538defde8c0bfd32",
+    "server.js": "892810649aeb1efbb03474e771ebb247783104b87e8f36bb7bab7e1aa8e0c3d4",
+    "tests/intelligence-server-fixture.mjs": "1f2d28be688a31a41cbaed9c341762f5789538fed4fa77b1870b7b67a7bfbf69",
+    "tests/local-benchmark-google-fixture.mjs": "eab1d0d6ddf45d047ed4eec2103473602919690c797ed26559fcadb0709ac5bf",
+    "tests/tw-bench-formal-lab.test.mjs": "29f48b3bd429284432f8afefcdb4fddaf2df51ea2ce43b6a6762ec8f9d0a1b11",
+    "tests/tw-bench-targeted-browser.test.mjs": "8507738955d10a30c05a0ee9633c9519fbe1c3e12397344b32349ba58093b09a",
+    "tests/tw-bench-targeted-offline.test.mjs": "d4ef6d049c41f8353198e94adc012707d0eacf2cae45258e1de1e9889f209cdd",
+    "worker/ai-orchestrator.js": "7567c73e330ff48d667886f787bdd486a696c041eef0ae8cbcc88185d53080e4",
+    "worker/intelligence-benchmark-mock.js": "c5e26d0281fe770233e8fbd4947977ad46664520835c139ba888750e0f0cc602",
+    "wrangler.jsonc": "be75bf9cfd9ae4ad87995a8940b7cb7d033a78416021aac41bdc2e334bd1cbf7",
+    "wrangler.staging.jsonc": "97df7ef4ef0f78b85eb16b6856df87ef9cd2e2c50814ff715265dc388e18b65e",
+    "wrangler.testing.jsonc": "e15a88d179f1d589406c4069ab114a9a21dbf0f19e9d1ef04600955d26cd0d83"
+  }
+}

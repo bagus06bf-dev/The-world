@@ -1,0 +1,76 @@
+{
+  // Konfigurasi STAGING Cloudflare TERISOLASI PENUH (TW-UI-AI-001 Phase 5C).
+  // DILARANG keras menggunakan AUTH_DB / AI_CONTROL_DB / TW_KV production, atau route domain produksi `theworld.my.id`.
+  // Ganti UUID / KV ID placeholder di bawah ONLY saat provisioning staging resource resmi disetujui pemilik:
+  //   - Worker:            the-world-studio-staging
+  //   - D1 Autentikasi:    the-world-auth-staging
+  //   - D1 AI Control:     the-world-ai-control-staging
+  //   - KV Namespace:      THE_WORLD_STUDIO_STAGING_KV (binding TW_KV)
+  //   - Data Staging:      Synthetic canon & synthetic manuscripts ONLY (JANGAN menyalin session, token, atau canon production)
+  //   - Akses Aman:        workers_dev: false + Cloudflare Zero Trust Access (CF_ACCESS_ENABLED=true). Saat siap dibuka oleh pemilik,
+  //                        tambahkan custom domain khusus staging (bukan produksi) mis. "staging.theworld.my.id" + isi CF_ACCESS_TEAM_DOMAIN & CF_ACCESS_AUD.
+  //                        Alternatif lokal tanpa ekspos publik: `npx wrangler dev --config wrangler.staging.jsonc`.
+  "name": "the-world-studio-staging",
+  "main": "worker/worker.js",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  // Contoh konfigurasi custom domain khusus staging (AKTIFKAN HANYA dengan persetujuan pemilik & proteksi Cloudflare Access):
+  // "routes": [
+  //   { "pattern": "staging.theworld.my.id", "custom_domain": true }
+  // ],
+  "vars": {
+    "ENVIRONMENT": "staging",
+    "SYNTHETIC_ONLY": "true",
+    "PIN_AUTH_DISABLED": "true",
+    "CF_ACCESS_ENABLED": "true",
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "CF_ACCESS_AUD": "",
+    "MCP_OAUTH_DIAGNOSTICS": "0",
+    "BACKEND_APP_VERSION": "v1.32-ai-intelligence-foundation",
+    "AI_EXPERIMENT_KEY": "exp_phase5c_staging",
+    "AI_LIVE_ENABLED": "false",
+    "AI_LIVE_BENCHMARK_ENABLED": "false",
+    "AI_LIVE_SMOKE_ENABLED": "false",
+    "AI_LIVE_OPENROUTER": "false",
+    "AI_LIVE_OPENAI": "false",
+    "AI_LIVE_ANTHROPIC": "false",
+    "AI_LIVE_GEMINI": "false"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "the-world-auth-staging",
+      "database_id": "00000000-0000-4000-8000-000000000101",
+      "migrations_dir": "migrations/auth",
+      "migrations_table": "d1_migrations_auth"
+    },
+    {
+      "binding": "AI_CONTROL_DB",
+      "database_name": "the-world-ai-control-staging",
+      "database_id": "00000000-0000-4000-8000-000000000102",
+      "migrations_dir": "migrations/ai-control",
+      "migrations_table": "d1_migrations_ai_control"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      // Resource name di Cloudflare Dashboard: THE_WORLD_STUDIO_STAGING_KV
+      "binding": "TW_KV",
+      "id": "00000000000000000000000000000101"
+    }
+  ]
+}

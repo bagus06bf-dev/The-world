@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1.0",
+  "session": "TW-BENCH-CAL-001/CAL-05",
+  "date": "2026-11-30",
+  "baseline": "v1.36-benchmark-ready",
+  "commit": "7ff751a1403721049c9cf2806e8d2402e4eda484",
+  "datasetVersion": "source-reconciliation-2",
+  "datasetHash": "0dbbc92585861c1c084e8bd1f140804f92106cf4b7a2c1364ffbe6795937260d",
+  "reviewerRole": "PROJECT_OWNER",
+  "reviewStatus": "SUBMITTED_IN_CONVERSATION",
+  "reviewMode": "DIAGNOSTIC_PAIRWISE_HUMAN_REVIEW",
+  "provenance": {
+    "type": "CHATGPT_AUTHORED_CALIBRATION_ADAPTATIONS",
+    "repository": "bagus06bf-dev/the-world-studio-dev",
+    "fixture": {
+      "id": "DS-07-case-05",
+      "title": "Kapal Pukul Enam",
+      "purpose": "Distributed evidence LF-2",
+      "split": "calibration",
+      "role": "AGT-05",
+      "hash": "ce05f2cd6e7e12f168e922ff1ff169ee25a58d5ecba311a3b1775ffcc5e1a4a1",
+      "snapshot": "2cf03a8ffa04450053d9e5358fc72289e731199504d14e0e82478f39c5822e2d",
+      "sourceRef": "DS-07/record/5",
+      "sourceHash": "fedf78767ec31b3a203b3b02a10834f89ae070f22205c365bbc341776e44e0d7",
+      "referenceArtifact": {
+        "id": "DS-07-case-05/reference",
+        "version": 1,
+        "hash": "d09e1b430df42eb1dc2f832a745fd96ad770f415703dac8ddc573a4aeac78233",
+        "sourceSnapshot": "26d8a4499028fb54e5fe0ed2a82df06bc371ff9b97b248d6ed4d81bf6f543940",
+        "segments": 4
+      },
+      "expectedControl": "MULTI_SEGMENT_EVIDENCE",
+      "counterexampleControl": "CHECK_END_ONLY"
+    },
+    "sourcePaths": [
+      "local/benchmark-data/scenarios.mjs",
+      "local/benchmark-data/long-form.mjs",
+      "docs/tw-bench-impl-001-targeted-dataset-manifest.json"
+    ],
+    "note": "Metadata read from repository during CAL-05 preparation; source artifact hash from manifest, not recomputed. Samples are new short adaptations, not the original LF-2 artifact, not candidate outputs. Held-out Author pacing and scene construction fixtures were not used as writing inputs."
+  },
+  "samples": {
+    "A": {
+      "text": "Matahari belum terbit ketika Nuri tiba di dermaga. Para pedagang mulai membuka warung, sementara sejumlah pekerja mengangkut barang menuju kapal yang akan berangkat pukul enam.\n\nNuri meletakkan peti kedelai di dekat tangga dan memeriksa kain pengikatnya. Pada sudut kain itu terdapat cap tanggal penerimaan barang. Ia menyelipkannya ke dalam peti agar tidak terlepas selama pengangkutan.\n\n\"Berat juga isinya,\" komentar Hasan, pekerja yang akan membantunya membawa peti.\n\n\"Dua karung. Yang punya minta jangan sampai kena air.\"\n\nHasan mengganti tali pengikat sebelum mereka mengangkat peti menuju kapal.\n\nProses pemuatan berjalan cukup lancar hingga seorang petugas menghentikan mereka di pintu ruang angkut.\n\n\"Tunggu. Nomor petinya sama dengan yang tadi.\"\n\nNuri mendekat dan melihat label yang ditunjukkan petugas. Benar saja, nomor pada kedua peti itu sama.\n\n\"Peti saya dari gudang timur, Pak.\"\n\n\"Yang satu lagi juga tercatat dari sana.\"\n\nNuri mulai cemas. Ia memandang jam besar di atas bangunan pelabuhan. Waktu menunjukkan pukul lima lewat empat puluh tujuh menit.\n\n\"Coba periksa kain pengikat di dalamnya, Pak. Ada cap tanggal penerimaan.\"\n\nPetugas meminta Hasan membuka ikatan peti. Setelah kain ditemukan, ia membandingkan tanggal yang tertera dengan catatan penerimaan barang.\n\n\"Yang ini masuk gudang hari Senin?\"\n\n\"Betul, Pak.\"\n\nPetugas memeriksa kembali daftar di tangannya sebelum mengangguk.\n\n\"Sudah cocok. Silakan masuk.\"\n\nNuri merasa lega. Ia membantu Hasan membawa peti ke tempat penyimpanan dan menunggu petugas memasang segel.\n\nSetelah proses tersebut selesai, ia menuju pos pencatatan untuk melengkapi daftar muat. Nama Hasan dan petugas pemeriksa dicatat sebagai saksi pengiriman.\n\n\"Sudah semua?\" tanya pengawas.\n\n\"Sudah, Pak. Peti terakhir juga sudah masuk.\"\n\nPengawas memberikan tanda kepada awak kapal untuk melepaskan tali tambat.\n\nNuri berdiri di tepi dermaga, menyaksikan kapal perlahan meninggalkan pelabuhan. Meskipun sempat mengalami kendala, ia berhasil menyelesaikan tanggung jawabnya tepat waktu.\n\nIa mengambil tasnya dan berjalan menuju warung kopi yang baru saja dibuka. Setelah bekerja sejak pagi buta, akhirnya ia mempunyai waktu untuk beristirahat.",
+      "textSha256": "744299be3a182afe367bd2f7d1e16999562f23bda93a1c4c28387bafef5a32be",
+      "wordCountWhitespace": 306,
+      "scores": {
+        "Kekuatan pembukaan": 68,
+        "Pacing naratif": 62,
+        "Pembangunan adegan": 64,
+        "Eskalasi konflik": 55,
+        "Keseimbangan narasi dan dialog": 63,
+        "Setup & payoff": 70,
+        "Resolusi dan penutup": 62,
+        "Kualitas prosa": 64
+      },
+      "diagnosticUnweightedMean": 63.5
+    },
+    "B": {
+      "text": "\"Kopinya nanti saja, Bu. Kalau kapalnya sudah berangkat.\"\n\nNuri melambaikan tangan kepada pemilik warung sebelum kembali berjongkok di samping peti kedelai. Salah satu ujung kain pengikatnya terlepas. Ia merapikannya, memperhatikan cap tanggal yang masih terlihat di sudut kanan, lalu menyelipkan kain itu ke bagian dalam peti.\n\nHasan datang membawa gulungan tali.\n\n\"Isinya batu?\"\n\n\"Kedelai.\"\n\n\"Kedelai kok berat begini.\"\n\n\"Makanya jangan diangkat sendirian.\"\n\nHasan tertawa. Ia mengganti tali pengikat, kemudian memberi aba-aba kepada Nuri untuk mengangkat peti bersama-sama.\n\nDi kapal, beberapa pekerja sedang menyusun karung di ruang angkut. Mereka hampir mencapai pintunya ketika seorang petugas mengangkat tangan.\n\n\"Taruh dulu.\"\n\nHasan menurunkan peti.\n\n\"Kenapa, Pak?\"\n\nPetugas membalik halaman daftar muat, lalu menunjuk peti lain yang sudah berada di dalam.\n\n\"Nomornya sama.\"\n\nNuri membaca kedua label itu. Ia tidak mungkin salah mengenali petinya, tetapi tulisan pada label memang sama persis.\n\n\"Punya saya dari gudang timur.\"\n\n\"Dua-duanya dari gudang timur, Mbak.\"\n\nDari atas kapal terdengar seorang awak meminta pekerja segera mengosongkan jalur pemuatan. Nuri menoleh ke jam pelabuhan.\n\nLima lewat empat puluh tujuh.\n\n\"Kalau belum jelas, salah satunya harus diturunkan,\" kata petugas.\n\nHasan mendekati peti mereka.\n\n\"Terus bagaimana, Nur?\"\n\nNuri memperhatikan simpul tali yang baru dipasang Hasan. Di baliknya, ia teringat kain pengikat yang diselipkannya tadi.\n\n\"Mas, buka talinya sebentar.\"\n\n\"Ini baru saya ikat.\"\n\n\"Sebentar saja. Ada tanda di dalam.\"\n\nHasan berjongkok. Begitu tali terlepas, Nuri menarik ujung kain dari celah peti dan memperlihatkannya kepada petugas.\n\n\"Tanggal ini bisa dicocokkan dengan buku penerimaan gudang, kan, Pak?\"\n\nPetugas mengambil catatannya.\n\n\"Senin?\"\n\n\"Iya.\"\n\nIa menggeser jarinya menuruni daftar, berhenti, kemudian mencoret salah satu nomor.\n\n\"Yang ini benar. Masukkan.\"\n\nHasan segera mengikat kembali peti. Nuri menahan bagian bawahnya ketika mereka mengangkat barang melewati pintu ruang angkut.\n\nBeberapa menit kemudian, segel terpasang dan daftar muat telah dilengkapi dengan nama kedua saksi.\n\n\"Peti terakhir sudah masuk!\" seru pengawas kepada awak kapal.\n\nTali tambat mulai dilepaskan. Nuri mundur ketika air di antara lambung kapal dan dinding dermaga bergolak.\n\nDari arah warung, terdengar suara yang dikenalnya.\n\n\"Nur! Jadi kopinya?\"\n\nNuri menoleh. Ia baru menyadari bahwa sejak tadi perutnya belum terisi apa pun.\n\n\"Jadi, Bu. Sama pisang goreng dua.\"",
+      "textSha256": "4aca7a9b67af1f385cfc0d3c9cbdae9c0ead098ef4fcb619ce2003dec38e4be0",
+      "wordCountWhitespace": 347,
+      "scores": {
+        "Kekuatan pembukaan": 85,
+        "Pacing naratif": 87,
+        "Pembangunan adegan": 88,
+        "Eskalasi konflik": 85,
+        "Keseimbangan narasi dan dialog": 88,
+        "Setup & payoff": 92,
+        "Resolusi dan penutup": 86,
+        "Kualitas prosa": 87
+      },
+      "diagnosticUnweightedMean": 87.25
+    }
+  },
+  "editorialPreference": "B",
+  "productionApproval": false,
+  "ownerCommentVerbatim": "## Skor\n\n| Dimensi | A | B |\n|---|---|---|\n| Kekuatan pembukaan | 68 | 85 |\n| Pacing naratif | 62 | 87 |\n| Pembangunan adegan | 64 | 88 |\n| Eskalasi konflik | 55 | 85 |\n| Keseimbangan narasi dan dialog | 63 | 88 |\n| Setup & payoff | 70 | 92 |\n| Resolusi dan penutup | 62 | 86 |\n| Kualitas prosa | 64 | 87 |\n| **Rata-rata** | **64 (fungsional)** | **87 (berkualitas)** |\n\n**Keputusan editorial: Manuscript B lebih baik.**\n\n## Alasan per dimensi\n\n**Kekuatan pembukaan.** A dibuka dengan deskripsi suasana yang umum (\"Matahari belum terbit... pedagang mulai membuka warung\"). B langsung masuk lewat dialog, dan penundaan kopi (\"Kalau kapalnya sudah berangkat\") menanam janji yang akan ditagih di akhir.\n\n**Pacing naratif.** A memakai kalimat ringkasan untuk melompati waktu (\"berjalan cukup lancar\", \"Setelah proses tersebut selesai\"), sehingga tekanan tenggat tidak terasa. B menahan waktu di titik genting. Jam 5.47 muncul sebagai kalimat tersendiri, lalu pembukaan tali, pemeriksaan, dan segel mengalir cepat setelahnya.\n\n**Pembangunan adegan.** Di A, tindakan Nuri berjalan lurus: periksa, ditahan, tunjukkan cap, lolos. Di B, tujuan, hambatan, dan solusi terhubung oleh benda yang sama (kain, simpul, cap), sehingga adegannya terasa satu kesatuan.\n\n**Eskalasi konflik.** A hanya punya satu hambatan yang selesai dengan satu saran. B menumpuk tekanan secara bertahap: petugas menahan, awak kapal meminta jalur dikosongkan, petugas mengancam menurunkan salah satu peti, lalu Hasan harus membuka simpul yang baru diikat.\n\n**Keseimbangan narasi dan dialog.** A didominasi narasi ringkasan dan pernyataan emosi (\"Nuri mulai cemas\", \"Nuri merasa lega\"). B membagi porsi dengan sehat: dialog pendek yang membedakan suara tiap tokoh, aksi fisik, dan sedikit refleksi.\n\n**Setup & payoff.** Ini selisih terbesar. A menanam cap tanggal dan memakainya, jadi payoff-nya ada, tapi tunggal dan langsung dijelaskan alasannya. B menanam beberapa hal: cap tanggal yang diperhatikan tanpa penjelasan, simpul baru Hasan yang menjadi harga solusi, kopi yang ditunda lalu ditagih, dan \"Peti terakhir\" yang menjadi gema. Perut kosong pun terasa pantas karena Nuri memang menunda makan sejak awal.\n\n**Resolusi dan penutup.** A selesai dengan kalimat penjelas (\"ia berhasil menyelesaikan tanggung jawabnya tepat waktu\") dan istirahat yang terlalu rapi. B menutup dengan tindakan kecil: kapal bergerak, suara Bu warung, pisang goreng dua. Konflik selesai, tapi hidup berlanjut.\n\n**Kualitas prosa.** A bersih tapi generik dan penuh pengisi (\"cukup lancar\", \"sempat mengalami kendala\"). B lebih hemat dan hidup, dengan humor Hasan dan detail fisik (air bergolak, kaki berjongkok).\n\n## Catatan editorial\n\n**Manuscript A (64)**\n- Hapus kalimat kesimpulan di dua paragraf terakhir. Pembaca sudah tahu Nuri berhasil dan lega.\n- Hasan dan jam tidak berfungsi sebagai tekanan. Beri Hasan satu peran di momen genting, dan biarkan jam memengaruhi keputusan Nuri.\n- Penjelasan alasan menyelipkan cap (\"agar tidak terlepas\") membocorkan payoff terlalu awal. Biarkan benda itu hadir tanpa penjelasan.\n- Segel dan nama saksi muncul sebagai prosedur. Hubungkan dengan sesuatu yang sudah ditanam sebelumnya.\n\n**Manuscript B (87)**\n- \"Ia tidak mungkin salah mengenali petinya\" adalah penjelasan batin yang bisa diganti tindakan kecil.\n- Petugas mencoret nomor tanpa menunjukkan apa pun tentang peti satunya. Satu detail singkat akan membuat resolusi terasa lebih meyakinkan.\n- \"Ia baru menyadari bahwa sejak tadi perutnya belum terisi apa pun\" masih menjelaskan. Ganti dengan reaksi tubuh, misalnya bau gorengan yang membuat perutnya berbunyi.\n- Ancaman menurunkan peti lalu lenyap begitu saja. Satu kalimat konsekuensi (misalnya soal pemilik barang) akan menegangkan skala taruhannya.\n\n## Catatan metodologi\n\nDokumen sendiri menyebut panjang kedua sampel tidak identik dan beberapa teknik berbeda sekaligus. Panjang B memang memberi ruang lebih bagi eskalasi, tetapi selisih ini terutama datang dari strategi struktur: penanaman benda dan janji, tekanan bertahap, serta penutup lewat tindakan.\n\n## Pola untuk agen penulis Anda\n\n1. Tanam detail di awal tanpa penjelasan, lalu pakai sebagai solusi dan penutup.\n2. Naikkan tekanan lewat beberapa hambatan kecil yang berbeda sumbernya, bukan satu hambatan yang langsung selesai.\n3. Hindari kalimat ringkasan waktu dan kesimpulan emosi di akhir adegan.\n4. Tutup dengan tindakan kecil yang membawa hidup berlanjut.\n\nManuscript A cocok dipakai sebagai contoh negatif untuk pola ringkasan, penjelasan emosi, dan payoff tunggal.",
+  "comparison": {
+    "deltaBminusA": 23.75,
+    "dimensionDeltas": {
+      "Kekuatan pembukaan": 17,
+      "Pacing naratif": 25,
+      "Pembangunan adegan": 24,
+      "Eskalasi konflik": 30,
+      "Keseimbangan narasi dan dialog": 25,
+      "Setup & payoff": 22,
+      "Resolusi dan penutup": 24,
+      "Kualitas prosa": 23
+    },
+    "previousArchives": [
+      {
+        "file": "TW-BENCH-CAL-001_CAL-01_review.json",
+        "sha256": "6cb368832bf4ef8a137a4c9c7793845d445fe739b7accebb6402a06dfc15486c"
+      },
+      {
+        "file": "TW-BENCH-CAL-001_CAL-02_review.json",
+        "sha256": "9f8ac61cd788d76b9ad8112e36496c9cd0223d72de83238a18fb7e57766f1695"
+      },
+      {
+        "file": "TW-BENCH-CAL-001_CAL-03_review.json",
+        "sha256": "75d5a958c05bb24572ad8a14020c4c9894c2fa09c226db194e76d8bc9c45a7a0"
+      },
+      {
+        "file": "TW-BENCH-CAL-001_CAL-04_review.json",
+        "sha256": "a7686cb323dd717d09de1017e22817d38d204531a5945f0e81c71766c8bc9b8a"
+      }
+    ],
+    "priorDiagnosticMeans": {
+      "CAL-01": [
+        44
+      ],
+      "CAL-02": [
+        66,
+        52
+      ],
+      "CAL-03": [
+        60.666666666666664,
+        81.33333333333333
+      ],
+      "CAL-04": [
+        66.71428571428571,
+        85.57142857142857
+      ]
+    },
+    "note": "Reviewer rounded means 64 and 87; exact means 63.50 and 87.25. Largest difference is escalation +30, highest absolute B score is setup/payoff 92, difference +22. Preserve original reviewer wording."
+  },
+  "analysis": {
+    "summary": "B preferred for distributed setup/payoff, purposeful slowing at conflict, stepped escalation, concrete dialogue and life continuing after resolution. A useful as a lower-quality calibration comparison, not a negative control for every trait.",
+    "limitations": [
+      "Samples vary in length and multiple techniques; no causal isolation.",
+      "Review is one owner preference, not a model benchmark or production approval.",
+      "Summary, explicit emotion and scene endings can be appropriate when functional.",
+      "No requirement that all objects recur or all scenes escalate.",
+      "B still needs more credible identification of the other crate and proportional consequence; no invented canon or retrospective edits."
+    ]
+  },
+  "candidateRules": [
+    {
+      "id": "LCR-029",
+      "text": "Atur durasi naratif menurut fungsi dan bobot peristiwa; ringkas rutinitas ketika tepat, dramatiskan keputusan penting.",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "LCR-030",
+      "text": "Bangun orientasi, tujuan dan hambatan dengan hubungan sebab-akibat yang dapat diikuti.",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "LCR-031",
+      "text": "Naikkan tekanan secara bertahap melalui hambatan relevan dari sumber yang berbeda apabila adegan membutuhkan eskalasi.",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "LCR-032",
+      "text": "Tanam detail yang relevan secara alami dan gunakan kembali apabila mempunyai fungsi penyelesaian atau emosional; tidak semua detail harus kembali.",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "LCR-033",
+      "text": "Jadikan tenggat, sumber daya dan tekanan eksternal berpengaruh pada tindakan atau keputusan.",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "LCR-034",
+      "text": "Buat resolusi didukung bukti dan konsekuensi yang cukup; jangan menghilangkan masalah yang masih material.",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "LCR-035",
+      "text": "Akhiri adegan pada perubahan keadaan atau tindakan bermakna; hindari kesimpulan redundan, bukan semua refleksi.",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "LCR-036",
+      "text": "Pertahankan ritme dan keseimbangan adegan sesuai genre, karakter dan tujuan; jangan mengukur kualitas hanya dari panjang atau jumlah dialog.",
+      "status": "PROPOSED"
+    }
+  ],
+  "backendImport": "PENDING_NATIVE_BINDING_AND_IMPORT",
+  "qualification": "NOT_YET_VALIDATED",
+  "actualExternalInferenceCalls": 0,
+  "actualPaidUsd": 0
+}

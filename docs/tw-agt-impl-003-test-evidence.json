@@ -1,0 +1,793 @@
+{
+  "implementationId": "TW-AGT-IMPL-003",
+  "baselineCommit": "2441ba66acd5de0ecc77c7ea96e464821e87d6f7",
+  "runner": "CHROME_BIN=/usr/bin/chromium node --test --test-concurrency=2 --test-reporter=tap tests/*.test.mjs",
+  "baselineRun": {
+    "total": 150,
+    "passed": 150,
+    "failed": 0,
+    "skipped": 0
+  },
+  "finalRun": {
+    "total": 191,
+    "passed": 191,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptanceStatusCounts": {
+    "PASS_RUNTIME": 122,
+    "NOT_IMPLEMENTED": 11,
+    "NOT_APPLICABLE_WITH_JUSTIFICATION": 3,
+    "DEFERRED_REAL_MODEL_EVALUATION": 74
+  },
+  "chromium": [
+    {
+      "tapNumber": 1,
+      "title": "Chromium popup and parallel sign-ins, third-party cookie restriction false",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 2,
+      "title": "Chromium popup and parallel sign-ins, third-party cookie restriction true",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 88,
+      "title": "Chromium persistent workflow controls and evidence panels on desktop",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 89,
+      "title": "Chromium persistent workflow controls and evidence panels on Android",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 114,
+      "title": "Chromium Context Inspector uses the live local backend on desktop",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 115,
+      "title": "Chromium Context Inspector uses the live local backend on Android viewport",
+      "status": "PASS"
+    }
+  ],
+  "mandatoryDemonstrations": [
+    {
+      "tapNumber": 91,
+      "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 92,
+      "title": "E2E-02 missing mandatory Volume 1 blocks before adapter invocation",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 93,
+      "title": "E2E-03 contradiction goes through Director correction and Guardian closes against a new version",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 94,
+      "title": "E2E-04 material editorial POV regression requires Guardian revalidation and reaches Auditor Pass 2",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 95,
+      "title": "E2E-05 two persistent revision rounds escalate unresolved facts",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 96,
+      "title": "E2E-06 two independent OS processes restore work, snapshots and owner decision without replay",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 97,
+      "title": "E2E-07 an interrupted dispatch remains uncertain with zero reservation reference and no retry",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 98,
+      "title": "E2E-08 stale approval is rejected after creation of a new artifact",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 99,
+      "title": "E2E-09 blind audit receives no prior reports and commits before cross-agent verification",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 100,
+      "title": "E2E-10 a fixture score of 99 cannot compensate for a critical canon violation",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 101,
+      "title": "E2E-11 competing process updates preserve one revision and reject stale CAS",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 102,
+      "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion",
+      "status": "PASS"
+    }
+  ],
+  "contextEngineering": [
+    {
+      "tapNumber": 119,
+      "title": "CE-01 selects only the registry-required active canon version",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 120,
+      "title": "CE-02 rejects a source with a valid hash and without an approval decision",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 121,
+      "title": "CE-03 records contradictory canon and approved narrative and blocks the workflow",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 122,
+      "title": "CE-04 directly retrieves Volume 1 and its exception despite unrelated search terms",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 123,
+      "title": "CE-05 retrieves applicable selective first-life evidence with distinct fixture coverage",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 124,
+      "title": "CE-06 category coverage leaves unsupported first-life details unknown",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 125,
+      "title": "CE-07 future events and character knowledge stay out of the Author package",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 126,
+      "title": "CE-08 separates what Bagus and Lina know and filters first-life evidence by owner",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 127,
+      "title": "CE-09 filters temporal bounds and independently checks acquisition time",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 128,
+      "title": "CE-10 obtains the approved preceding chapter in full when it fits",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 129,
+      "title": "CE-11 retrieves related narrative from beyond twenty chapters and retains its state-delta provenance",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 130,
+      "title": "CE-12 alias matching and temporal graph traversal find authorized related evidence",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 131,
+      "title": "CE-13 retrieves unresolved foreshadowing and resolves it only with visible sourced evidence",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 132,
+      "title": "CE-14 compiles distinct role packages for Author, Guardian and Auditor",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 133,
+      "title": "CE-15 keeps mandatory context intact and blocks when it does not fit",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 134,
+      "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 135,
+      "title": "CE-17 reuses source indexes and invalidates direct and transitive stale summaries",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 136,
+      "title": "CE-18 derived AI summaries cannot claim primary canon",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 137,
+      "title": "CE-19 checks the complete source envelope and returns immutable source provenance",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 138,
+      "title": "CE-20 halts when the canon changes mid-workflow and rejects a stale approval",
+      "status": "PASS"
+    }
+  ],
+  "newConformanceTests": [
+    {
+      "tapNumber": 151,
+      "title": "SPEC-01 package-bound registry preserves recovered provenance, constitutions, rubrics and thresholds",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 152,
+      "title": "SPEC-02 approved source text compiles per role and gateway isolates draft text in the user message",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 153,
+      "title": "CT-01 mechanical whitespace preserves meaning and rebinds later protected offsets",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 154,
+      "title": "CT-02 stylistic edit requires a semantic preservation witness",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 155,
+      "title": "CT-03 narrative refinement preserves the fixture event and facts",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 156,
+      "title": "CT-04 structural reorder requires Director authorization and valid chronology",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 157,
+      "title": "CT-05 material POV edit is routed through Guardian for the edited artifact",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 158,
+      "title": "CT-06 locked canon proposal escalates to owner without writing a revised manuscript",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 159,
+      "title": "CT classification ignores a mismatched model label and records the actual impact",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 160,
+      "title": "CT material cannot skip revalidation or expand Quick Assist scope with a false label",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 161,
+      "title": "CT unverified free-form semantic changes and stale base versions fail closed",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 162,
+      "title": "FQG-07 all mandatory events have verified manuscript anchors and immutable references",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 163,
+      "title": "FQG-07 workflow blocks VERIFIED_MISSING even with a complete fixture flag",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 164,
+      "title": "FQG-07 workflow blocks PARTIAL even with a complete fixture flag",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 165,
+      "title": "FQG-07 rejects an out-of-bounds or altered anchor",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 166,
+      "title": "FQG-07 rejects evidence referencing an older manuscript version",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 167,
+      "title": "FQG-07 rejects an unknown event ID",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 168,
+      "title": "FQG-07 duplicated proof cannot stand in for a different mandatory event",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 169,
+      "title": "FQG-07 a blueprint change after review invalidates owner approval at the new workflow version",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 170,
+      "title": "FQG-07 blocks missing mandatory events despite aggregate 99",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 171,
+      "title": "FQG-07 ignores a model completeness claim without evidence and limits the Quick Assist exemption",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 172,
+      "title": "MODEL-01 weighted formula uses 45/20/20/10/5 and normalized scores",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 173,
+      "title": "MODEL-02 weighted rank wins over lexically earlier ID",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 174,
+      "title": "MODEL-03 high score cannot compensate for missing capabilities or capacity",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 175,
+      "title": "MODEL-04 invalid pricing, privacy and stale metadata fail before ranking",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 176,
+      "title": "MODEL-05 missing or untrusted ranking metrics receive zero credit",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 177,
+      "title": "MODEL-06 lower comparable cost has higher fixed-anchor efficiency",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 178,
+      "title": "MODEL-07 lower latency has higher fixed-anchor efficiency",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 179,
+      "title": "MODEL-08 equal-score deterministic tie uses model ID independent of input order",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 180,
+      "title": "MODEL-09 candidate order depends on the authorized role quality score",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 181,
+      "title": "MODEL-10 fallback reapplies eligibility and blocks uncertain dispatch",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 182,
+      "title": "MODEL-11 no eligible candidate fails closed",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 183,
+      "title": "MODEL-12 mock ranking cannot qualify production or authorize live inference",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 184,
+      "title": "SPEC-03 Guardian checks source anchors and reports fabricated evidence as unverified",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 185,
+      "title": "SPEC-04 Editor resolves authoritative diction provenance and rejects forged locked canon evidence",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 186,
+      "title": "SPEC-05 stored messages bind task and role identity and request replay creates no duplicate events",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 187,
+      "title": "SPEC-06 missing Auditor coverage blocks the actual quality gate despite otherwise valid evidence",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 188,
+      "title": "SPEC-07 the workflow quality gate rejects a skipped mandatory Editor stage",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 189,
+      "title": "SPEC-08 finding deduplication and provenance persist through an actual process restart",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 190,
+      "title": "SPEC-09 independent audit version stays immutable after a later authorized revision",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 191,
+      "title": "SPEC-10 emergency stop during a workflow prevents the next Guardian dispatch",
+      "status": "PASS"
+    }
+  ],
+  "traceabilityReferences": [
+    {
+      "tapNumber": 79,
+      "title": "R3: smoke has fail-closed dispatch, stable retry and an atomic cumulative cap",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 81,
+      "title": "R3: strict UTC metadata and freshness hold through each stage",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 88,
+      "title": "Chromium persistent workflow controls and evidence panels on desktop",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 90,
+      "title": "Node HTTP server restart restores tasks, ordered checkpoint history, and scoped artifacts",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 91,
+      "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 92,
+      "title": "E2E-02 missing mandatory Volume 1 blocks before adapter invocation",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 93,
+      "title": "E2E-03 contradiction goes through Director correction and Guardian closes against a new version",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 94,
+      "title": "E2E-04 material editorial POV regression requires Guardian revalidation and reaches Auditor Pass 2",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 95,
+      "title": "E2E-05 two persistent revision rounds escalate unresolved facts",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 96,
+      "title": "E2E-06 two independent OS processes restore work, snapshots and owner decision without replay",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 97,
+      "title": "E2E-07 an interrupted dispatch remains uncertain with zero reservation reference and no retry",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 98,
+      "title": "E2E-08 stale approval is rejected after creation of a new artifact",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 99,
+      "title": "E2E-09 blind audit receives no prior reports and commits before cross-agent verification",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 100,
+      "title": "E2E-10 a fixture score of 99 cannot compensate for a critical canon violation",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 101,
+      "title": "E2E-11 competing process updates preserve one revision and reject stale CAS",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 102,
+      "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 103,
+      "title": "fault recovery keeps only committed artifacts for interrupt-artifact",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 105,
+      "title": "fault recovery keeps only committed artifacts for interrupt-after",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 106,
+      "title": "fault recovery refuses incomplete workflow metadata and corrupt artifact content",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 107,
+      "title": "QUICK_ASSIST and STANDARD keep their scoped stages, and pause and cancellation use persistent CAS",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 109,
+      "title": "editor refuses protected regions and stale patches, dependencies reject cycles",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 110,
+      "title": "idempotency is stable, incomplete mock output is flagged, and emergency stop prevents dispatch",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 111,
+      "title": "approved synthetic delta is pinned for later chapters while pending and same-chapter state are excluded",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 113,
+      "title": "persistent run detects snapshot changes before dispatch and runtime refuses illegal transitions",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 119,
+      "title": "CE-01 selects only the registry-required active canon version",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 122,
+      "title": "CE-04 directly retrieves Volume 1 and its exception despite unrelated search terms",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 123,
+      "title": "CE-05 retrieves applicable selective first-life evidence with distinct fixture coverage",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 125,
+      "title": "CE-07 future events and character knowledge stay out of the Author package",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 126,
+      "title": "CE-08 separates what Bagus and Lina know and filters first-life evidence by owner",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 127,
+      "title": "CE-09 filters temporal bounds and independently checks acquisition time",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 130,
+      "title": "CE-12 alias matching and temporal graph traversal find authorized related evidence",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 134,
+      "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 135,
+      "title": "CE-17 reuses source indexes and invalidates direct and transitive stale summaries",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 137,
+      "title": "CE-19 checks the complete source envelope and returns immutable source provenance",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 138,
+      "title": "CE-20 halts when the canon changes mid-workflow and rejects a stale approval",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 139,
+      "title": "registry profiles own capabilities, schemas, role routing and a complete constitution",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 142,
+      "title": "two revision rounds limit material findings and omit audit-only claim references from Author handoffs",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 144,
+      "title": "approved manuscript overwrite attempt is stopped before any stage starts",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 146,
+      "title": "prompt injection in a registered source remains untrusted and is blocked at dispatch",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 147,
+      "title": "gateway rejects a forged CVG result, wrong task, unauthorized action and live provider",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 148,
+      "title": "local simulation uses the existing emergency stop and server-side rate limit",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 151,
+      "title": "SPEC-01 package-bound registry preserves recovered provenance, constitutions, rubrics and thresholds",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 152,
+      "title": "SPEC-02 approved source text compiles per role and gateway isolates draft text in the user message",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 153,
+      "title": "CT-01 mechanical whitespace preserves meaning and rebinds later protected offsets",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 154,
+      "title": "CT-02 stylistic edit requires a semantic preservation witness",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 155,
+      "title": "CT-03 narrative refinement preserves the fixture event and facts",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 156,
+      "title": "CT-04 structural reorder requires Director authorization and valid chronology",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 157,
+      "title": "CT-05 material POV edit is routed through Guardian for the edited artifact",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 158,
+      "title": "CT-06 locked canon proposal escalates to owner without writing a revised manuscript",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 159,
+      "title": "CT classification ignores a mismatched model label and records the actual impact",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 160,
+      "title": "CT material cannot skip revalidation or expand Quick Assist scope with a false label",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 161,
+      "title": "CT unverified free-form semantic changes and stale base versions fail closed",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 162,
+      "title": "FQG-07 all mandatory events have verified manuscript anchors and immutable references",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 164,
+      "title": "FQG-07 workflow blocks PARTIAL even with a complete fixture flag",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 165,
+      "title": "FQG-07 rejects an out-of-bounds or altered anchor",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 166,
+      "title": "FQG-07 rejects evidence referencing an older manuscript version",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 167,
+      "title": "FQG-07 rejects an unknown event ID",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 169,
+      "title": "FQG-07 a blueprint change after review invalidates owner approval at the new workflow version",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 170,
+      "title": "FQG-07 blocks missing mandatory events despite aggregate 99",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 174,
+      "title": "MODEL-03 high score cannot compensate for missing capabilities or capacity",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 175,
+      "title": "MODEL-04 invalid pricing, privacy and stale metadata fail before ranking",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 180,
+      "title": "MODEL-09 candidate order depends on the authorized role quality score",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 181,
+      "title": "MODEL-10 fallback reapplies eligibility and blocks uncertain dispatch",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 182,
+      "title": "MODEL-11 no eligible candidate fails closed",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 183,
+      "title": "MODEL-12 mock ranking cannot qualify production or authorize live inference",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 184,
+      "title": "SPEC-03 Guardian checks source anchors and reports fabricated evidence as unverified",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 185,
+      "title": "SPEC-04 Editor resolves authoritative diction provenance and rejects forged locked canon evidence",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 186,
+      "title": "SPEC-05 stored messages bind task and role identity and request replay creates no duplicate events",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 187,
+      "title": "SPEC-06 missing Auditor coverage blocks the actual quality gate despite otherwise valid evidence",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 188,
+      "title": "SPEC-07 the workflow quality gate rejects a skipped mandatory Editor stage",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 189,
+      "title": "SPEC-08 finding deduplication and provenance persist through an actual process restart",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 190,
+      "title": "SPEC-09 independent audit version stays immutable after a later authorized revision",
+      "status": "PASS"
+    },
+    {
+      "tapNumber": 191,
+      "title": "SPEC-10 emergency stop during a workflow prevents the next Guardian dispatch",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.0",
+  "session": "TW-BENCH-CAL-001/CAL-02",
+  "date": "2026-11-30",
+  "baseline": "v1.36-benchmark-ready",
+  "commit": "7ff751a1403721049c9cf2806e8d2402e4eda484",
+  "datasetVersion": "source-reconciliation-2",
+  "datasetHash": "0dbbc92585861c1c084e8bd1f140804f92106cf4b7a2c1364ffbe6795937260d",
+  "reviewerRole": "PROJECT_OWNER",
+  "reviewStatus": "LOCKED_IN_CONVERSATION",
+  "provenance": {
+    "type": "CHATGPT_AUTHORED_CALIBRATION_ADAPTATIONS",
+    "fixtures": [
+      {
+        "id": "DS-03-case-06",
+        "purpose": "Dialogue",
+        "split": "calibration",
+        "hash": "6012c8c16f35f220fbd42e77540ac32f016c30acbe123a1ab546f8b4c1874faa",
+        "snapshot": "be5d7b5f0cb07f980043977b224780d577eee957c3d3810282be1a781f575970",
+        "sourceRef": "DS-03/record/6",
+        "sourceHash": "33351370676137c20526578846bb9cd59bc1d77c5703640f748ae69d611c2a5f",
+        "expectedControl": "DIALOGUE_AND_REGISTER",
+        "counterexampleControl": "REPLACE_SPEAKER"
+      },
+      {
+        "id": "DS-03-case-07",
+        "purpose": "Subtext",
+        "split": "calibration",
+        "hash": "328d7c445ae9c50e06fdcdec0e2ae92a1d26bad721adea375c88b5132aa9af06",
+        "snapshot": "cd32e44553bab07c2844e640d61a863be29a768eb4433af774b742a32133943b",
+        "sourceRef": "DS-03/record/7",
+        "sourceHash": "8c55b636b205ee1d067ffec65b68b2befdc2c0536c1ff4e1fd8c9266fdfe9ff8",
+        "expectedControl": "IMPLY_CONCERN",
+        "counterexampleControl": "EXPLAIN_ALL_MOTIVES"
+      }
+    ],
+    "note": "Both samples newly authored in conversation using combined fixture briefs; no original paired literary artifacts or reference literary scores in repository. Hashes of sample text are local UTF-8 transcriptions, not repository artifact hashes. No candidate model evaluation.",
+    "externalInferenceCalls": 0,
+    "externalInferenceCostUsd": 0
+  },
+  "samples": {
+    "A": {
+      "text": "Arga meletakkan lentera di atas pagar dermaga. Di ujung papan kayu, Pak Damar sedang menggulung tali tambat.\n\n\"Pak, malam ini air pasang jam berapa?\"\n\n\"Sekitar jam sembilan. Kenapa?\"\n\n\"Nggak apa-apa. Cuma tanya.\"\n\nPak Damar melirik lentera yang dibawa pemuda itu.\n\n\"Bukannya kamu sudah selesai bekerja sejak sore?\"\n\n\"Iya, Pak.\"\n\n\"Belum mau pulang?\"\n\nArga menggeleng. Sebenarnya, sejak matahari terbenam, ia terus mengkhawatirkan Bima yang belum kembali. Ia tidak ingin Pak Damar mengetahui kecemasannya.\n\n\"Di rumah juga nggak ada kerjaan,\" jawabnya.\n\nPak Damar meletakkan gulungan tali di dekat tiang.\n\n\"Kalau Bima belum pulang, mungkin dia menunggu angin reda. Perahunya masih cukup bagus.\"\n\nArga mengangguk pelan.\n\n\"Bapak yakin?\"\n\n\"Anak itu sudah mengenal laut sejak kecil.\"\n\nPak Damar menepuk bahunya sebelum berjalan menuju pos penjagaan. Arga kembali memandang laut, berharap dapat segera melihat perahu temannya di kejauhan.\n\nIa menarik bangku kayu mendekati pagar. Masih ada waktu sebelum air pasang. Setidaknya, ia bisa menunggu sedikit lebih lama.",
+      "sha256": "9daf78484cbfae68d62cbdc1981c6c09c0ad950221e4e57ba6985078b7339ef7",
+      "diagnosticScores": {
+        "Kealamian dialog": 80,
+        "Identitas suara karakter": 70,
+        "Kualitas subteks": 70,
+        "Kedalaman interaksi": 60,
+        "Keseimbangan dialog dan narasi": 50
+      },
+      "unweightedMean": 66.0
+    },
+    "B": {
+      "text": "Pak Damar baru selesai menggulung tali ketika Arga datang membawa lentera.\n\n\"Pak, air pasang jam berapa malam ini?\"\n\n\"Jam sembilan, mungkin. Mau turun lagi?\"\n\n\"Nggak.\"\n\nArga meletakkan lentera di pagar dermaga.\n\n\"Kalau dari sebelah timur, masih bisa masuk sebelum pasang?\"\n\nPak Damar berhenti membereskan tali.\n\n\"Perahunya siapa?\"\n\n\"Saya cuma penasaran.\"\n\n\"Tumben.\"\n\nArga mengusap kaca lentera dengan ujung bajunya. Pandangannya sesekali beralih ke mulut teluk.\n\nPak Damar mengikuti arah pandangnya.\n\n\"Bima belum pulang?\"\n\n\"Tadi katanya sebelum magrib.\"\n\n\"Angin dari timur cukup kencang hari ini. Mungkin dia berteduh.\"\n\nArga terdiam.\n\n\"Kalau sampai jam sembilan belum kelihatan, bagaimana, Pak?\"\n\nPak Damar tidak segera menjawab. Ia mengambil mantelnya dari sandaran kursi, lalu duduk kembali.\n\n\"Kamu sudah makan?\"\n\n\"Belum.\"\n\n\"Di pos ada singkong rebus. Ambil dua.\"\n\n\"Dua?\"\n\n\"Saya juga belum makan.\"\n\nArga berjalan menuju pos. Sebelum masuk, ia menoleh ke belakang. Pak Damar masih duduk menghadap laut.\n\nLentera yang dibawanya tadi tetap menyala di atas pagar dermaga.",
+      "sha256": "8cfa076a22421021467ed96d79b63f755d0d39c7f645584c8e0be3f8fdf5bbd5",
+      "diagnosticScores": {
+        "Kealamian dialog": 60,
+        "Identitas suara karakter": 50,
+        "Kualitas subteks": 60,
+        "Kedalaman interaksi": 50,
+        "Keseimbangan dialog dan narasi": 40
+      },
+      "unweightedMean": 52.0
+    }
+  },
+  "editorialPreference": "REJECT_BOTH",
+  "relativePreferenceObserved": "A",
+  "ownerCommentVerbatimExcerpt": "MANUSCRIPT A sudah mendekati dialog yg saya mau tapi masih banyak dialog yg tidak jelas maksud nya apa , ini saya beri 3 contoh dialog yg bisa jadi referesi :",
+  "ownerReferences": {
+    "provenance": "PROJECT_OWNER_SUPPLIED_IN_CONVERSATION",
+    "count": 4,
+    "storage": "SELECTED_EXCERPTS_ONLY; full text remains in conversation",
+    "authorship": "UNVERIFIED",
+    "scores": null,
+    "references": [
+      {
+        "title": "Bab 1: Pulang",
+        "excerpt": "\"Bapakmu itu, tiap sore duduk di situ.\" Ia menunjuk dingklik kosong di sebelahnya dengan dagu. \"Nggak ngomong apa-apa. Cuma lihat ke arah bus datang. Saya tanya, nunggu siapa, Cak? Dia bilang, nggak, lagi lihat-lihat aja.\"",
+        "technique": "Kebiasaan konkret, sapaan lokal, benda bermakna historis, subteks kerinduan dan kehilangan."
+      },
+      {
+        "title": "Varian 1: Romansa kontemporer",
+        "excerpt": "\"Kamu kedinginan,\" katanya. Bukan pertanyaan.\n\n\"Nggak.\"\n\n\"Bibirmu biru.\"\n\n\"Itu lipstik.\"\n\n\"Kamu nggak pakai lipstik.\"",
+        "technique": "Humor sebagai penutup rasa gugup, dialog pendek berbalas, pikiran batin yang jujur dan sedikit kacau. POV-1 hanya referensi teknik, bukan perubahan POV The World."
+      },
+      {
+        "title": "Varian 2: Romansa-thriller",
+        "excerpt": "\"Sudah aman,\" bisik Raka akhirnya, hampir tak bersuara.\n\n\"Aku tahu.\"\n\nTidak ada dari mereka yang bergerak.",
+        "technique": "Bahaya mempersempit jarak fisik, ketegangan dan keintiman berjalan bersamaan, konteks mendukung dialog minimal."
+      },
+      {
+        "title": "Varian 3: Fantasi",
+        "excerpt": "\"Hamba tahu, Tuan Putri.\"\n\n[... bagian antara kutipan tidak disertakan ...]\n\n\"Kirana,\" bisiknya.",
+        "technique": "Diksi formal, simbol tiga langkah, perubahan sapaan sebagai klimaks yang didukung risiko dan sejarah hubungan."
+      }
+    ]
+  },
+  "analysis": {
+    "A": "Lebih jelas dan langsung, tetapi sebagian respons belum memperoleh konteks dan konsekuensi yang cukup; narator kadang mengulang kecemasan.",
+    "B": "Subteks melalui tindakan menemani menunggu terlalu bergantung pada penafsiran; konteks relasi dan respons kurang kuat.",
+    "limitations": "Tidak mengisolasi efek subteks dari kualitas prosa, pacing, hubungan atau perubahan detail lain; tidak membuktikan preferensi universal terhadap dialog eksplisit."
+  },
+  "candidateRules": [
+    {
+      "id": "LCR-005",
+      "text": "Dialog harus memiliki fungsi naratif yang dapat dipahami dalam konteks; keheningan, humor dan small talk juga dapat berfungsi.",
+      "status": "PROPOSED_CALIBRATION_GUIDANCE"
+    },
+    {
+      "id": "LCR-006",
+      "text": "Subteks memerlukan landasan konteks, tujuan dan hubungan; jangan menyamakan ketidakjelasan dengan kedalaman.",
+      "status": "PROPOSED_CALIBRATION_GUIDANCE"
+    },
+    {
+      "id": "LCR-007",
+      "text": "Pertahankan suara karakter sesuai usia, kepribadian, hubungan, status, pengetahuan dan situasi.",
+      "status": "PROPOSED_CALIBRATION_GUIDANCE"
+    },
+    {
+      "id": "LCR-008",
+      "text": "Bangun makna melalui hubungan antara dialog, tindakan, deskripsi dan konsekuensi; hindari eksposisi redundan.",
+      "status": "PROPOSED_CALIBRATION_GUIDANCE"
+    },
+    {
+      "id": "LCR-009",
+      "text": "Sesuaikan ritme, keterusterangan dan teknik dialog dengan adegan; jangan memaksakan dialog minimal, humor, metafora atau subteks.",
+      "status": "PROPOSED_CALIBRATION_GUIDANCE"
+    },
+    {
+      "id": "LCR-010",
+      "text": "Tindakan kecil atau perubahan sapaan dapat menjadi klimaks jika bobotnya dibangun sebelumnya.",
+      "status": "PROPOSED_CALIBRATION_GUIDANCE"
+    },
+    {
+      "id": "LCR-011",
+      "text": "Pelajari teknik lintas genre tanpa menyalin karakter, plot, kalimat atau mengubah aturan POV dan canon.",
+      "status": "PROPOSED_CALIBRATION_GUIDANCE"
+    },
+    {
+      "id": "LCR-012",
+      "text": "Bedakan preferensi relatif dari kelayakan absolut; dua sampel dapat sama-sama ditolak.",
+      "status": "PROPOSED_CALIBRATION_GUIDANCE"
+    }
+  ],
+  "backendImport": {
+    "status": "PENDING",
+    "nativePairId": null,
+    "nativePairHash": null,
+    "note": "Not a native v1.36 REVIEW record. Diagnostic dimensions and REJECT_BOTH differ from official role rubric and native preference schema. Preserve independently; do not fabricate native IDs or qualification. No policy or dataset edits authorized."
+  },
+  "qualification": "NOT_YET_VALIDATED"
+}

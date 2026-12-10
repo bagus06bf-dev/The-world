@@ -1,0 +1,1596 @@
+{
+  "implementationId": "TW-AGT-IMPL-004",
+  "baselineCommit": "0db9d96f84f949a14b4275ea2ff8917e6d6d785e",
+  "testedImplementationCommit": "34a0d2e3f4e40d237745db97845701272ef8add4",
+  "invocation": "CHROME_BIN=/usr/bin/chromium node --test --test-concurrency=2 --test-reporter=tap tests/*.test.mjs",
+  "results": {
+    "baseline": 191,
+    "new": 24,
+    "total": 215,
+    "failed": 0,
+    "skipped": 0
+  },
+  "baselineTapSha256": "86d3ebdcf13dad501acd6d4cd2e353c1c0b4fee600a59541b400386afdd8e5d9",
+  "finalTapSha256": "c8379de2739951f60f1a5b17a359d2548d7fc7b8fd4a19c562fabb9a44c4035c",
+  "criteria": {
+    "CG-14": [
+      {
+        "tap": 151,
+        "title": "E2E-CLOSURE-01 Guardian consumes Volume 2 and 3 evidence in the persisted N001 finding"
+      },
+      {
+        "tap": 153,
+        "title": "CG-14 and CG-20 reject stale, malformed, missing, derived and cross-project evidence and distinguish conflict"
+      }
+    ],
+    "CG-15": [
+      {
+        "tap": 154,
+        "title": "E2E-CLOSURE-03 malformed Guardian output is rejected before finding persistence and cannot move to Editor"
+      },
+      {
+        "tap": 155,
+        "title": "CG-15 strict provenance, severity, evidence sufficiency, binding and lifecycle validation"
+      }
+    ],
+    "CG-17": [
+      {
+        "tap": 156,
+        "title": "E2E-CLOSURE-04 Guardian coverage cannot be self-certified and incomplete scope blocks acceptance"
+      },
+      {
+        "tap": 157,
+        "title": "CG-17 audit denominator checks missing mandatory rules, FLKR, scenes, exemptions and version binding"
+      },
+      {
+        "tap": 174,
+        "title": "E2E-CLOSURE-12 N001 uses new runtime evidence at FQG and stops for simulated owner approval at zero cost"
+      }
+    ],
+    "CG-20": [
+      {
+        "tap": 152,
+        "title": "E2E-CLOSURE-02 Guardian persists deterministic multi-hop and branching impact without editing artifacts"
+      },
+      {
+        "tap": 153,
+        "title": "CG-14 and CG-20 reject stale, malformed, missing, derived and cross-project evidence and distinguish conflict"
+      }
+    ],
+    "ED-06": [
+      {
+        "tap": 159,
+        "title": "ED-06 all eight profiles route differentiated scope, checks and expected outputs through runtime"
+      },
+      {
+        "tap": 160,
+        "title": "ED-06 mode claims cannot expand scope, suppress Director review, spoof change type or change protected text"
+      },
+      {
+        "tap": 164,
+        "title": "ED-06 Line Edit rejects a valid mechanical patch outside the authorized local region"
+      },
+      {
+        "tap": 158,
+        "title": "E2E-CLOSURE-05 Targeted Revision receives Guardian finding and only Guardian independently resolves the new artifact"
+      }
+    ],
+    "ED-15": [
+      {
+        "tap": 158,
+        "title": "E2E-CLOSURE-05 Targeted Revision receives Guardian finding and only Guardian independently resolves the new artifact"
+      },
+      {
+        "tap": 161,
+        "title": "ED-15 finding handoff accepts compatible records and rejects stale, missing and forbidden evidence"
+      },
+      {
+        "tap": 173,
+        "title": "E2E-CLOSURE-11 a new Node process resumes persisted coverage, findings, routing and independent revision evidence without replay"
+      }
+    ],
+    "ED-19": [
+      {
+        "tap": 162,
+        "title": "E2E-CLOSURE-06 truncated draft blocks Editor before dispatch and complete authorized scene passes"
+      },
+      {
+        "tap": 163,
+        "title": "ED-19 verified chapter, scene and paragraph bindings reject missing content, bad hash, stale manifests and false completeness"
+      }
+    ],
+    "ED-20": [
+      {
+        "tap": 165,
+        "title": "E2E-CLOSURE-07 partial Editor observations prevent full editorial completion and draft promotion"
+      },
+      {
+        "tap": 166,
+        "title": "ED-20 no-change counts inspected scope, while duplicate, stale, outside and missing checks remain incomplete"
+      },
+      {
+        "tap": 173,
+        "title": "E2E-CLOSURE-11 a new Node process resumes persisted coverage, findings, routing and independent revision evidence without replay"
+      }
+    ],
+    "AUD-12": [
+      {
+        "tap": 167,
+        "title": "E2E-CLOSURE-08 Auditor reconstructs stored revisions and blocks unreported insertion despite an Editor success report"
+      },
+      {
+        "tap": 169,
+        "title": "AUD-12 textual diff covers disjoint Unicode changes, invalid anchors, corrupt versions and an untrusted no-change report"
+      }
+    ],
+    "AUD-13": [
+      {
+        "tap": 168,
+        "title": "E2E-CLOSURE-09 Auditor checks authoritative protected region even when Editor falsely reports it unchanged"
+      },
+      {
+        "tap": 170,
+        "title": "AUD-13 protected region mapping rejects mutation, deletion, duplication, boundaries and ambiguous repeated text"
+      }
+    ],
+    "MAC-41": [
+      {
+        "tap": 171,
+        "title": "E2E-CLOSURE-10 offline role eligibility filters before weighted rank and grants no live dispatch"
+      },
+      {
+        "tap": 172,
+        "title": "MAC-41 qualification validation rejects untrusted identity, expiry, missing dimensions, hard failures and injected production provenance"
+      }
+    ]
+  },
+  "inheritedDemonstrations": [
+    {
+      "tap": 91,
+      "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0"
+    },
+    {
+      "tap": 92,
+      "title": "E2E-02 missing mandatory Volume 1 blocks before adapter invocation"
+    },
+    {
+      "tap": 93,
+      "title": "E2E-03 contradiction goes through Director correction and Guardian closes against a new version"
+    },
+    {
+      "tap": 94,
+      "title": "E2E-04 material editorial POV regression requires Guardian revalidation and reaches Auditor Pass 2"
+    },
+    {
+      "tap": 95,
+      "title": "E2E-05 two persistent revision rounds escalate unresolved facts"
+    },
+    {
+      "tap": 96,
+      "title": "E2E-06 two independent OS processes restore work, snapshots and owner decision without replay"
+    },
+    {
+      "tap": 97,
+      "title": "E2E-07 an interrupted dispatch remains uncertain with zero reservation reference and no retry"
+    },
+    {
+      "tap": 98,
+      "title": "E2E-08 stale approval is rejected after creation of a new artifact"
+    },
+    {
+      "tap": 99,
+      "title": "E2E-09 blind audit receives no prior reports and commits before cross-agent verification"
+    },
+    {
+      "tap": 100,
+      "title": "E2E-10 a fixture score of 99 cannot compensate for a critical canon violation"
+    },
+    {
+      "tap": 101,
+      "title": "E2E-11 competing process updates preserve one revision and reject stale CAS"
+    },
+    {
+      "tap": 102,
+      "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion"
+    }
+  ],
+  "chromium": [
+    {
+      "tap": 1,
+      "title": "Chromium popup and parallel sign-ins, third-party cookie restriction false"
+    },
+    {
+      "tap": 2,
+      "title": "Chromium popup and parallel sign-ins, third-party cookie restriction true"
+    },
+    {
+      "tap": 88,
+      "title": "Chromium persistent workflow controls and evidence panels on desktop"
+    },
+    {
+      "tap": 89,
+      "title": "Chromium persistent workflow controls and evidence panels on Android"
+    },
+    {
+      "tap": 114,
+      "title": "Chromium Context Inspector uses the live local backend on desktop"
+    },
+    {
+      "tap": 115,
+      "title": "Chromium Context Inspector uses the live local backend on Android viewport"
+    }
+  ],
+  "contextEngineering": [
+    {
+      "tap": 119,
+      "title": "CE-01 selects only the registry-required active canon version"
+    },
+    {
+      "tap": 120,
+      "title": "CE-02 rejects a source with a valid hash and without an approval decision"
+    },
+    {
+      "tap": 121,
+      "title": "CE-03 records contradictory canon and approved narrative and blocks the workflow"
+    },
+    {
+      "tap": 122,
+      "title": "CE-04 directly retrieves Volume 1 and its exception despite unrelated search terms"
+    },
+    {
+      "tap": 123,
+      "title": "CE-05 retrieves applicable selective first-life evidence with distinct fixture coverage"
+    },
+    {
+      "tap": 124,
+      "title": "CE-06 category coverage leaves unsupported first-life details unknown"
+    },
+    {
+      "tap": 125,
+      "title": "CE-07 future events and character knowledge stay out of the Author package"
+    },
+    {
+      "tap": 126,
+      "title": "CE-08 separates what Bagus and Lina know and filters first-life evidence by owner"
+    },
+    {
+      "tap": 127,
+      "title": "CE-09 filters temporal bounds and independently checks acquisition time"
+    },
+    {
+      "tap": 128,
+      "title": "CE-10 obtains the approved preceding chapter in full when it fits"
+    },
+    {
+      "tap": 129,
+      "title": "CE-11 retrieves related narrative from beyond twenty chapters and retains its state-delta provenance"
+    },
+    {
+      "tap": 130,
+      "title": "CE-12 alias matching and temporal graph traversal find authorized related evidence"
+    },
+    {
+      "tap": 131,
+      "title": "CE-13 retrieves unresolved foreshadowing and resolves it only with visible sourced evidence"
+    },
+    {
+      "tap": 132,
+      "title": "CE-14 compiles distinct role packages for Author, Guardian and Auditor"
+    },
+    {
+      "tap": 133,
+      "title": "CE-15 keeps mandatory context intact and blocks when it does not fit"
+    },
+    {
+      "tap": 134,
+      "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference"
+    },
+    {
+      "tap": 135,
+      "title": "CE-17 reuses source indexes and invalidates direct and transitive stale summaries"
+    },
+    {
+      "tap": 136,
+      "title": "CE-18 derived AI summaries cannot claim primary canon"
+    },
+    {
+      "tap": 137,
+      "title": "CE-19 checks the complete source envelope and returns immutable source provenance"
+    },
+    {
+      "tap": 138,
+      "title": "CE-20 halts when the canon changes mid-workflow and rejects a stale approval"
+    }
+  ],
+  "closure": [
+    {
+      "tap": 151,
+      "title": "E2E-CLOSURE-01 Guardian consumes Volume 2 and 3 evidence in the persisted N001 finding"
+    },
+    {
+      "tap": 152,
+      "title": "E2E-CLOSURE-02 Guardian persists deterministic multi-hop and branching impact without editing artifacts"
+    },
+    {
+      "tap": 154,
+      "title": "E2E-CLOSURE-03 malformed Guardian output is rejected before finding persistence and cannot move to Editor"
+    },
+    {
+      "tap": 156,
+      "title": "E2E-CLOSURE-04 Guardian coverage cannot be self-certified and incomplete scope blocks acceptance"
+    },
+    {
+      "tap": 158,
+      "title": "E2E-CLOSURE-05 Targeted Revision receives Guardian finding and only Guardian independently resolves the new artifact"
+    },
+    {
+      "tap": 162,
+      "title": "E2E-CLOSURE-06 truncated draft blocks Editor before dispatch and complete authorized scene passes"
+    },
+    {
+      "tap": 165,
+      "title": "E2E-CLOSURE-07 partial Editor observations prevent full editorial completion and draft promotion"
+    },
+    {
+      "tap": 167,
+      "title": "E2E-CLOSURE-08 Auditor reconstructs stored revisions and blocks unreported insertion despite an Editor success report"
+    },
+    {
+      "tap": 168,
+      "title": "E2E-CLOSURE-09 Auditor checks authoritative protected region even when Editor falsely reports it unchanged"
+    },
+    {
+      "tap": 171,
+      "title": "E2E-CLOSURE-10 offline role eligibility filters before weighted rank and grants no live dispatch"
+    },
+    {
+      "tap": 173,
+      "title": "E2E-CLOSURE-11 a new Node process resumes persisted coverage, findings, routing and independent revision evidence without replay"
+    },
+    {
+      "tap": 174,
+      "title": "E2E-CLOSURE-12 N001 uses new runtime evidence at FQG and stops for simulated owner approval at zero cost"
+    }
+  ],
+  "testCases": [
+    {
+      "tap": 1,
+      "title": "Chromium popup and parallel sign-ins, third-party cookie restriction false",
+      "result": "PASS"
+    },
+    {
+      "tap": 2,
+      "title": "Chromium popup and parallel sign-ins, third-party cookie restriction true",
+      "result": "PASS"
+    },
+    {
+      "tap": 3,
+      "title": "Discovery, site assets and private routes",
+      "result": "PASS"
+    },
+    {
+      "tap": 4,
+      "title": "Outside whitelist is denied, account retry keeps the same transaction",
+      "result": "PASS"
+    },
+    {
+      "tap": 5,
+      "title": "Two tabs, cookie binding, CSRF, active session, consent and code single use, real MCP handler",
+      "result": "PASS"
+    },
+    {
+      "tap": 6,
+      "title": "Expiry and logout revoke access locally",
+      "result": "PASS"
+    },
+    {
+      "tap": 7,
+      "title": "Authenticated website APIs, local fixtures only",
+      "result": "PASS"
+    },
+    {
+      "tap": 8,
+      "title": "Revocation closes the family and a wrong browser proof fails without consuming consent",
+      "result": "PASS"
+    },
+    {
+      "tap": 9,
+      "title": "Diagnostics logs a fixed schema and exposes only a safe digest",
+      "result": "PASS"
+    },
+    {
+      "tap": 10,
+      "title": "ChatGPT DCR, RFC 9207 iss, OIDC disabled, callback allowlist, Basic auth, and tool securitySchemes",
+      "result": "PASS"
+    },
+    {
+      "tap": 11,
+      "title": "normalizeTheme maps legacy and next-gen 3 themes accurately",
+      "result": "PASS"
+    },
+    {
+      "tap": 12,
+      "title": "extractCanonVersion detects versions dynamically without hardcoding v1.18",
+      "result": "PASS"
+    },
+    {
+      "tap": 13,
+      "title": "computeRadialArcPositions places 5 items on inward 180-degree arc inside 320-430px viewports",
+      "result": "PASS"
+    },
+    {
+      "tap": 14,
+      "title": "buildDashboardTelemetry accurately separates actual canon stats, sync status, MCP, and NOT CONFIGURED AI",
+      "result": "PASS"
+    },
+    {
+      "tap": 15,
+      "title": "Phase 1 Refinement: radial radius scales dynamically with viewport and labels stay unclipped & non-overlapping",
+      "result": "PASS"
+    },
+    {
+      "tap": 16,
+      "title": "createHistoryStack supports undo, redo, branching, and duplicate suppression",
+      "result": "PASS"
+    },
+    {
+      "tap": 17,
+      "title": "computeLineDiff accurately detects added, removed, and unchanged lines with word delta",
+      "result": "PASS"
+    },
+    {
+      "tap": 18,
+      "title": "addRevisionEntry maintains newest-first bounded history and computes word count",
+      "result": "PASS"
+    },
+    {
+      "tap": 19,
+      "title": "hasRecoverableDraft detects newer unsaved local drafts and ignores stale or identical ones",
+      "result": "PASS"
+    },
+    {
+      "tap": 20,
+      "title": "formatChapterExportMarkdown preserves agreed chapter markdown export format",
+      "result": "PASS"
+    },
+    {
+      "tap": 21,
+      "title": "AI Agent Sim exposes exactly 5 required roles and explicit simulation notice",
+      "result": "PASS"
+    },
+    {
+      "tap": 22,
+      "title": "Editor Agent cleans V9.M diction issues and produces deterministic diff proposal",
+      "result": "PASS"
+    },
+    {
+      "tap": 23,
+      "title": "Author Agent and AI Director generate reviewable simulation proposals without mutating input",
+      "result": "PASS"
+    },
+    {
+      "tap": 24,
+      "title": "Canon Guardian and Continuity Auditor inspect active chapter context and V9.K gates",
+      "result": "PASS"
+    },
+    {
+      "tap": 25,
+      "title": "Mobile Bottom Sheet snap helper transitions across collapsed, half (65%), and expanded",
+      "result": "PASS"
+    },
+    {
+      "tap": 26,
+      "title": "1. Audit integritas kanon mengonfirmasi 24 temuan struktur & pemisahan fixture v1.18 vs v1.19",
+      "result": "PASS"
+    },
+    {
+      "tap": 27,
+      "title": "2. Reference Resolver menangani V1 tingkat volume, rentang V9.D–F, sub-rentang, dan rujukan putus V1.H/V8.J/V9.O",
+      "result": "PASS"
+    },
+    {
+      "tap": 28,
+      "title": "3. FLKR Loader jujur memicu CANON_BLOCKED pada fixture v1.18 ketat & memuat 11 konteks pada v1.19 lengkap",
+      "result": "PASS"
+    },
+    {
+      "tap": 29,
+      "title": "4 & 5. Canon version mismatch (409) dan anggaran token wajib terlalu sempit memicu CANON_BLOCKED tanpa memotong aturan wajib",
+      "result": "PASS"
+    },
+    {
+      "tap": 30,
+      "title": "6. Pemindaian & isolasi Prompt Injection melalui naskah dan catatan pengarang",
+      "result": "PASS"
+    },
+    {
+      "tap": 31,
+      "title": "7 & 9. Agent Router (single-agent vs multi-stage) & Context Budget memotong tambahan terlebih dahulu",
+      "result": "PASS"
+    },
+    {
+      "tap": 32,
+      "title": "8 & 10. Multi-Provider Adapter (mock ok, live diblokir Tahap 4) & OpenRouter Privacy Fail-Closed",
+      "result": "PASS"
+    },
+    {
+      "tap": 33,
+      "title": "11 & 12. Optimistic concurrency (409 REVISION_CONFLICT), deduplikasi, rate limit (429), dan cancellation",
+      "result": "PASS"
+    },
+    {
+      "tap": 34,
+      "title": "13. Integrasi Cloudflare Worker (Miniflare): /api/ai-agent wajib auth (401), CSRF (403), dan mengabaikan browser canonContext",
+      "result": "PASS"
+    },
+    {
+      "tap": 35,
+      "title": "14. MCP Tools tetap 10 tools read-only dengan peningkatan TW-MCP-AUD-001 via JSON-RPC",
+      "result": "PASS"
+    },
+    {
+      "tap": 36,
+      "title": "HR2-01 (SEC-09). Reservasi dispatched bertahan melewati TTL, timeout pasca-kirim menahan anggaran konservatif (BUKAN $0), & crash/restart pulih ke pending_reconciliation",
+      "result": "PASS"
+    },
+    {
+      "tap": 37,
+      "title": "HR2-02 (SEC-09). Late settlement melewati TTL & rekonsiliasi idempotent lintas ulang tanpa double-charge",
+      "result": "PASS"
+    },
+    {
+      "tap": 38,
+      "title": "HR2-03 (SEC-10). Atomic idempotency claim memblokir duplikasi paralel lintas instance & menolak key sama untuk payload berbeda",
+      "result": "PASS"
+    },
+    {
+      "tap": 39,
+      "title": "HR2-04 (SEC-11). Akumulasi campuran biaya aktual & estimasi per tahap tanpa drop/double-count + kegagalan SSE, retry, missing metadata",
+      "result": "PASS"
+    },
+    {
+      "tap": 40,
+      "title": "HR2-05 (SEC-12). Validasi structured output live (Guardian, Editor, Auditor), pemisahan origin temuan, & penolakan mock/kelulusan palsu",
+      "result": "PASS"
+    },
+    {
+      "tap": 41,
+      "title": "HR2-06 (REL-01). Konfigurasi ./public terisolasi, wrangler.testing.jsonc, route blocking, & version sync E2E",
+      "result": "PASS"
+    },
+    {
+      "tap": 42,
+      "title": "H-01 (SEC-01). Fail-closed (503 AI_CONTROL_STORE_UNAVAILABLE) saat AI_CONTROL_DB tidak ada, non-distributed, atau gagal diakses",
+      "result": "PASS"
+    },
+    {
+      "tap": 43,
+      "title": "H-02 (SEC-01). Budget Terdistribusi D1 Lintas 2 Instance Independen: batas $1/hari, $5/eksperimen, $0.50/workflow, stale expiry, & reset UTC",
+      "result": "PASS"
+    },
+    {
+      "tap": 44,
+      "title": "H-03 (SEC-04). Model tanpa tarif server-terverifikasi diblokir 422 MODEL_PRICING_UNVERIFIED (tidak pernah $0), kebal manipulasi frontend, & worst-case hitung reasoning+retry",
+      "result": "PASS"
+    },
+    {
+      "tap": 45,
+      "title": "H-04 (SEC-01). Kegagalan di tengah workflow multi-tahap mencatat biaya parsial tahap yang sudah selesai & melepas sisa reservasi",
+      "result": "PASS"
+    },
+    {
+      "tap": 46,
+      "title": "H-05 & H-06 (SEC-02 & Restart Persistence). Global Emergency Stop lintas instance + hentikan tahap berikut in-flight + state persisten setelah restart",
+      "result": "PASS"
+    },
+    {
+      "tap": 47,
+      "title": "H-07 (SEC-05, SEC-06, SEC-07). Immutable Commit-Pinned Assets, Version Sync 426, Proteksi TW_KV, Diagnostics OFF, & .gitignore Hygiene",
+      "result": "PASS"
+    },
+    {
+      "tap": 48,
+      "title": "H-08 (SEC-03). OpenRouter Privacy Allowlist ketat (amazon-bedrock, azure; google-vertex dilarang) & ZDR fail-closed",
+      "result": "PASS"
+    },
+    {
+      "tap": 49,
+      "title": "H-09 (SEC-08). Live Payload Inspection: Full Canon Context, Inter-Stage Handoff, & Anti-Silent Truncation pada 4 Provider",
+      "result": "PASS"
+    },
+    {
+      "tap": 50,
+      "title": "H-10 (CAN-01). Fixture lokal data/bible.md tetap jujur v1.18, CANON_BLOCKED jika V1.H absen, dan stub ditolak pada cloud_kv",
+      "result": "PASS"
+    },
+    {
+      "tap": 51,
+      "title": "P5A-1. Seluruh live feature flag default OFF, missing API key -> NOT_CONFIGURED, secret tanpa flag -> LIVE_FEATURE_FLAG_DISABLED",
+      "result": "PASS"
+    },
+    {
+      "tap": 52,
+      "title": "P5A-2. Auth rejection (401/403) menghasilkan PROVIDER_AUTH_FAILED tanpa retry berulang & redaksi secret",
+      "result": "PASS"
+    },
+    {
+      "tap": 53,
+      "title": "P5A-3. Model not found (404), invalid model ID (400), & context window validation (422)",
+      "result": "PASS"
+    },
+    {
+      "tap": 54,
+      "title": "P5A-4. Provider rate limit (429) melakukan retry terbatas lalu PROVIDER_RATE_LIMITED; transient 503 pulih saat retry",
+      "result": "PASS"
+    },
+    {
+      "tap": 55,
+      "title": "P5A-5. Timeout (504 REQUEST_TIMEOUT) & Cancellation (499 REQUEST_CANCELLED) pada panggilan live mock",
+      "result": "PASS"
+    },
+    {
+      "tap": 56,
+      "title": "P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + penanganan STREAM_FAILED (502)",
+      "result": "PASS"
+    },
+    {
+      "tap": 57,
+      "title": "P5A-8. OpenRouter Privacy Enforcement menolak model non-ZDR & upstream di luar allowlist (fail-closed 422)",
+      "result": "PASS"
+    },
+    {
+      "tap": 58,
+      "title": "P5A-9 & 10. Budget Caps Backend (maxCallsPerWorkflow, maxCostPerRequestUsd, dailyUsd) & Reservasi Atomik Permintaan Paralel",
+      "result": "PASS"
+    },
+    {
+      "tap": 59,
+      "title": "P5A-11. Canon Readiness Gate menolak FLKR v1.19-Mock pada production (cloud_kv) & memverifikasi Revision Conflict (409)",
+      "result": "PASS"
+    },
+    {
+      "tap": 60,
+      "title": "P5A-12. Emergency Stop, Test Connection (persetujuan eksplisit + nol naskah asli), Model Discovery, Benchmark 12 Kriteria, & Miniflare E2E",
+      "result": "PASS"
+    },
+    {
+      "tap": 61,
+      "title": "P5B-1 (Release Gate A.4). Story Bible Private KV Only — ZERO GitHub Public Fetch even when ALLOW_BIBLE_SEED=1",
+      "result": "PASS"
+    },
+    {
+      "tap": 62,
+      "title": "P5B-2. OpenRouter /endpoints/zdr Discovery, Google Safety Retention Blocking, & Sentinel -1 Router Rejection",
+      "result": "PASS"
+    },
+    {
+      "tap": 63,
+      "title": "P5B-3. Hard Budget Ceilings ($1/hari, $5 total, $0.50/workflow) Enforced via sanitizeAiConfig & HTTP PUT /api/ai-agent/config",
+      "result": "PASS"
+    },
+    {
+      "tap": 64,
+      "title": "P5B-4. Pemisahan Tegas Mode Simulation / Test / Live, Default AI_LIVE_* OFF (0 Paid Calls), & Controlled Benchmark Adapter",
+      "result": "PASS"
+    },
+    {
+      "tap": 65,
+      "title": "P5B-5. Discover Models Caching & Privacy Gate E2E pada AI_CONTROL_DB",
+      "result": "PASS"
+    },
+    {
+      "tap": 66,
+      "title": "P5B-6. Redaksi Jejak Audit: API Key, Bearer Token, & Secret TIDAK Pernah Tersimpan di D1 Ledger / Reconciliation",
+      "result": "PASS"
+    },
+    {
+      "tap": 67,
+      "title": "R2-ADV-01: Gateway menolak client modelMetadata & configOverride pada benchmark dan menolak model tanpa pricing/ZDR server",
+      "result": "PASS"
+    },
+    {
+      "tap": 68,
+      "title": "R2-ADV-02: Rekonsiliasi menolak status dispatched (409), menolak penurunan biaya (400), mendeteksi konflik idempotency (409), dan menerapkan late settlement",
+      "result": "PASS"
+    },
+    {
+      "tap": 69,
+      "title": "R2-ADV-03: google-vertex dibuang dari allowlist default & dipaksa ke ignore[]; /endpoints/zdr 500 fail-closed; forged strictZdrProviders ditolak",
+      "result": "PASS"
+    },
+    {
+      "tap": 70,
+      "title": "R2-ADV-04: Multi-stage workflow memeriksa ZDR & pricing seluruh stage sebelum mengirim stage 0",
+      "result": "PASS"
+    },
+    {
+      "tap": 71,
+      "title": "R2-ADV-05: Direct providers fail-closed tanpa attestation; OpenAI menyertakan store:false; client configOverride & PUT /api/workspace aiConfig bypass diblokir",
+      "result": "PASS"
+    },
+    {
+      "tap": 72,
+      "title": "R2-ADV-06: Batas kumulatif smoke $0.05 ditegakkan, discoverProviderModels >100 model utuh, dan akuntansi actual tokens akurat",
+      "result": "PASS"
+    },
+    {
+      "tap": 73,
+      "title": "R2-ADV-07: HTTP 502/504 tidak di-retry dan masuk pending_reconciliation; cost=0 pada token berbayar ditolak",
+      "result": "PASS"
+    },
+    {
+      "tap": 74,
+      "title": "R2-ADV-08: Staging seed N001 CANON_READY, SYNTHETIC_ONLY ditegakkan, PIN staging mati, OAuth fail-closed, D1 PIN rate limit, & CF Access JWT terverifikasi",
+      "result": "PASS"
+    },
+    {
+      "tap": 75,
+      "title": "R2-ADV-09: Benchmark mencegah reward hacking gibberish, mengecek verdict/negative controls, dan memisahkan qualitySummary vs costSummary",
+      "result": "PASS"
+    },
+    {
+      "tap": 76,
+      "title": "R2-ADV-10 & Security Invariants: Safety-Retention cache poison dicegah, idempotency cache tidak menyimpan plaintext naskah, global $5 cap lintas key/bulan, dan adapter menolak tanpa WeakMap grant",
+      "result": "PASS"
+    },
+    {
+      "tap": 77,
+      "title": "R2-ADV-11 (Section G). Expired ZDR (>24h) fail-closed 422, bypassDedup ignored, dynamic HTTP-Referer, benchmark halt uncertainCost, & suite=all separated summaries",
+      "result": "PASS"
+    },
+    {
+      "tap": 78,
+      "title": "R3: reservation and reconciliation ledger commit together, including late settlement",
+      "result": "PASS"
+    },
+    {
+      "tap": 79,
+      "title": "R3: smoke has fail-closed dispatch, stable retry and an atomic cumulative cap",
+      "result": "PASS"
+    },
+    {
+      "tap": 80,
+      "title": "R3: cache replay and cleanup preserve claims, not generated text",
+      "result": "PASS"
+    },
+    {
+      "tap": 81,
+      "title": "R3: strict UTC metadata and freshness hold through each stage",
+      "result": "PASS"
+    },
+    {
+      "tap": 82,
+      "title": "P5C-1. Konfigurasi Isolated Staging (wrangler.staging.jsonc), Synthetic Canon/Manuscript, & Worker /api/status",
+      "result": "PASS"
+    },
+    {
+      "tap": 83,
+      "title": "P5C-2. Budget $1/hari, $5 Experiment Total Tidak Reset Bulanan, Pending Reconciliation, & Atomic Idempotency Lintas Instance",
+      "result": "PASS"
+    },
+    {
+      "tap": 84,
+      "title": "P5C-3. Privacy Fail-Closed, Safety Retention Default-Deny, & Fallback Hanya Dalam Allowlist Compliant",
+      "result": "PASS"
+    },
+    {
+      "tap": 85,
+      "title": "P5C-4. Tidak Ada Jalur Live yang Melewati Budget Reservation Atomik",
+      "result": "PASS"
+    },
+    {
+      "tap": 86,
+      "title": "P5C-5. OpenRouter Live Smoke Plan (<= $0.05), Model Usulan Resmi, Fail-Closed Without Approval, & Mocked 7-Step Execution",
+      "result": "PASS"
+    },
+    {
+      "tap": 87,
+      "title": "P5C-6. AI Model Benchmark v2.0 (SYN-01..SYN-05, 7 Kapabilitas, Cost Efficiency, & Larangan Pemenang Mock)",
+      "result": "PASS"
+    },
+    {
+      "tap": 88,
+      "title": "Chromium persistent workflow controls and evidence panels on desktop",
+      "result": "PASS"
+    },
+    {
+      "tap": 89,
+      "title": "Chromium persistent workflow controls and evidence panels on Android",
+      "result": "PASS"
+    },
+    {
+      "tap": 90,
+      "title": "Node HTTP server restart restores tasks, ordered checkpoint history, and scoped artifacts",
+      "result": "PASS"
+    },
+    {
+      "tap": 91,
+      "title": "E2E-01 full N001 traverses five roles, two auditor passes and FQG at USD 0",
+      "result": "PASS"
+    },
+    {
+      "tap": 92,
+      "title": "E2E-02 missing mandatory Volume 1 blocks before adapter invocation",
+      "result": "PASS"
+    },
+    {
+      "tap": 93,
+      "title": "E2E-03 contradiction goes through Director correction and Guardian closes against a new version",
+      "result": "PASS"
+    },
+    {
+      "tap": 94,
+      "title": "E2E-04 material editorial POV regression requires Guardian revalidation and reaches Auditor Pass 2",
+      "result": "PASS"
+    },
+    {
+      "tap": 95,
+      "title": "E2E-05 two persistent revision rounds escalate unresolved facts",
+      "result": "PASS"
+    },
+    {
+      "tap": 96,
+      "title": "E2E-06 two independent OS processes restore work, snapshots and owner decision without replay",
+      "result": "PASS"
+    },
+    {
+      "tap": 97,
+      "title": "E2E-07 an interrupted dispatch remains uncertain with zero reservation reference and no retry",
+      "result": "PASS"
+    },
+    {
+      "tap": 98,
+      "title": "E2E-08 stale approval is rejected after creation of a new artifact",
+      "result": "PASS"
+    },
+    {
+      "tap": 99,
+      "title": "E2E-09 blind audit receives no prior reports and commits before cross-agent verification",
+      "result": "PASS"
+    },
+    {
+      "tap": 100,
+      "title": "E2E-10 a fixture score of 99 cannot compensate for a critical canon violation",
+      "result": "PASS"
+    },
+    {
+      "tap": 101,
+      "title": "E2E-11 competing process updates preserve one revision and reject stale CAS",
+      "result": "PASS"
+    },
+    {
+      "tap": 102,
+      "title": "E2E-12 rejects foreign input, owner impersonation and cross-project promotion",
+      "result": "PASS"
+    },
+    {
+      "tap": 103,
+      "title": "fault recovery keeps only committed artifacts for interrupt-artifact",
+      "result": "PASS"
+    },
+    {
+      "tap": 104,
+      "title": "fault recovery keeps only committed artifacts for interrupt-commit",
+      "result": "PASS"
+    },
+    {
+      "tap": 105,
+      "title": "fault recovery keeps only committed artifacts for interrupt-after",
+      "result": "PASS"
+    },
+    {
+      "tap": 106,
+      "title": "fault recovery refuses incomplete workflow metadata and corrupt artifact content",
+      "result": "PASS"
+    },
+    {
+      "tap": 107,
+      "title": "QUICK_ASSIST and STANDARD keep their scoped stages, and pause and cancellation use persistent CAS",
+      "result": "PASS"
+    },
+    {
+      "tap": 108,
+      "title": "hard eligibility rejects stale, external and undersized models, and benchmark is blind",
+      "result": "PASS"
+    },
+    {
+      "tap": 109,
+      "title": "editor refuses protected regions and stale patches, dependencies reject cycles",
+      "result": "PASS"
+    },
+    {
+      "tap": 110,
+      "title": "idempotency is stable, incomplete mock output is flagged, and emergency stop prevents dispatch",
+      "result": "PASS"
+    },
+    {
+      "tap": 111,
+      "title": "approved synthetic delta is pinned for later chapters while pending and same-chapter state are excluded",
+      "result": "PASS"
+    },
+    {
+      "tap": 112,
+      "title": "Author generation route binds claim evidence to selected scene or an owned immutable draft",
+      "result": "PASS"
+    },
+    {
+      "tap": 113,
+      "title": "persistent run detects snapshot changes before dispatch and runtime refuses illegal transitions",
+      "result": "PASS"
+    },
+    {
+      "tap": 114,
+      "title": "Chromium Context Inspector uses the live local backend on desktop",
+      "result": "PASS"
+    },
+    {
+      "tap": 115,
+      "title": "Chromium Context Inspector uses the live local backend on Android viewport",
+      "result": "PASS"
+    },
+    {
+      "tap": 116,
+      "title": "local backend returns retrieved synthetic context and a blocked actual readiness report",
+      "result": "PASS"
+    },
+    {
+      "tap": 117,
+      "title": "local HTTP simulation refuses caller policy, cross-site requests and unauthenticated approval",
+      "result": "PASS"
+    },
+    {
+      "tap": 118,
+      "title": "protected staging retains Cloudflare Access and excludes the local foundation",
+      "result": "PASS"
+    },
+    {
+      "tap": 119,
+      "title": "CE-01 selects only the registry-required active canon version",
+      "result": "PASS"
+    },
+    {
+      "tap": 120,
+      "title": "CE-02 rejects a source with a valid hash and without an approval decision",
+      "result": "PASS"
+    },
+    {
+      "tap": 121,
+      "title": "CE-03 records contradictory canon and approved narrative and blocks the workflow",
+      "result": "PASS"
+    },
+    {
+      "tap": 122,
+      "title": "CE-04 directly retrieves Volume 1 and its exception despite unrelated search terms",
+      "result": "PASS"
+    },
+    {
+      "tap": 123,
+      "title": "CE-05 retrieves applicable selective first-life evidence with distinct fixture coverage",
+      "result": "PASS"
+    },
+    {
+      "tap": 124,
+      "title": "CE-06 category coverage leaves unsupported first-life details unknown",
+      "result": "PASS"
+    },
+    {
+      "tap": 125,
+      "title": "CE-07 future events and character knowledge stay out of the Author package",
+      "result": "PASS"
+    },
+    {
+      "tap": 126,
+      "title": "CE-08 separates what Bagus and Lina know and filters first-life evidence by owner",
+      "result": "PASS"
+    },
+    {
+      "tap": 127,
+      "title": "CE-09 filters temporal bounds and independently checks acquisition time",
+      "result": "PASS"
+    },
+    {
+      "tap": 128,
+      "title": "CE-10 obtains the approved preceding chapter in full when it fits",
+      "result": "PASS"
+    },
+    {
+      "tap": 129,
+      "title": "CE-11 retrieves related narrative from beyond twenty chapters and retains its state-delta provenance",
+      "result": "PASS"
+    },
+    {
+      "tap": 130,
+      "title": "CE-12 alias matching and temporal graph traversal find authorized related evidence",
+      "result": "PASS"
+    },
+    {
+      "tap": 131,
+      "title": "CE-13 retrieves unresolved foreshadowing and resolves it only with visible sourced evidence",
+      "result": "PASS"
+    },
+    {
+      "tap": 132,
+      "title": "CE-14 compiles distinct role packages for Author, Guardian and Auditor",
+      "result": "PASS"
+    },
+    {
+      "tap": 133,
+      "title": "CE-15 keeps mandatory context intact and blocks when it does not fit",
+      "result": "PASS"
+    },
+    {
+      "tap": 134,
+      "title": "CE-16 missing mandatory Volume 1, FLKR or chapter card blocks before inference",
+      "result": "PASS"
+    },
+    {
+      "tap": 135,
+      "title": "CE-17 reuses source indexes and invalidates direct and transitive stale summaries",
+      "result": "PASS"
+    },
+    {
+      "tap": 136,
+      "title": "CE-18 derived AI summaries cannot claim primary canon",
+      "result": "PASS"
+    },
+    {
+      "tap": 137,
+      "title": "CE-19 checks the complete source envelope and returns immutable source provenance",
+      "result": "PASS"
+    },
+    {
+      "tap": 138,
+      "title": "CE-20 halts when the canon changes mid-workflow and rejects a stale approval",
+      "result": "PASS"
+    },
+    {
+      "tap": 139,
+      "title": "registry profiles own capabilities, schemas, role routing and a complete constitution",
+      "result": "PASS"
+    },
+    {
+      "tap": 140,
+      "title": "quality contract weighs scores and material canon violations override a perfect total",
+      "result": "PASS"
+    },
+    {
+      "tap": 141,
+      "title": "all workflow modes select the correct stage sequence and local scope",
+      "result": "PASS"
+    },
+    {
+      "tap": 142,
+      "title": "two revision rounds limit material findings and omit audit-only claim references from Author handoffs",
+      "result": "PASS"
+    },
+    {
+      "tap": 143,
+      "title": "only the initiating Project Owner can record a version-bound simulation review",
+      "result": "PASS"
+    },
+    {
+      "tap": 144,
+      "title": "approved manuscript overwrite attempt is stopped before any stage starts",
+      "result": "PASS"
+    },
+    {
+      "tap": 145,
+      "title": "cross-project isolation rejects foreign source, task and snapshot objects",
+      "result": "PASS"
+    },
+    {
+      "tap": 146,
+      "title": "prompt injection in a registered source remains untrusted and is blocked at dispatch",
+      "result": "PASS"
+    },
+    {
+      "tap": 147,
+      "title": "gateway rejects a forged CVG result, wrong task, unauthorized action and live provider",
+      "result": "PASS"
+    },
+    {
+      "tap": 148,
+      "title": "local simulation uses the existing emergency stop and server-side rate limit",
+      "result": "PASS"
+    },
+    {
+      "tap": 149,
+      "title": "semantic adapter receives only eligible local candidates and token exactness is explicit",
+      "result": "PASS"
+    },
+    {
+      "tap": 150,
+      "title": "structural parser preserves headings and scenes and checks unverified relation endpoints",
+      "result": "PASS"
+    },
+    {
+      "tap": 151,
+      "title": "E2E-CLOSURE-01 Guardian consumes Volume 2 and 3 evidence in the persisted N001 finding",
+      "result": "PASS"
+    },
+    {
+      "tap": 152,
+      "title": "E2E-CLOSURE-02 Guardian persists deterministic multi-hop and branching impact without editing artifacts",
+      "result": "PASS"
+    },
+    {
+      "tap": 153,
+      "title": "CG-14 and CG-20 reject stale, malformed, missing, derived and cross-project evidence and distinguish conflict",
+      "result": "PASS"
+    },
+    {
+      "tap": 154,
+      "title": "E2E-CLOSURE-03 malformed Guardian output is rejected before finding persistence and cannot move to Editor",
+      "result": "PASS"
+    },
+    {
+      "tap": 155,
+      "title": "CG-15 strict provenance, severity, evidence sufficiency, binding and lifecycle validation",
+      "result": "PASS"
+    },
+    {
+      "tap": 156,
+      "title": "E2E-CLOSURE-04 Guardian coverage cannot be self-certified and incomplete scope blocks acceptance",
+      "result": "PASS"
+    },
+    {
+      "tap": 157,
+      "title": "CG-17 audit denominator checks missing mandatory rules, FLKR, scenes, exemptions and version binding",
+      "result": "PASS"
+    },
+    {
+      "tap": 158,
+      "title": "E2E-CLOSURE-05 Targeted Revision receives Guardian finding and only Guardian independently resolves the new artifact",
+      "result": "PASS"
+    },
+    {
+      "tap": 159,
+      "title": "ED-06 all eight profiles route differentiated scope, checks and expected outputs through runtime",
+      "result": "PASS"
+    },
+    {
+      "tap": 160,
+      "title": "ED-06 mode claims cannot expand scope, suppress Director review, spoof change type or change protected text",
+      "result": "PASS"
+    },
+    {
+      "tap": 161,
+      "title": "ED-15 finding handoff accepts compatible records and rejects stale, missing and forbidden evidence",
+      "result": "PASS"
+    },
+    {
+      "tap": 162,
+      "title": "E2E-CLOSURE-06 truncated draft blocks Editor before dispatch and complete authorized scene passes",
+      "result": "PASS"
+    },
+    {
+      "tap": 163,
+      "title": "ED-19 verified chapter, scene and paragraph bindings reject missing content, bad hash, stale manifests and false completeness",
+      "result": "PASS"
+    },
+    {
+      "tap": 164,
+      "title": "ED-06 Line Edit rejects a valid mechanical patch outside the authorized local region",
+      "result": "PASS"
+    },
+    {
+      "tap": 165,
+      "title": "E2E-CLOSURE-07 partial Editor observations prevent full editorial completion and draft promotion",
+      "result": "PASS"
+    },
+    {
+      "tap": 166,
+      "title": "ED-20 no-change counts inspected scope, while duplicate, stale, outside and missing checks remain incomplete",
+      "result": "PASS"
+    },
+    {
+      "tap": 167,
+      "title": "E2E-CLOSURE-08 Auditor reconstructs stored revisions and blocks unreported insertion despite an Editor success report",
+      "result": "PASS"
+    },
+    {
+      "tap": 168,
+      "title": "E2E-CLOSURE-09 Auditor checks authoritative protected region even when Editor falsely reports it unchanged",
+      "result": "PASS"
+    },
+    {
+      "tap": 169,
+      "title": "AUD-12 textual diff covers disjoint Unicode changes, invalid anchors, corrupt versions and an untrusted no-change report",
+      "result": "PASS"
+    },
+    {
+      "tap": 170,
+      "title": "AUD-13 protected region mapping rejects mutation, deletion, duplication, boundaries and ambiguous repeated text",
+      "result": "PASS"
+    },
+    {
+      "tap": 171,
+      "title": "E2E-CLOSURE-10 offline role eligibility filters before weighted rank and grants no live dispatch",
+      "result": "PASS"
+    },
+    {
+      "tap": 172,
+      "title": "MAC-41 qualification validation rejects untrusted identity, expiry, missing dimensions, hard failures and injected production provenance",
+      "result": "PASS"
+    },
+    {
+      "tap": 173,
+      "title": "E2E-CLOSURE-11 a new Node process resumes persisted coverage, findings, routing and independent revision evidence without replay",
+      "result": "PASS"
+    },
+    {
+      "tap": 174,
+      "title": "E2E-CLOSURE-12 N001 uses new runtime evidence at FQG and stops for simulated owner approval at zero cost",
+      "result": "PASS"
+    },
+    {
+      "tap": 175,
+      "title": "SPEC-01 package-bound registry preserves recovered provenance, constitutions, rubrics and thresholds",
+      "result": "PASS"
+    },
+    {
+      "tap": 176,
+      "title": "SPEC-02 approved source text compiles per role and gateway isolates draft text in the user message",
+      "result": "PASS"
+    },
+    {
+      "tap": 177,
+      "title": "CT-01 mechanical whitespace preserves meaning and rebinds later protected offsets",
+      "result": "PASS"
+    },
+    {
+      "tap": 178,
+      "title": "CT-02 stylistic edit requires a semantic preservation witness",
+      "result": "PASS"
+    },
+    {
+      "tap": 179,
+      "title": "CT-03 narrative refinement preserves the fixture event and facts",
+      "result": "PASS"
+    },
+    {
+      "tap": 180,
+      "title": "CT-04 structural reorder requires Director authorization and valid chronology",
+      "result": "PASS"
+    },
+    {
+      "tap": 181,
+      "title": "CT-05 material POV edit is routed through Guardian for the edited artifact",
+      "result": "PASS"
+    },
+    {
+      "tap": 182,
+      "title": "CT-06 locked canon proposal escalates to owner without writing a revised manuscript",
+      "result": "PASS"
+    },
+    {
+      "tap": 183,
+      "title": "CT classification ignores a mismatched model label and records the actual impact",
+      "result": "PASS"
+    },
+    {
+      "tap": 184,
+      "title": "CT material cannot skip revalidation or expand Quick Assist scope with a false label",
+      "result": "PASS"
+    },
+    {
+      "tap": 185,
+      "title": "CT unverified free-form semantic changes and stale base versions fail closed",
+      "result": "PASS"
+    },
+    {
+      "tap": 186,
+      "title": "FQG-07 all mandatory events have verified manuscript anchors and immutable references",
+      "result": "PASS"
+    },
+    {
+      "tap": 187,
+      "title": "FQG-07 workflow blocks VERIFIED_MISSING even with a complete fixture flag",
+      "result": "PASS"
+    },
+    {
+      "tap": 188,
+      "title": "FQG-07 workflow blocks PARTIAL even with a complete fixture flag",
+      "result": "PASS"
+    },
+    {
+      "tap": 189,
+      "title": "FQG-07 rejects an out-of-bounds or altered anchor",
+      "result": "PASS"
+    },
+    {
+      "tap": 190,
+      "title": "FQG-07 rejects evidence referencing an older manuscript version",
+      "result": "PASS"
+    },
+    {
+      "tap": 191,
+      "title": "FQG-07 rejects an unknown event ID",
+      "result": "PASS"
+    },
+    {
+      "tap": 192,
+      "title": "FQG-07 duplicated proof cannot stand in for a different mandatory event",
+      "result": "PASS"
+    },
+    {
+      "tap": 193,
+      "title": "FQG-07 a blueprint change after review invalidates owner approval at the new workflow version",
+      "result": "PASS"
+    },
+    {
+      "tap": 194,
+      "title": "FQG-07 blocks missing mandatory events despite aggregate 99",
+      "result": "PASS"
+    },
+    {
+      "tap": 195,
+      "title": "FQG-07 ignores a model completeness claim without evidence and limits the Quick Assist exemption",
+      "result": "PASS"
+    },
+    {
+      "tap": 196,
+      "title": "MODEL-01 weighted formula uses 45/20/20/10/5 and normalized scores",
+      "result": "PASS"
+    },
+    {
+      "tap": 197,
+      "title": "MODEL-02 weighted rank wins over lexically earlier ID",
+      "result": "PASS"
+    },
+    {
+      "tap": 198,
+      "title": "MODEL-03 high score cannot compensate for missing capabilities or capacity",
+      "result": "PASS"
+    },
+    {
+      "tap": 199,
+      "title": "MODEL-04 invalid pricing, privacy and stale metadata fail before ranking",
+      "result": "PASS"
+    },
+    {
+      "tap": 200,
+      "title": "MODEL-05 missing or untrusted ranking metrics receive zero credit",
+      "result": "PASS"
+    },
+    {
+      "tap": 201,
+      "title": "MODEL-06 lower comparable cost has higher fixed-anchor efficiency",
+      "result": "PASS"
+    },
+    {
+      "tap": 202,
+      "title": "MODEL-07 lower latency has higher fixed-anchor efficiency",
+      "result": "PASS"
+    },
+    {
+      "tap": 203,
+      "title": "MODEL-08 equal-score deterministic tie uses model ID independent of input order",
+      "result": "PASS"
+    },
+    {
+      "tap": 204,
+      "title": "MODEL-09 candidate order depends on the authorized role quality score",
+      "result": "PASS"
+    },
+    {
+      "tap": 205,
+      "title": "MODEL-10 fallback reapplies eligibility and blocks uncertain dispatch",
+      "result": "PASS"
+    },
+    {
+      "tap": 206,
+      "title": "MODEL-11 no eligible candidate fails closed",
+      "result": "PASS"
+    },
+    {
+      "tap": 207,
+      "title": "MODEL-12 mock ranking cannot qualify production or authorize live inference",
+      "result": "PASS"
+    },
+    {
+      "tap": 208,
+      "title": "SPEC-03 Guardian checks source anchors and reports fabricated evidence as unverified",
+      "result": "PASS"
+    },
+    {
+      "tap": 209,
+      "title": "SPEC-04 Editor resolves authoritative diction provenance and rejects forged locked canon evidence",
+      "result": "PASS"
+    },
+    {
+      "tap": 210,
+      "title": "SPEC-05 stored messages bind task and role identity and request replay creates no duplicate events",
+      "result": "PASS"
+    },
+    {
+      "tap": 211,
+      "title": "SPEC-06 missing Auditor coverage blocks the actual quality gate despite otherwise valid evidence",
+      "result": "PASS"
+    },
+    {
+      "tap": 212,
+      "title": "SPEC-07 the workflow quality gate rejects a skipped mandatory Editor stage",
+      "result": "PASS"
+    },
+    {
+      "tap": 213,
+      "title": "SPEC-08 finding deduplication and provenance persist through an actual process restart",
+      "result": "PASS"
+    },
+    {
+      "tap": 214,
+      "title": "SPEC-09 independent audit version stays immutable after a later authorized revision",
+      "result": "PASS"
+    },
+    {
+      "tap": 215,
+      "title": "SPEC-10 emergency stop during a workflow prevents the next Guardian dispatch",
+      "result": "PASS"
+    }
+  ],
+  "syntheticCli": {
+    "normal": {
+      "id": "55b701d8-b1d0-4260-a80e-39a863ee74d6",
+      "snapshotId": "742d4f159ef0d975e231681625368fbefd0e0eaf97d16fbe8fbfb5f4469273ea",
+      "status": "AWAITING_HUMAN_APPROVAL",
+      "actualPaidUsd": 0,
+      "executionMode": "SIMULATION",
+      "artifacts": [
+        {
+          "id": "c4333b2c-a324-4dd6-8a2d-c9d134e55be1",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "08104e249a7a246853586d05a4b72466ef794ca609469394c0913d4c22f0f1ad",
+          "version": 1
+        },
+        {
+          "id": "e6797800-3e3f-4c8c-b110-58fe08e752dc",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "6eafc485ac48c20b4f09b054361af4a4ca79e9fbdaaef5356af5432bdae6c620",
+          "version": 2
+        },
+        {
+          "id": "aead64d6-6dd4-48d9-8b79-0e31a67f8ec0",
+          "kind": "GUARDIAN_IMPACT_REPORT",
+          "hash": "5943ef1dfa96190d6f1c666345c182d8cb27ba71ef1e935ee2d71c1927af0477",
+          "version": 1
+        },
+        {
+          "id": "45d3f786-43a7-4f27-9b43-d5fb4c3715f0",
+          "kind": "GUARDIAN_COVERAGE_REPORT",
+          "hash": "9dd883276d534ac5f968ed360a0e453f41257015f6ab7fcfedddb5113b80de05",
+          "version": 1
+        },
+        {
+          "id": "f9e356b4-6e64-4d0f-9356-e9b7467fef80",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "a9b0627d926527fe41dd3cc7c295e9da23281c45f3c5bd654b20869d7fae8bee",
+          "version": 3
+        },
+        {
+          "id": "ebb6b874-419b-4b6d-afc5-b1da95cc52b3",
+          "kind": "EDITORIAL_COVERAGE_REPORT",
+          "hash": "a9aee793ea823a5c57d03e008e70625a7764b1096e0fc4723034aa26b7f4d1bd",
+          "version": 1
+        },
+        {
+          "id": "501ccd3f-866e-4919-8b74-0fee739ab57b",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "eea39519b3fd4ac4be18849f77af6a551b170a262da6cc4e4407c79c5f3f3f58",
+          "version": 4
+        },
+        {
+          "id": "adf4e965-6ead-4e4d-9147-f97df310a34c",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "271555689e6b1bdc9780eb6558f31d5578035fc05c1904c8c16f75a09dff37e7",
+          "version": 5
+        },
+        {
+          "id": "e1741475-4a25-4734-bf61-c55d2d68d9ae",
+          "kind": "REVISION_INTEGRITY_REPORT",
+          "hash": "6d32afa8c99bdb84d517a21482cedf7832682db146a3f91d8c288af05fd1c5ba",
+          "version": 1
+        },
+        {
+          "id": "941033fc-1280-476d-8cb7-7afef44db71d",
+          "kind": "QUALITY_GATE_REPORT",
+          "hash": "a26ad4b54d48e5b640dc61bb73c17b0b2dec992ca8d8588b40ac6815ab17ca52",
+          "version": 1
+        }
+      ]
+    },
+    "editorFindingHandoff": {
+      "id": "09382eea-2772-4e7e-84a7-285ebe2a8177",
+      "snapshotId": "742d4f159ef0d975e231681625368fbefd0e0eaf97d16fbe8fbfb5f4469273ea",
+      "status": "AWAITING_HUMAN_APPROVAL",
+      "actualPaidUsd": 0,
+      "executionMode": "SIMULATION",
+      "artifacts": [
+        {
+          "id": "0a354f88-ac9b-4506-91df-efa227d45109",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "2472d08adb63dfccfbfb6885e1b7577723cf6df33b704ddbd203618df0ca19a0",
+          "version": 1
+        },
+        {
+          "id": "cbcbcb94-7045-4585-9438-94b66754f047",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "78a7a2f8c27f695e6cded0bd80cda247188618368ba106408eb45d4388e55a97",
+          "version": 2
+        },
+        {
+          "id": "51d43b88-0c53-4f43-b699-e4fa964233fc",
+          "kind": "GUARDIAN_IMPACT_REPORT",
+          "hash": "75e3c0ce657af4f6e4a935472ab2627f99b6201f983d0b97ae92fc074a1d8955",
+          "version": 1
+        },
+        {
+          "id": "dafdaf3f-c7c9-48ec-a7c2-ddcd60981b4a",
+          "kind": "GUARDIAN_COVERAGE_REPORT",
+          "hash": "5dd8a344ac362c6f70b96a1b7893fe3f95684a2c02a6a3fdffd84d33c08e3b31",
+          "version": 1
+        },
+        {
+          "id": "1efb994d-7e98-4c18-8204-95db08d9ce53",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "287512fda25eb0868eb4995f6d18842e2dd3326c70b4132cef03773a310074bf",
+          "version": 3
+        },
+        {
+          "id": "e97a83df-1e80-4ec9-babc-7278bb060786",
+          "kind": "EDITOR_FINDING_HANDOFF",
+          "hash": "543510dce2374154f7309a688e4a653a2ce4bf7969e460f9e3699434f8ce432d",
+          "version": 1
+        },
+        {
+          "id": "bd79e4be-846a-4c36-abd8-ed61a45319cc",
+          "kind": "EDITORIAL_COVERAGE_REPORT",
+          "hash": "b5c4ad562a3ba5207aa57d3effa310422117f006c3f014e5218262c3f838f236",
+          "version": 1
+        },
+        {
+          "id": "a1df3679-aa8d-4426-8003-e9e91100fa94",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "9ab6169fe14fd97e000bcf37e44d9e5e34c518f7d187eac70fe9fb7ff7e0fe0a",
+          "version": 4
+        },
+        {
+          "id": "507c05ff-3125-4c3f-bd69-8f5b86a86fc6",
+          "kind": "GUARDIAN_IMPACT_REPORT",
+          "hash": "5bd6c09a0685856b34ff1baf65a4415eea1769960701d521773685ff179824e6",
+          "version": 2
+        },
+        {
+          "id": "144cee82-b71b-4ec5-ab51-dd49bf6b7835",
+          "kind": "GUARDIAN_COVERAGE_REPORT",
+          "hash": "83ad57aed3f1f1dc2109bebb842f221c33e29c7dc3ae9e3b43df3e4b4b443a43",
+          "version": 2
+        },
+        {
+          "id": "d4548d04-79ed-4e10-84c3-d6eba2626ce6",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "0464a509e6c8c59c814b6fca8d44dce0e2c4caad2603a92e1eb0eecd8e122bb9",
+          "version": 5
+        },
+        {
+          "id": "757c4cf0-b70f-4180-ae9e-c18f6ab80627",
+          "kind": "MODEL_ROUTING_EVIDENCE",
+          "hash": "4c0efbb5f9f334f30d5cfd21c2ef705ea7a0a3aac85fa6cbf2f87978e2ee841a",
+          "version": 6
+        },
+        {
+          "id": "98b5a3b9-eb83-43d2-894a-4e8eae2ee7d0",
+          "kind": "REVISION_INTEGRITY_REPORT",
+          "hash": "bda6e521aa583b5287827e3896114f772748f2e05e6c7d4ee594aeced008b189",
+          "version": 1
+        },
+        {
+          "id": "1aec2abb-b32a-4b67-b131-12a8c89fd122",
+          "kind": "QUALITY_GATE_REPORT",
+          "hash": "1139b54537137402dbb756de34f150fb829ce884cef24e27381fe7406ec21dd8",
+          "version": 1
+        }
+      ]
+    }
+  }
+}

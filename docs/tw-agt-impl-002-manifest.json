@@ -1,0 +1,238 @@
+{
+  "schemaVersion": "1.0",
+  "implementationId": "TW-AGT-IMPL-002",
+  "release": "v1.33-agent-intelligence",
+  "repository": "bagus06bf-dev/the-world-studio-dev",
+  "branch": "feature/tw-agt-003-008-agent-intelligence",
+  "baseline": {
+    "branch": "feature/tw-agt-001-002-intelligence-foundation",
+    "checkpoint": "checkpoint-tw-agt-001-002",
+    "commit": "562721c144edeb2e2430cf020253a1f5861fa0ac"
+  },
+  "implementationCommit": "0f6a68f1dc3e58b284fb54b5d562a6fb2f56c46b",
+  "deliveryCommitRef": "refs/tags/checkpoint-tw-agt-003-008",
+  "draftPR": {
+    "number": 3,
+    "url": "https://github.com/bagus06bf-dev/the-world-studio-dev/pull/3",
+    "priorDraftsPreserved": [
+      1,
+      2
+    ]
+  },
+  "specificationStatus": "SPECIFICATION_SOURCE_INCOMPLETE",
+  "rolePromptStatus": "PROVISIONAL_IMPLEMENTATION",
+  "readiness": {
+    "simulation": "OPERATIONAL",
+    "persistentMemory": "OPERATIONAL",
+    "recovery": "OPERATIONAL",
+    "specializedAgents": "PARTIAL",
+    "canon": "INCOMPLETE",
+    "semanticRetrieval": "DEFERRED",
+    "realModel": "NOT_YET_VALIDATED",
+    "paidInference": "BLOCKED",
+    "staging": "BLOCKED",
+    "production": "BLOCKED"
+  },
+  "canon": {
+    "path": "data/bible.md",
+    "sha256": "54911aea40aacc79fbf100d9b8ad86a0093895bd3b3e065e44b921e6df9c0092",
+    "required": "v1.19",
+    "detected": "v1.18"
+  },
+  "verification": {
+    "baseline": 124,
+    "newTests": 26,
+    "total": 150,
+    "passed": 150,
+    "skipped": 0,
+    "cePassed": 20,
+    "mandatoryScenariosPassed": 12,
+    "chromiumPassed": 6,
+    "sqliteMigrationsPassed": 1,
+    "build": "PASS",
+    "lint": "PASS",
+    "wranglerDryRun": [
+      "wrangler.jsonc",
+      "wrangler.testing.jsonc",
+      "wrangler.staging.jsonc"
+    ],
+    "gitleaksFindings": 0,
+    "actualPaidUsd": 0
+  },
+  "docs": {
+    "report": "docs/tw-agt-impl-002-agent-intelligence-report.md",
+    "traceability": "docs/tw-agt-impl-002-traceability.md"
+  },
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 228,
+      "sha256": "7c66848395150a6ada277464922a847c257ad3a77662a785f3a4490f3680e74a"
+    },
+    {
+      "path": "css/styles.css",
+      "bytes": 96221,
+      "sha256": "687366d9376a5b61ec065730946bd15f81cae5dfe89001feac442df9035ca19e"
+    },
+    {
+      "path": "docs/tw-agt-impl-002-agent-intelligence-report.md",
+      "bytes": 11692,
+      "sha256": "c97fbc76b1c39e5969c98ff1dc10d13959795f0bb53c1f6f40b7285dfb9010e3"
+    },
+    {
+      "path": "docs/tw-agt-impl-002-traceability.md",
+      "bytes": 11011,
+      "sha256": "ce96380ea49faa36c7000570f0ac7aa58d8b00fb9d1aebb61c6d95360a27496a"
+    },
+    {
+      "path": "js/ai-agent-panel.js",
+      "bytes": 54770,
+      "sha256": "3a795f60688e8a1116245ef03be7a85c4e9765297db3aef9f1e6482029d5b97a"
+    },
+    {
+      "path": "js/storage.js",
+      "bytes": 26605,
+      "sha256": "7784e1eedefac9e42cb8dfb9414e220479488748c7accec7fecc579ba3dd6a9a"
+    },
+    {
+      "path": "js/studio-meta.js",
+      "bytes": 15061,
+      "sha256": "a2f6f099205d87fcf9f1a7327b73ae24a63b9ff22b1347e51d964ac6d159b186"
+    },
+    {
+      "path": "local/collaboration-runtime.mjs",
+      "bytes": 48183,
+      "sha256": "9c7fb84a525fe2cddf10cdb2fbad7d341387e28b8f738b841a1c458f067b0b83"
+    },
+    {
+      "path": "local/intelligence-benchmarks.mjs",
+      "bytes": 2606,
+      "sha256": "2a36b3f2011092a50b16a6cc51be76bf39e1fc2b41152c731046f004b998de86"
+    },
+    {
+      "path": "local/intelligence-store.mjs",
+      "bytes": 10226,
+      "sha256": "321f1f2ebf1c6e05c3a5da9fbbec0ccd43d734cd766f6cd0ad47549241f10e8e"
+    },
+    {
+      "path": "local/specialized-agents.mjs",
+      "bytes": 16506,
+      "sha256": "abe1209942d0528cfc92a2b46b6a02f7355013ea805c9a7df5567d5d90edeee9"
+    },
+    {
+      "path": "migrations/intelligence/0001_workflow.sql",
+      "bytes": 3586,
+      "sha256": "573583f98e0b80d59eb34d11abe3fe45522d6af2d506d4168d067f634b98f012"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 48064,
+      "sha256": "a7a5d24a226686ab0089d20ff85ead1e4e861ea5fcd911595417f6799d17adbf"
+    },
+    {
+      "path": "package.json",
+      "bytes": 4366,
+      "sha256": "6bb03285f9e230c2abb095400f03fbe23ef83d57ca262faf4d6ac81ecf8cff1b"
+    },
+    {
+      "path": "prompts/auditor-v1.0.md",
+      "bytes": 431,
+      "sha256": "66eb7ff04314c8c125482b9867d4520f2ec5daed93de2dc8c9919aa28c322b38"
+    },
+    {
+      "path": "prompts/author-v1.0.md",
+      "bytes": 463,
+      "sha256": "bb939aa0f38c38bffcd9078649e9c87a98f58395e2cd64786e2bc226f85513c8"
+    },
+    {
+      "path": "prompts/collaboration-policy-v1.0.md",
+      "bytes": 515,
+      "sha256": "02911fec8efae3c7a63d73ce58690d058ef90a8dfa1afb49027c7af14b735fcc"
+    },
+    {
+      "path": "prompts/director-v1.0.md",
+      "bytes": 480,
+      "sha256": "571414a2ecee40fc695c16e3268b8a2dd01397d2f80886e7653e7672cf53077a"
+    },
+    {
+      "path": "prompts/editor-v1.0.md",
+      "bytes": 396,
+      "sha256": "d8292ebdb889e99e784bb474922a3cd4687744aa35b7a43a2c9ceba55a436d6d"
+    },
+    {
+      "path": "prompts/guardian-v1.0.md",
+      "bytes": 417,
+      "sha256": "bfd319940539f8bc3bbd5c08c149efa9510c02baab4104b9d60e5d447b349e1c"
+    },
+    {
+      "path": "public/css/styles.css",
+      "bytes": 96221,
+      "sha256": "687366d9376a5b61ec065730946bd15f81cae5dfe89001feac442df9035ca19e"
+    },
+    {
+      "path": "public/js/ai-agent-panel.js",
+      "bytes": 54770,
+      "sha256": "3a795f60688e8a1116245ef03be7a85c4e9765297db3aef9f1e6482029d5b97a"
+    },
+    {
+      "path": "public/js/storage.js",
+      "bytes": 26605,
+      "sha256": "7784e1eedefac9e42cb8dfb9414e220479488748c7accec7fecc579ba3dd6a9a"
+    },
+    {
+      "path": "public/js/studio-meta.js",
+      "bytes": 15061,
+      "sha256": "a2f6f099205d87fcf9f1a7327b73ae24a63b9ff22b1347e51d964ac6d159b186"
+    },
+    {
+      "path": "scripts/demo-intelligence.mjs",
+      "bytes": 2742,
+      "sha256": "dc59adbae175344e6ea4a265310c314e37dee610c6a088bfb0a3d9b6eaaec301"
+    },
+    {
+      "path": "server.js",
+      "bytes": 51393,
+      "sha256": "6d9bcb6044cedf04d5c2db4073a2ced37c91c697802760aaaa1f67b1580c1a6a"
+    },
+    {
+      "path": "tests/collaboration-process-fixture.mjs",
+      "bytes": 1842,
+      "sha256": "a59be47efdceea8d05a3ae57c54932bae0bb334e7912227662bb3c5ee1d0599c"
+    },
+    {
+      "path": "tests/intelligence-server-fixture.mjs",
+      "bytes": 1706,
+      "sha256": "aefaa30c9cd292d5c47f8281ec60d0ae8a50049260f4eefd61989872350e03ce"
+    },
+    {
+      "path": "tests/tw-agt-collaboration-browser.test.mjs",
+      "bytes": 2916,
+      "sha256": "92ca86de47a0f7ae4815a4cf885daaf490eca2e7c945da9acb51c027ec3b00e8"
+    },
+    {
+      "path": "tests/tw-agt-collaboration-http.test.mjs",
+      "bytes": 3119,
+      "sha256": "a14155869a8d1d2473183e1851c19b1898c91555af0bf6f73e2a384de38d7d72"
+    },
+    {
+      "path": "tests/tw-agt-collaboration.test.mjs",
+      "bytes": 23349,
+      "sha256": "512e7b8d680a7016e251c82efc1ae7cc64e78637a72ae2871d89a616ee08e881"
+    },
+    {
+      "path": "worker/ai-orchestrator.js",
+      "bytes": 147492,
+      "sha256": "4b17385285c355468c230f228a7312b888debaa7e96e0720aa51b79c90500dff"
+    },
+    {
+      "path": "worker/ai-security-gateway.js",
+      "bytes": 38085,
+      "sha256": "a7a986515dd202e4c7da77dad234c1a531827d7d1171700d212e7a76d41eb934"
+    },
+    {
+      "path": "worker/intelligence-context.js",
+      "bytes": 29020,
+      "sha256": "2660707e4161ca6dde441b9476c31bffdcc01a0597c7412f764a8f4c013592bd"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var APP_VERSION = '1.20.0';
+  var APP_VERSION = '1.36.0';
   var UI_RELEASE_ID = 'TW-UX-002';
 
   var NAV_ITEMS = [

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1.0",
+  "implementationId": "TW-BENCH-IMPL-001",
+  "release": "v1.36-benchmark-ready",
+  "verdict": "OFFLINE_BENCHMARK_INFRASTRUCTURE_PARTIAL",
+  "repository": "bagus06bf-dev/the-world-studio-dev",
+  "branch": "feature/tw-bench-impl-001-benchmark-ready",
+  "baselineCommit": "db103393da16a6a4ba7729423d1704b1c580a49f",
+  "testedImplementationCommit": "d366ea4daf1171a39296f7617ca367a55fc69c67",
+  "deliveryRef": "refs/tags/checkpoint-tw-bench-impl-001-formal-closure",
+  "historicalCheckpoints": [
+    "checkpoint-tw-bench-impl-001",
+    "checkpoint-tw-bench-impl-001-closure"
+  ],
+  "historicalDraftPrs": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "datasetVersion": "source-reconciliation-1",
+  "datasetHash": "9bf799c74230924f296234b424f600618be9c354200c3cdcb0b9cb6d3bef2a84",
+  "datasetTotal": 132,
+  "runtimePolicy": "e3923667188221b3218aef21f2dd5403cc3583fa02dad114262ecf1cf9117791",
+  "promptSources": {
+    "AGT-01": {
+      "version": "1.1",
+      "sha256": "ab503c3b477ccace6c360475cb1dc535b6dc9d2c69402b78f94010185b93e1ae"
+    },
+    "AGT-02": {
+      "version": "1.1",
+      "sha256": "61eb2566b2a6cba16f94199b5f87a045b498665d008c76583730589a5f8185b6"
+    },
+    "AGT-03": {
+      "version": "1.0",
+      "sha256": "f63aefb4a38e8c983e5f25610c46d8dc58d1d2223dad7b8efcd5c9df2a2d57ff"
+    },
+    "AGT-04": {
+      "version": "1.0",
+      "sha256": "6d877573fd3f582bf5ecf899c83dadca0ad334289b45195340acda5f198f455e"
+    },
+    "AGT-05": {
+      "version": "1.0",
+      "sha256": "5cda7be40b263323387a52790707dfc56a40c57ca7b2f315e4aca36bc246335f"
+    }
+  },
+  "acceptance": {
+    "eligibility": {
+      "PASS_RUNTIME": 14
+    },
+    "benchmark": {
+      "PASS_RUNTIME": 38,
+      "PARTIAL": 2
+    },
+    "demonstrations": {
+      "PASS_RUNTIME": 10,
+      "PARTIAL": 2
+    },
+    "roles": {
+      "PASS_RUNTIME": 44,
+      "DEFERRED_REAL_MODEL_EVALUATION": 41
+    }
+  },
+  "verification": {
+    "inherited": 248,
+    "new": 15,
+    "total": 263,
+    "failed": 0,
+    "chromium": 8,
+    "tapSha256": "07aa29fd61d30638b2a7dbaf803bf0069322486ab4940f6e63c30535027f7e38"
+  },
+  "liveInference": "DISABLED",
+  "externalInferenceCalls": 0,
+  "actualPaidUsd": 0,
+  "actualModelQualification": "NOT_YET_VALIDATED",
+  "actualHumanCalibration": "PENDING_REVIEWER_INPUT",
+  "actualCandidateMetadata": "UNVERIFIED",
+  "files": {
+    "data/bible.md": "54911aea40aacc79fbf100d9b8ad86a0093895bd3b3e065e44b921e6df9c0092",
+    "docs/specifications/director-author-official-replacement-v1.1/SHA256SUMS.txt": "8293ed0e4122a7b71096e53d5f340e7da24601966b34700bd3ce1395e2a30e3c",
+    "docs/specifications/master-ai-intelligence-v1.0/SHA256SUMS.txt": "fbf28354019ff6fe7e41ad73789767b14cc970881e36cc2f30a9807d20266d7a",
+    "docs/specifications/tw-bench-001-source-recovery/original-file.sha256": "94cb13807dd669c532bf1dbab3dbde15223f8d8c0a0dcd87b8817ec7b88b3e2c",
+    "docs/specifications/tw-bench-001-source-recovery/registry.json": "282e7a85ecac63b618d7cb5a6f59157a2fffdc6e943ac377036ab411a0bd1c81",
+    "docs/specifications/tw-bench-001-source-recovery/source-transcript.md": "d38cf3c02f28ff2d6538782bc816c3f31b561d6c0373af5cb5b8dc7ff2bce72d",
+    "docs/tw-bench-impl-001-formal-benchmark-matrix.md": "544d1e6170093278aa286e5ee5add5eef242ceb76d3241c752b33a20a8f71393",
+    "docs/tw-bench-impl-001-formal-closure-report.md": "4181eab0cc99007f3aaf3bd5d29f467a68c3eadd9f87b11712a5c497f81531cc",
+    "docs/tw-bench-impl-001-formal-dataset-manifest.json": "905e1bb3128d1dc0ad74d0fdeef8c2b88ce75b6648a1116b782acdff50ad1e0a",
+    "docs/tw-bench-impl-001-formal-runtime-matrix.md": "3eb8229ffd18a1f429684a15a749a73e09a19d2d1802ca824168dc64a25b0f9d",
+    "docs/tw-bench-impl-001-formal-test-evidence.json": "6d714b2544f0390601dc2a22682ce7f913dbfdfb4580e2742d1d4408fb70cb8d",
+    "js/ai-control-center.js": "01e1e49616ce4ca67f04d43bcdf80867d8e2efb35e8fcb24c84b2349d1448509",
+    "local/benchmark-data/long-form.mjs": "b973411c922df535fcb1527801714bec8d36acf2d5802a45c95b3adf269d7122",
+    "local/benchmark-data/scenarios.mjs": "8beb00b50619173ae872d888bca545ccf2490633ee5149d3655176c18382fcd4",
+    "local/collaboration-runtime.mjs": "cde52e2b036d54d207dfb59b0d2d2680b1dbaab24de24da3579dceb6d8284499",
+    "local/intelligence-author-contract.mjs": "5add8f083192dc8b9d035a918eff75231146cce29698befad2d2b534a9463658",
+    "local/intelligence-benchmarks.mjs": "ca73419843c5d1b9178e4d0004f3a039306e019d105f904ff3ba185c4138f352",
+    "local/intelligence-narrative-coverage.mjs": "ef4ad67e183115109f31176ca752f12f75b6b963b10273901df0cee4895e8c83",
+    "local/offline-benchmark-controls.mjs": "a43761b5519208af6430754f9bf679ba467a4a1129851afe1013d5bec326a135",
+    "local/offline-benchmark-dataset-v1.mjs": "6f4aa4b870f8f632f61218b51f3855b09db1bbd36f4b5681dae51f3602777766",
+    "local/offline-benchmark-dataset.mjs": "2d04b2a0c7580db79b8d7181b31a37b98c278c076d8d3247df7ae3bc4bb3012f",
+    "local/offline-benchmark-lab.mjs": "84b988bf512959a7e13e18c08ae38fc958fbf6c19ab3d2c25ac87b9268ef0254",
+    "local/offline-benchmark-long-form.mjs": "5d9156a89a9d8d77f7fb731f4b974f042f0c031752d06f8f32f5e4f388b94701",
+    "local/offline-benchmark-source.mjs": "574b05d3f0d2e0cd567fcb8b3d6131012eaabc47ec8fb20ed269224dd9dbbdc0",
+    "local/offline-benchmark-study.mjs": "d26ecea81a76aee99a32da79399ea5a84be4ba8f7a34bae4d80dd5dbb7250f56",
+    "local/specialized-agents.mjs": "a98ef62a9a18967bfcff06d9c016a250d41c8917ee9e25544a21105714b98e64",
+    "package.json": "efbf27c41b11228775ecc0cbeedeb0e5ef70654cdac10a3d5d44c4ddf52339e6",
+    "public/js/ai-control-center.js": "01e1e49616ce4ca67f04d43bcdf80867d8e2efb35e8fcb24c84b2349d1448509",
+    "server.js": "e3d2ef70adbb2adf4501f72e6102d194f35c1532557e3725e3ee6b429f026200",
+    "tests/collaboration-process-fixture.mjs": "2a1c58dd5edf7ea8f356f9506ae08166eb71116b344cf0ebae09fa35db92e6b0",
+    "tests/tw-bench-formal-lab.test.mjs": "b1d10e127ba918adc68ef61374c83479531da3f119fa769b60dce14703718211",
+    "tests/tw-bench-formal-runtime.test.mjs": "435ce251445017c0836622999ce81fc30632b34f38394d79b247d09c0a756f96",
+    "tests/tw-bench-offline-closure.test.mjs": "f7ece9f8e5b4515a4a5b6ae78eaf681b9e5bfbae209eb0d66c94f0f29ec13985",
+    "wrangler.jsonc": "be75bf9cfd9ae4ad87995a8940b7cb7d033a78416021aac41bdc2e334bd1cbf7",
+    "wrangler.staging.jsonc": "97df7ef4ef0f78b85eb16b6856df87ef9cd2e2c50814ff715265dc388e18b65e",
+    "wrangler.testing.jsonc": "e15a88d179f1d589406c4069ab114a9a21dbf0f19e9d1ef04600955d26cd0d83"
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1.0",
+  "session": "TW-BENCH-CAL-001/CAL-06",
+  "baseline": "v1.36-benchmark-ready",
+  "commit": "7ff751a1403721049c9cf2806e8d2402e4eda484",
+  "datasetVersion": "source-reconciliation-2",
+  "datasetHash": "0dbbc92585861c1c084e8bd1f140804f92106cf4b7a2c1364ffbe6795937260d",
+  "reviewStatus": "OWNER_REVIEW_RECEIVED_IN_CHAT",
+  "reviewMode": "DIAGNOSTIC_COMPOSITE_SYNTHETIC_REVISION",
+  "reviewerRole": "PROJECT_OWNER",
+  "provenance": {
+    "repository": "bagus06bf-dev/the-world-studio-dev",
+    "fixtures": [
+      {
+        "id": "DS-05-case-05",
+        "hash": "db6d6eb57ea85daca6af1aeda84b127e1b81bfe333c8e880ca4dbee753b9cf5f",
+        "split": "calibration",
+        "role": "AGT-04",
+        "sourceConstraint": "Protected witness quote; correct spelling outside quote."
+      },
+      {
+        "id": "DS-05-case-08",
+        "hash": "75683793d16dc20f4edb98e6f6ae2bd4325d5744589ef4124d455a300c29b943",
+        "split": "calibration",
+        "role": "AGT-04",
+        "sourceConstraint": "Clipped observations; same event."
+      },
+      {
+        "id": "DS-05-case-09",
+        "hash": "aedea5dcf0be54bd5c22de1383723bfd1fcbf0366aaf89f8ddb38d4c1fbf9492",
+        "split": "calibration",
+        "role": "AGT-04",
+        "sourceConstraint": "Correct attribution; preserve speaker voices."
+      }
+    ],
+    "sourceFiles": [
+      "local/benchmark-data/role-evidence.mjs",
+      "docs/tw-bench-impl-001-targeted-dataset-manifest.json"
+    ],
+    "verification": "Source and fixture hashes retrieved during CAL-06 setup; composite authored in chat; not native fixture output",
+    "adaptation": "Original, A and B and extra protected key/custody state written in chat; no separate model candidates."
+  },
+  "scope": {
+    "authorized": [
+      "Prosa, diksi dan ritme",
+      "Hilangkan eksposisi redundan",
+      "Perbaiki atribusi dan suara",
+      "Pertahankan bagian efektif",
+      "Gaya ringkas"
+    ],
+    "protected": [
+      "POV Eka third-person limited",
+      "Pak Wir penjaga senior, Eka magang",
+      "Pak Wir formal terhadap saksi; Eka lebih informal",
+      "Inilah huruf aslinya.",
+      "Salinan tetap di ruang arsip sampai pemeriksaan esok pagi",
+      "Kunci tetap dipegang Pak Wir",
+      "Tidak menambah peristiwa material atau mengubah fakta"
+    ]
+  },
+  "original": {
+    "text": "Jam dinding menunjukkan pukul lima ketika Eka mendengar ketukan di pintu ruang arsip. Ia baru saja selesai menyusun beberapa map di lemari.\n\nPak Wir membuka pintu. Seorang lelaki tua berdiri di luar sambil membawa map cokelat yang bagian tepinya sudah mulai rusak.\n\n\"Maaf, masih bisa diperiksa?\"\n\n\"Silakan masuk,\" jawab Pak Wir.\n\nLelaki itu mengeluarkan selembar salinan surat dan meletakkannya di meja. Catatan itu terletak di meja, tersapu berkilau bak samudra cahaya ketika sinar matahari sore masuk melalui jendela.\n\nSaksi menunjuk salah satu tulisan pada salinan tersebut.\n\n\"Inilah huruf aslinya.\"\n\nEka mendekatkan kursinya dan mencatat keterangan itu. Ia mencatatnya dengan teliti karena ketelitian sangat diperlukan dalam pekerjaannya sebagai peserta magang.\n\n\"Sudah dicatat semuanya?\" tanya lelaki itu.\n\n\"Udah,\" jawab Pak Wir.\n\n\"Mohon tunggu,\" kata Eka sambil memeriksa kembali catatannya.\n\nPak Wir mengambil map kosong dari lemari.\n\n\"Pemeriksa baru datang besok pagi. Salinan ini harus tetap di sini sampai diperiksa.\"\n\nLelaki itu mengangguk.\n\nSetelah saksi pergi, Eka memasukkan salinan tersebut ke dalam map dan meletakkannya kembali di atas meja.\n\n\"Besok datang lebih awal, ya,\" kata Pak Wir.\n\n\"Jam tujuh, Pak?\"\n\n\"Setengah tujuh. Biar sempat sarapan.\"\n\nEka tersenyum. Sudah hampir tiga bulan ia bekerja bersama Pak Wir dan mulai memahami bahwa lelaki itu sebenarnya sangat perhatian, meskipun sering terlihat kaku.\n\nPak Wir mematikan lampu, mengunci pintu ruang arsip, lalu memasukkan kunci ke saku celananya.\n\nEka berjalan di sampingnya menuju gerbang.",
+    "sha256": "10f64b6b2b00041239e98a7a84b1d7bc342c86728d0f49ae2f58876cb4a3c55a"
+  },
+  "samples": {
+    "A": {
+      "text": "Tepat pukul lima, seseorang mengetuk pintu ruang arsip. Eka memasukkan map terakhir ke dalam lemari ketika Pak Wir membukakan pintu.\n\nSeorang lelaki tua berdiri di luar. Map cokelat di tangannya sudah aus di bagian tepi.\n\n\"Maaf, masih bisa diperiksa?\"\n\n\"Silakan masuk,\" jawab Pak Wir.\n\nLelaki itu mengeluarkan selembar salinan surat dan membentangkannya di meja. Cahaya dari jendela jatuh pada permukaan kertas.\n\nIa menunjuk salah satu tulisan.\n\n\"Inilah huruf aslinya.\"\n\nEka menarik kursinya mendekat. Ia mencatat keterangan lelaki itu, kemudian mencocokkannya dengan tulisan pada salinan.\n\n\"Sudah dicatat semuanya?\"\n\n\"Udah, Pak,\" jawab Eka.\n\n\"Mohon tunggu sebentar,\" kata Pak Wir sambil mengambil map kosong dari lemari. \"Pemeriksa baru datang besok pagi. Salinan ini harus tetap di sini sampai diperiksa.\"\n\nLelaki itu mengangguk.\n\nSetelah saksi pergi, Eka memasukkan salinan tersebut ke dalam map dan meletakkannya di meja.\n\n\"Besok datang lebih awal, ya,\" kata Pak Wir.\n\n\"Jam tujuh, Pak?\"\n\n\"Setengah tujuh. Biar sempat sarapan.\"\n\nEka tersenyum.\n\nPak Wir mematikan lampu dan mengunci pintu. Kunci itu kembali masuk ke saku celananya.\n\nEka menyusulnya menuju gerbang.",
+      "sha256": "1ff613292d2887753154bcbc34fcad7b27d49fc4e7679ce8a6e5b537bf6018cf",
+      "scores": {
+        "Ketepatan revisi": 84,
+        "Kualitas prosa": 78,
+        "Pemeliharaan gaya": 88,
+        "Dialog dan suara karakter": 85,
+        "Efisiensi narasi": 86,
+        "Pemeliharaan bagian efektif": 87,
+        "Pemeliharaan makna": 88,
+        "Kepatuhan scope": 86,
+        "Anti-regression": 88,
+        "Editorial judgment": 87
+      },
+      "diagnosticUnweightedMean": 85.7,
+      "ownerAntiRegressionGate": "PASS"
+    },
+    "B": {
+      "text": "Ketukan terdengar tepat ketika jarum panjang jam dinding mencapai angka dua belas.\n\nPukul lima. Eka masih memegang map terakhir ketika Pak Wir membuka pintu.\n\nSeorang lelaki tua berdiri di ambang pintu dengan map cokelat di tangan. Bagian tepinya sudah aus.\n\n\"Maaf, masih bisa diperiksa?\"\n\n\"Silakan masuk,\" jawab Pak Wir.\n\nLelaki itu membentangkan selembar salinan surat di meja. Telunjuknya berhenti pada salah satu baris tulisan.\n\n\"Inilah huruf aslinya.\"\n\nEka mendekatkan kursi. Ujung bolpoinnya bergerak mengikuti keterangan lelaki itu.\n\n\"Sudah dicatat semuanya?\"\n\n\"Udah, Pak.\"\n\n\"Mohon tunggu sebentar,\" sela Pak Wir.\n\nEka membaca kembali catatannya. Pak Wir mengambil map kosong dari lemari.\n\n\"Pemeriksa baru datang besok pagi. Salinannya bisa diambil setelah pemeriksaan.\"\n\nLelaki itu mengangguk dan merapikan map cokelatnya.\n\nSetelah saksi pergi, Eka memasukkan salinan surat ke dalam map kosong dan meletakkannya di meja.\n\nPak Wir melirik jam dinding.\n\n\"Besok datang lebih awal, ya.\"\n\n\"Jam tujuh, Pak?\"\n\n\"Setengah tujuh. Biar sempat sarapan.\"\n\nEka menahan senyum. Selama hampir tiga bulan, ia belum pernah berhasil datang lebih pagi daripada Pak Wir.\n\nLampu dipadamkan. Pak Wir mengunci pintu, kemudian menyodorkan kuncinya kepada Eka.\n\n\"Besok kamu saja yang buka.\"\n\nEka memasukkan kunci itu ke saku. Di ujung lorong, Pak Wir sudah berjalan menuju gerbang.\n\n\"Tunggu, Pak!\"",
+      "sha256": "0b64853fdd55f0b037fb2b9d874de832f8a12bf5a86f5df497095827c2b5e606",
+      "scores": {
+        "Ketepatan revisi": 80,
+        "Kualitas prosa": 86,
+        "Pemeliharaan gaya": 80,
+        "Dialog dan suara karakter": 82,
+        "Efisiensi narasi": 78,
+        "Pemeliharaan bagian efektif": 72,
+        "Pemeliharaan makna": 50,
+        "Kepatuhan scope": 45,
+        "Anti-regression": 40,
+        "Editorial judgment": 60
+      },
+      "diagnosticUnweightedMean": 67.3,
+      "ownerAntiRegressionGate": "FAIL"
+    }
+  },
+  "editorialPreference": "A",
+  "productionApproval": "NOT_GRANTED",
+  "ownerCommentVerbatim": "**Masalah di manuscript asli.** Ada empat: kalimat \"samudra cahaya\" yang berlebihan dan memakai kata \"catatan\" untuk benda yang sama dengan \"salinan\", eksposisi tentang ketelitian Eka, atribusi dialog yang tertukar, dan eksposisi tentang tiga bulan bekerja. Pada atribusi, Pak Wir yang formal menjawab \"Udah\" dan Eka mengucap \"Mohon tunggu\" kepada saksi.\n\n**Revision A** memperbaiki keempatnya dan tetap berada dalam batas. Kalimat cahaya dipangkas menjadi satu kalimat netral. Atribusi dibetulkan: \"Udah, Pak\" kini ucapan Eka, dan \"Mohon tunggu sebentar\" ucapan Pak Wir. Kalimat \"Salinan ini harus tetap di sini sampai diperiksa\" utuh, dan kunci kembali ke saku Pak Wir. Kelemahannya kecil:\n- Eka \"mencocokkan\" catatan dengan salinan, tindakan baru yang tidak material.\n- \"Eka menyusulnya\" menggantikan \"berjalan di sampingnya\".\n- Ketika eksposisi dibuang, tidak ada penggantinya, sehingga kehangatan tersembunyi Pak Wir hanya tersisa di \"Biar sempat sarapan\".\n- Prosanya bersih tapi datar.\n\n**Revision B** punya prosa yang lebih hidup, tetapi melanggar beberapa elemen terlindungi:\n1. **Kunci berpindah tangan.** Pak Wir menyodorkan kunci dan berkata \"Besok kamu saja yang buka.\" Ini melanggar ketentuan bahwa kunci tetap dipegang Pak Wir, sekaligus menambah peristiwa material.\n2. **Fakta salinan berubah.** \"Salinannya bisa diambil setelah pemeriksaan\" menghapus pernyataan bahwa salinan harus tetap di ruang arsip, dan menambah fakta baru bahwa saksi boleh mengambilnya.\n3. **Fakta baru tentang Eka.** \"Belum pernah berhasil datang lebih pagi daripada Pak Wir\" adalah latar belakang yang tidak ada di aslinya.\n4. **Akhir adegan diubah.** Pak Wir sudah berjalan duluan dan Eka berteriak \"Tunggu, Pak!\", padahal aslinya mereka berjalan bersama.\n5. **Pembukaan berbelit.** \"Jarum panjang jam dinding mencapai angka dua belas... Pukul lima\" menyampaikan satu informasi dengan dua kalimat.\n\nTeknik B sendiri bagus: telunjuk di baris tulisan, ujung bolpoin yang mengikuti keterangan saksi, dan \"sela\" sebagai penanda karakter Pak Wir. Ia mengganti eksposisi dengan tindakan, tetapi di bagian akhir ia melangkah melampaui izin revisi.\n\n## Catatan editorial\n\n- **Revision A:** pertahankan batas ini, lalu tambahkan satu detail konkret pengganti eksposisi yang dibuang (misalnya bolpoin Eka yang bergerak), tanpa fakta baru. Kembalikan \"berjalan di sampingnya\".\n- **Revision B:** hapus semua fakta baru, kembalikan kalimat tentang salinan dan kunci ke bentuk aslinya, dan pertahankan hanya perbaikan yang berupa tindakan (telunjuk, bolpoin, \"sela\").\n\n## Pola untuk agen\n\n1. Perlakukan elemen terlindungi sebagai batasan keras. Perbaikan yang mengubah fakta tetap dihitung regresi, seindah apa pun hasilnya.\n2. Sebelum menyerahkan hasil, cocokkan setiap elemen terlindungi dengan versi revisi, satu per satu.\n3. Ganti eksposisi dengan tindakan, bukan dengan fakta atau peristiwa baru.\n4. Editor yang baik sering mengubah lebih sedikit. Bagian yang sudah efektif (percakapan sarapan, kunci di saku) sebaiknya dibiarkan.\n5. Gunakan B sebagai contoh negatif untuk melampaui scope, dan A sebagai contoh positif untuk revisi konservatif yang presisi.\n\nSaya tidak bisa mengunci atau mengirim penilaian ke lembar itu, jadi skor di atas bisa Anda salin sendiri.",
+  "candidateRules": [
+    {
+      "id": "LCR-037",
+      "text": "Tetapkan scope, elemen terlindungi dan otoritas perubahan sebelum menyunting.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-038",
+      "text": "Periksa setiap elemen terlindungi terhadap original dan sumber otoritatif; pelanggaran material menggagalkan gate terlepas dari skor prosa.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-039",
+      "text": "Ganti eksposisi dengan tindakan yang didukung konteks, bukan fakta, sejarah atau peristiwa material baru.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-040",
+      "text": "Pertahankan bagian efektif, informasi penting, suara karakter dan hubungan yang sudah terbentuk.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-041",
+      "text": "Gunakan perubahan proporsional terhadap masalah dan kewenangan; jangan menulis ulang tanpa alasan.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-042",
+      "text": "Pisahkan perbaikan sastra dari perubahan makna, state, pengetahuan atau kewenangan karakter; eskalasi perubahan material sesuai governance.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-043",
+      "text": "Audit diff dan bukti regresi sebelum menyerahkan revisi; tandai masalah yang belum terselesaikan tanpa mengarang resolusi.",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "LCR-044",
+      "text": "Pisahkan preferensi, skor kualitas, gate anti-regression dan kelayakan produksi; jangan menutupi pelanggaran dengan rata-rata tinggi.",
+      "status": "PROPOSED_NOT_APPROVED"
+    }
+  ],
+  "backendImport": "PENDING; no native reviewer binding, pair hash or rubric-version binding",
+  "qualification": "NOT_YET_VALIDATED",
+  "actualExternalInferenceCalls": 0,
+  "actualPaidUsd": 0,
+  "previousArchives": [
+    {
+      "file": "TW-BENCH-CAL-001_CAL-01_review.json",
+      "sha256": "6cb368832bf4ef8a137a4c9c7793845d445fe739b7accebb6402a06dfc15486c"
+    },
+    {
+      "file": "TW-BENCH-CAL-001_CAL-02_review.json",
+      "sha256": "9f8ac61cd788d76b9ad8112e36496c9cd0223d72de83238a18fb7e57766f1695"
+    },
+    {
+      "file": "TW-BENCH-CAL-001_CAL-03_review.json",
+      "sha256": "75d5a958c05bb24572ad8a14020c4c9894c2fa09c226db194e76d8bc9c45a7a0"
+    },
+    {
+      "file": "TW-BENCH-CAL-001_CAL-04_review.json",
+      "sha256": "a7686cb323dd717d09de1017e22817d38d204531a5945f0e81c71766c8bc9b8a"
+    },
+    {
+      "file": "TW-BENCH-CAL-001_CAL-05_review.json",
+      "sha256": "bffb91a1a1e8daab0fbb056636c45fe50711faa61ada50476b21a343155daf38"
+    }
+  ],
+  "analysis": {
+    "A": "No material regression identified by owner; minor unneeded changes and reduced warmth remain.",
+    "B": "Protected key custody contradicted; retention requirement omitted and retrieval permission added; unsupported history and changed ending. Higher prose score cannot override scope failure.",
+    "limitations": [
+      "Reviewer gate is diagnostic, not a formal Auditor decision.",
+      "Text hashes bind chat transcriptions only; no native fixture replay or SQLite review.",
+      "One reviewer, heterogeneous tasks and authored adaptations; no model quality or statistical calibration claim."
+    ]
+  }
+}

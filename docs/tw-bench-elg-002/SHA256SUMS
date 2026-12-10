@@ -1,0 +1,7 @@
+92b3853e40d1c65f867ced5dc47910ca650a36fd605714d0180621c8926782a7  docs/tw-bench-elg-002/readiness-evidence.json
+9786431bf1983630463d3d05f4c5e270c56b658df913ddd61a1e0264135412ff  docs/tw-bench-elg-002/report.md
+45e3611f1dafa654b1cd07df53cfb78faa6d4adb61de073be9f7befa08abc113  tests/tw-bench-exact-gateway.test.mjs
+65ca3ac2d1dcb0ea97819bbb6eefef8dec9c84dfcd240d23430d22b167350e16  worker/ai-providers.js
+b51ceb56c1af4388920f99d2008d8ef85b4a757daa0b43fc9295672cad8cacee  worker/ai-security-gateway.js
+9606c603912fee0707d1062995304c39ff850d18263c310977a01cabae49208f  worker/ai-smoke.js
+8388f05ab1148b2c915176b890ff017054f1dddb45a33def603475003f5971d3  worker/worker.js

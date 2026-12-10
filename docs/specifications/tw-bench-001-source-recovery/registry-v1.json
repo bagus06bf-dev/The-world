@@ -1,0 +1,15 @@
+{
+  "specification": "TW-BENCH-001",
+  "version": "1.0",
+  "recordVersion": 1,
+  "authority": "PROJECT_OWNER_CONVERSATION_TRANSCRIPTION",
+  "approval": "PREVIOUSLY_APPROVED",
+  "completeness": "RECOVERED_EXCERPT",
+  "baseline": "db103393da16a6a4ba7729423d1704b1c580a49f",
+  "transcript": "source-transcript.md",
+  "transcriptSha256": "d38cf3c02f28ff2d6538782bc816c3f31b561d6c0373af5cb5b8dc7ff2bce72d",
+  "originalFile": "TW-BENCH-IMPL-001_Source_Recovery.md",
+  "expectedOriginalSha256": "45e482ab302574f877d00eea379a325e49b9fd4836b5aad9e189b7f9a1d113c9",
+  "originalVerification": "ORIGINAL_BYTES_NOT_AVAILABLE",
+  "normalization": "Markdown tables, section layout and concise operational wording transcribed from Project Owner reply"
+}

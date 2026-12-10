@@ -1,0 +1,81 @@
+{
+  "implementationId": "TW-BENCH-ELG-002",
+  "baseline": "v1.36-benchmark-ready",
+  "runtimeCheckpoint": "c01a3c95aaf03463831d1b197936d438bcdec2e9",
+  "ledgerEvidenceCommit": "ee980fa1af80f0d1ce614f183c62e3098745a149",
+  "checkpoint": "checkpoint-tw-bench-elg-002-owner-evidence-20261201",
+  "decision": {
+    "qualification": "Q0",
+    "status": "METADATA_UNVERIFIED",
+    "dispatchAuthorized": false
+  },
+  "ownerEvidence": {
+    "source": "PROJECT_OWNER_SUPPLIED_SCREENSHOT_SUMMARY",
+    "screenshotDate": "2026-11-28",
+    "originalAvailableLocally": false,
+    "accountZdrOnlyReported": true,
+    "accountSafetyRetentionRejectedReported": true,
+    "workspace": "The World Studio",
+    "workspaceAllZdrCategoriesActiveReported": true,
+    "workspaceFreeTrainingAllowedReported": false,
+    "workspaceProvisionalProvidersAllowedReported": false,
+    "workspaceAllowedProvidersReported": [
+      "amazon-bedrock",
+      "azure",
+      "google-vertex",
+      "deepinfra",
+      "mistral"
+    ],
+    "workspaceModelRestrictionReported": false,
+    "reportedDailyBudgetUsd": 1,
+    "reportedApiKeyCount": 1,
+    "reportedGuardrailsOnOneKey": 2,
+    "reportedActivityPriorMonthUsd": 0,
+    "reportedActivityPriorMonthRequests": 0,
+    "currentGatewayKeyBindingVerified": false,
+    "withinGatewayAttestationMaxAge": false
+  },
+  "exactPublicEndpoint": {
+    "modelId": "openai/gpt-5.6-luna",
+    "endpointTag": "azure",
+    "modelRevision": "openai/gpt-5.6-luna-20260709",
+    "matchCount": 1,
+    "safetyRetention": false,
+    "status": 0,
+    "getReceipts": [
+      {
+        "requestMethod": "GET",
+        "url": "https://openrouter.ai/api/v1/models/openai/gpt-5.6-luna/endpoints",
+        "httpStatus": 200,
+        "observedAtUtc": "2026-12-01T09:41:31Z",
+        "responseSha256": "f88525d1a0cc44f0359a372ba8cf4a2459513c84a2f8397f8a8f65b482040e57"
+      },
+      {
+        "requestMethod": "GET",
+        "url": "https://openrouter.ai/api/v1/endpoints/zdr",
+        "httpStatus": 200,
+        "observedAtUtc": "2026-12-01T09:41:31Z",
+        "responseSha256": "653c18f5bd6dd6dc8fec60abcceadda5eb548e70ff431394c83d5d714218cca3"
+      }
+    ],
+    "microsoftPolicySource": "https://learn.microsoft.com/en-us/legal/cognitive-services/openai/data-privacy",
+    "withdrawalConfirmedForExactRoute": false
+  },
+  "privateVerification": {
+    "openRouterKeyGet": "NOT_EXECUTED_NO_AUTHORIZED_RUNTIME_KEY",
+    "openRouterCreditsGet": "NOT_EXECUTED_NO_AUTHORIZED_MANAGEMENT_KEY",
+    "projectLedger": "MATCHED_DEPLOYMENT_AI_CONTROL_DB_NOT_BOUND",
+    "currentAccountCredits": null,
+    "currentKeyLimit": null,
+    "actualLedgerHeadroom": null
+  },
+  "eligibility": {
+    "ELG-03": "UNKNOWN",
+    "ELG-04": "UNKNOWN",
+    "ELG-11": "UNKNOWN",
+    "ELG-14": "UNKNOWN"
+  },
+  "gatewayTestsRerun": 0,
+  "externalInferenceRequests": 0,
+  "actualInferenceUsd": 0
+}

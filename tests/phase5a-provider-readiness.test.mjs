@@ -40,6 +40,7 @@ import {
   validateModelId,
   validatePrivacyPolicy
 } from '../worker/ai-providers.js';
+import { issueServerReservationGrant } from '../worker/ai-security-gateway.js';
 import {
   BENCHMARK_CRITERIA,
   SYNTHETIC_BENCHMARK_FIXTURES,
@@ -159,6 +160,18 @@ test('P5A-1. Seluruh live feature flag default OFF, missing API key -> NOT_CONFI
   assert.equal(rFlagOff.payload.code, 'LIVE_FEATURE_FLAG_DISABLED');
 });
 
+function adapterFixtureEnv(env, provider, model) {
+  return {
+    ...env,
+    AI_VERIFIED_PRICING_JSON: JSON.stringify({
+      [`${provider}:${model}`]: {
+        fetchedAt: new Date().toISOString(), input: 1, output: 5,
+        zdrSupported: true, strictZdrSupported: true, zdrCatalogVerified: true, strictZdrProviders: ['amazon-bedrock']
+      }
+    })
+  };
+}
+
 test('P5A-2. Auth rejection (401/403) menghasilkan PROVIDER_AUTH_FAILED tanpa retry berulang & redaksi secret', async () => {
   let calls = 0;
   const mockFetch = async () => {
@@ -170,10 +183,18 @@ test('P5A-2. Auth rejection (401/403) menghasilkan PROVIDER_AUTH_FAILED tanpa re
   cfg.modelsByAgent.guardian = 'anthropic/claude-sonnet-4';
 
   const adapter = createProviderAdapter('openrouter', {
-    env: { OPENROUTER_API_KEY: 'sk-or-invalid', AI_LIVE_OPENROUTER: 'true' },
+    env: adapterFixtureEnv({ OPENROUTER_API_KEY: 'sk-or-invalid', AI_LIVE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' }, 'openrouter', 'anthropic/claude-sonnet-4'),
     fetchImpl: mockFetch,
     maxRetries: 2,
     retryBaseDelayMs: 5
+  });
+
+  const grantP5a2 = issueServerReservationGrant({
+    reservationId: 'res_p5a_2',
+    requestKey: 'p5a2',
+    providerId: 'openrouter',
+    allowedModels: ['anthropic/claude-sonnet-4'],
+    maxBudgetUsd: 0.5
   });
 
   await assert.rejects(
@@ -182,7 +203,10 @@ test('P5A-2. Auth rejection (401/403) menghasilkan PROVIDER_AUTH_FAILED tanpa re
       messages: [{ role: 'user', content: 'uji sintetis' }],
       maxOutputTokens: 256,
       inputTokensEstimate: 100,
-      config: cfg
+      config: cfg,
+      reservationId: 'res_p5a_2',
+      reservationGrant: grantP5a2,
+      modelMetadata: { id: 'anthropic/claude-sonnet-4', zdrSupported: true, strictZdrSupported: true, zdrCatalogVerified: true, strictZdrProviders: ['amazon-bedrock'] }
     }),
     (err) => {
       assert.equal(err.code, 'PROVIDER_AUTH_FAILED');
@@ -215,11 +239,19 @@ test('P5A-3. Model not found (404), invalid model ID (400), & context window val
   };
   const cfg = createDefaultAiConfig();
   cfg.liveFeatureFlags.openai = true;
+  const openaiEnv = adapterFixtureEnv({ OPENAI_API_KEY: 'sk-test-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENAI: 'true', AI_DIRECT_ZDR_ATTESTED_OPENAI: 'true' }, 'openai', 'gpt-nonexistent-99');
   const adapter = createProviderAdapter('openai', {
-    env: { OPENAI_API_KEY: 'sk-test-mock', AI_LIVE_OPENAI: 'true' },
+    env: openaiEnv,
     fetchImpl: mockFetch404,
     maxRetries: 2,
     retryBaseDelayMs: 5
+  });
+  const grantP5a3 = issueServerReservationGrant({
+    reservationId: 'res_p5a_3',
+    requestKey: 'p5a3',
+    providerId: 'openai',
+    allowedModels: ['gpt-nonexistent-99'],
+    maxBudgetUsd: 0.5
   });
 
   await assert.rejects(
@@ -228,7 +260,10 @@ test('P5A-3. Model not found (404), invalid model ID (400), & context window val
       messages: [{ role: 'user', content: 'uji sintetis' }],
       maxOutputTokens: 256,
       inputTokensEstimate: 50,
-      config: cfg
+      config: cfg,
+      env: openaiEnv,
+      reservationId: 'res_p5a_3',
+      reservationGrant: grantP5a3
     }),
     (err) => err.code === 'MODEL_NOT_FOUND'
   );
@@ -238,11 +273,12 @@ test('P5A-3. Model not found (404), invalid model ID (400), & context window val
 test('P5A-4. Provider rate limit (429) melakukan retry terbatas lalu PROVIDER_RATE_LIMITED; transient 503 pulih saat retry', async () => {
   const cfg = createDefaultAiConfig();
   cfg.liveFeatureFlags.anthropic = true;
+  const antEnv = adapterFixtureEnv({ ANTHROPIC_API_KEY: 'sk-ant-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_ANTHROPIC: 'true', AI_DIRECT_ZDR_ATTESTED_ANTHROPIC: 'true' }, 'anthropic', 'claude-sonnet-4-20250514');
 
   // 429 terus menerus -> persis 1 + maxRetries(2) = 3 kali lalu lempar PROVIDER_RATE_LIMITED
   let attempts429 = 0;
   const adapter429 = createProviderAdapter('anthropic', {
-    env: { ANTHROPIC_API_KEY: 'sk-ant-mock', AI_LIVE_ANTHROPIC: 'true' },
+    env: antEnv,
     fetchImpl: async () => {
       attempts429++;
       return makeJsonResponse({ error: { message: 'Rate limited' } }, 429);
@@ -250,13 +286,23 @@ test('P5A-4. Provider rate limit (429) melakukan retry terbatas lalu PROVIDER_RA
     maxRetries: 2,
     retryBaseDelayMs: 5
   });
+  const grant429 = issueServerReservationGrant({
+    reservationId: 'res_p5a_4a',
+    requestKey: 'p5a4a',
+    providerId: 'anthropic',
+    allowedModels: ['claude-sonnet-4-20250514'],
+    maxBudgetUsd: 0.5
+  });
   await assert.rejects(
     () => adapter429.invoke({
       model: 'claude-sonnet-4-20250514',
       messages: [{ role: 'user', content: 'uji sintetis' }],
       maxOutputTokens: 256,
       inputTokensEstimate: 50,
-      config: cfg
+      config: cfg,
+      env: antEnv,
+      reservationId: 'res_p5a_4a',
+      reservationGrant: grant429
     }),
     (err) => err.code === 'PROVIDER_RATE_LIMITED'
   );
@@ -265,7 +311,7 @@ test('P5A-4. Provider rate limit (429) melakukan retry terbatas lalu PROVIDER_RA
   // 503 sekali lalu 200 OK -> pulih di percobaan ke-2
   let attempts503 = 0;
   const adapterRecover = createProviderAdapter('anthropic', {
-    env: { ANTHROPIC_API_KEY: 'sk-ant-mock', AI_LIVE_ANTHROPIC: 'true' },
+    env: antEnv,
     fetchImpl: async () => {
       attempts503++;
       if (attempts503 === 1) return makeJsonResponse({ error: { message: 'Overloaded' } }, 503);
@@ -278,12 +324,22 @@ test('P5A-4. Provider rate limit (429) melakukan retry terbatas lalu PROVIDER_RA
     maxRetries: 2,
     retryBaseDelayMs: 5
   });
+  const grant503 = issueServerReservationGrant({
+    reservationId: 'res_p5a_4b',
+    requestKey: 'p5a4b',
+    providerId: 'anthropic',
+    allowedModels: ['claude-sonnet-4-20250514'],
+    maxBudgetUsd: 0.5
+  });
   const ok = await adapterRecover.invoke({
     model: 'claude-sonnet-4-20250514',
     messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'uji sintetis' }],
     maxOutputTokens: 256,
     inputTokensEstimate: 50,
-    config: cfg
+    config: cfg,
+    env: antEnv,
+    reservationId: 'res_p5a_4b',
+    reservationGrant: grant503
   });
   assert.equal(attempts503, 2);
   assert.equal(ok.outputText, 'Hasil pulih setelah retry.');
@@ -303,9 +359,17 @@ test('P5A-5. Timeout (504 REQUEST_TIMEOUT) & Cancellation (499 REQUEST_CANCELLED
   });
 
   const verifiedPricingJson = JSON.stringify({
-    'openrouter:anthropic/claude-sonnet-4': { inputPerMillion: 3, outputPerMillion: 15 }
+    'openrouter:anthropic/claude-sonnet-4': { fetchedAt: new Date().toISOString(),
+      inputPerMillion: 3,
+      outputPerMillion: 15,
+      zdrSupported: true,
+      strictZdrSupported: true,
+      zdrCatalogVerified: true,
+      upstreamProviders: ['amazon-bedrock'],
+      strictZdrProviders: ['amazon-bedrock']
+    }
   });
-  const cfgOverride = {
+  const serverCfg = {
     liveFeatureFlags: { openrouter: true },
     modelsByAgent: { guardian: 'anthropic/claude-sonnet-4' },
     maxRetries: 0
@@ -318,15 +382,15 @@ test('P5A-5. Timeout (504 REQUEST_TIMEOUT) & Cancellation (499 REQUEST_CANCELLED
       workflow: 'audit_canon',
       providerId: 'openrouter',
       timeoutMs: 200,
-      configOverride: cfgOverride,
-      bypassDedup: true
+      idempotencyKey: 'p5a-timeout-1'
     },
+    workspace: { aiConfig: serverCfg },
     actorKey: 'p5a-timeout',
     doc: V119.doc,
     rawMarkdown: V119.md,
     sourceKind: 'cloud_kv',
     loadChapter: makeMemoryChapterLoader(),
-    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: verifiedPricingJson },
+    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: verifiedPricingJson },
     fetchImpl: slowFetch
   });
   assert.equal(timedOut.status, 504);
@@ -341,15 +405,15 @@ test('P5A-5. Timeout (504 REQUEST_TIMEOUT) & Cancellation (499 REQUEST_CANCELLED
       workflow: 'audit_canon',
       providerId: 'openrouter',
       timeoutMs: 5000,
-      configOverride: cfgOverride,
-      bypassDedup: true
+      idempotencyKey: 'p5a-cancel-1'
     },
+    workspace: { aiConfig: serverCfg },
     actorKey: 'p5a-cancel',
     doc: V119.doc,
     rawMarkdown: V119.md,
     sourceKind: 'cloud_kv',
     loadChapter: makeMemoryChapterLoader(),
-    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: verifiedPricingJson },
+    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: verifiedPricingJson },
     fetchImpl: slowFetch,
     signal: ac.signal
   });
@@ -361,8 +425,9 @@ test('P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + pen
   const cases = [
     {
       providerId: 'openrouter',
-      env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true' },
+      env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' },
       model: 'anthropic/claude-sonnet-4',
+      modelMetadata: { id: 'anthropic/claude-sonnet-4', zdrSupported: true, strictZdrSupported: true, zdrCatalogVerified: true, strictZdrProviders: ['amazon-bedrock'] },
       chunks: [
         'data: {"choices":[{"delta":{"content":"Halo "}}]}\n\n',
         'data: {"choices":[{"delta":{"content":"dunia"}}],"usage":{"prompt_tokens":80,"completion_tokens":12,"cost":0.0008}}\n\n',
@@ -374,7 +439,7 @@ test('P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + pen
     },
     {
       providerId: 'openai',
-      env: { OPENAI_API_KEY: 'sk-oa-mock', AI_LIVE_OPENAI: 'true' },
+      env: { OPENAI_API_KEY: 'sk-oa-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENAI: 'true', AI_DIRECT_ZDR_ATTESTED_OPENAI: 'true' },
       model: 'gpt-4.1',
       chunks: [
         'data: {"type":"response.output_text.delta","delta":"Prosa "}\n\n',
@@ -387,7 +452,7 @@ test('P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + pen
     },
     {
       providerId: 'anthropic',
-      env: { ANTHROPIC_API_KEY: 'sk-ant-mock', AI_LIVE_ANTHROPIC: 'true' },
+      env: { ANTHROPIC_API_KEY: 'sk-ant-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_ANTHROPIC: 'true', AI_DIRECT_ZDR_ATTESTED_ANTHROPIC: 'true' },
       model: 'claude-sonnet-4-20250514',
       chunks: [
         'data: {"type":"message_start","message":{"usage":{"input_tokens":95}}}\n\n',
@@ -400,7 +465,7 @@ test('P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + pen
     },
     {
       providerId: 'gemini',
-      env: { GEMINI_API_KEY: 'AIzaMockKeyOnly', AI_LIVE_GEMINI: 'true' },
+      env: { GEMINI_API_KEY: 'AIzaMockKeyOnly', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_GEMINI: 'true', AI_DIRECT_ZDR_ATTESTED_GEMINI: 'true' },
       model: 'gemini-2.5-flash',
       chunks: [
         'data: {"candidates":[{"content":{"parts":[{"text":"Prosa "}]}}]}\n\n',
@@ -417,7 +482,7 @@ test('P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + pen
     cfg.liveFeatureFlags[tc.providerId] = true;
     const seen = [];
     const adapter = createProviderAdapter(tc.providerId, {
-      env: tc.env,
+      env: adapterFixtureEnv(tc.env, tc.providerId, tc.model),
       fetchImpl: async (url, init) => {
         if (tc.providerId === 'openrouter') {
           const parsedBody = JSON.parse(init.body);
@@ -433,6 +498,13 @@ test('P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + pen
         return makeSseResponse(tc.chunks, 200);
       }
     });
+    const grantSse = issueServerReservationGrant({
+      reservationId: `res_sse_${tc.providerId}`,
+      requestKey: `sse_${tc.providerId}`,
+      providerId: tc.providerId,
+      allowedModels: [tc.model],
+      maxBudgetUsd: 0.5
+    });
 
     const out = await adapter.invoke({
       model: tc.model,
@@ -440,6 +512,10 @@ test('P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + pen
       maxOutputTokens: 256,
       inputTokensEstimate: 100,
       config: cfg,
+      env: adapterFixtureEnv(tc.env, tc.providerId, tc.model),
+      modelMetadata: tc.modelMetadata || null,
+      reservationId: `res_sse_${tc.providerId}`,
+      reservationGrant: grantSse,
       stream: true,
       onChunk: (c) => seen.push(c.delta)
     });
@@ -454,7 +530,15 @@ test('P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + pen
   // Streaming failure (event error di tengah SSE -> 502 STREAM_FAILED)
   const svc = createAiAgentService({ controlStore: createLocalMemoryControlStore() });
   const verifiedPricingJson = JSON.stringify({
-    'openrouter:anthropic/claude-sonnet-4': { inputPerMillion: 3, outputPerMillion: 15 }
+    'openrouter:anthropic/claude-sonnet-4': { fetchedAt: new Date().toISOString(),
+      inputPerMillion: 3,
+      outputPerMillion: 15,
+      zdrSupported: true,
+      strictZdrSupported: true,
+      zdrCatalogVerified: true,
+      upstreamProviders: ['amazon-bedrock'],
+      strictZdrProviders: ['amazon-bedrock']
+    }
   });
   const brokenStreamRes = await svc.handleAgentRequest({
     body: {
@@ -462,19 +546,21 @@ test('P5A-6 & 7. Streaming SSE untuk OpenRouter, OpenAI, Anthropic, Gemini + pen
       workflow: 'audit_canon',
       providerId: 'openrouter',
       stream: true,
-      configOverride: {
+      idempotencyKey: 'p5a-stream-fail-1'
+    },
+    workspace: {
+      aiConfig: {
         liveFeatureFlags: { openrouter: true },
         modelsByAgent: { guardian: 'anthropic/claude-sonnet-4' },
         maxRetries: 0
-      },
-      bypassDedup: true
+      }
     },
     actorKey: 'p5a-stream-fail',
     doc: V119.doc,
     rawMarkdown: V119.md,
     sourceKind: 'cloud_kv',
     loadChapter: makeMemoryChapterLoader(),
-    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: verifiedPricingJson },
+    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: verifiedPricingJson },
     fetchImpl: async () => makeSseResponse(['data: {"error":{"message":"Upstream stream reset"}}\n\n'], 200)
   });
   assert.equal(brokenStreamRes.status, 502);
@@ -488,37 +574,74 @@ test('P5A-8. OpenRouter Privacy Enforcement menolak model non-ZDR & upstream di 
   const nonZdrModel = validatePrivacyPolicy({
     providerId: 'openrouter',
     config: cfg,
-    modelMetadata: { id: 'vendor/non-zdr-model', zdrSupported: false }
+    modelMetadata: { id: 'vendor/non-zdr-model', zdrSupported: false, zdrCatalogVerified: true }
   });
   assert.equal(nonZdrModel.ok, false);
-  assert.ok(nonZdrModel.violations.some((v) => /Zero Data Retention/i.test(v)));
+  assert.ok(nonZdrModel.violations.some((v) => /Zero Data Retention|ZDR/i.test(v)));
 
   // Model metadata hanya tersedia di upstream yang tidak ada pada allowlist -> fail-closed
   const wrongUpstream = validatePrivacyPolicy({
     providerId: 'openrouter',
     config: cfg,
-    modelMetadata: { id: 'vendor/other', zdrSupported: true, upstreamProviders: ['unapproved-host'] }
+    modelMetadata: { id: 'vendor/other', zdrSupported: true, strictZdrSupported: true, zdrCatalogVerified: true, upstreamProviders: ['unapproved-host'] }
   });
   assert.equal(wrongUpstream.ok, false);
   assert.ok(wrongUpstream.violations.some((v) => /allowlist/i.test(v)));
 
-  // Via orchestrator -> HTTP 422 PRIVACY_POLICY_VIOLATION, fallbackRefused: true, fetch TIDAK pernah dipanggil
+  // Client mengirim modelMetadata palsu -> Gateway menolak 403 CLIENT_POLICY_OVERRIDE_FORBIDDEN!
   let fetchCalled = false;
   const svc = createAiAgentService({ controlStore: createLocalMemoryControlStore() });
-  const res = await svc.handleAgentRequest({
+  const tamperedPriv = await svc.handleAgentRequest({
     body: {
       chapterId: 'N001',
       workflow: 'audit_canon',
       providerId: 'openrouter',
-      modelMetadata: { id: 'vendor/non-zdr', zdrSupported: false },
-      bypassDedup: true
+      modelMetadata: { id: 'vendor/non-zdr', zdrSupported: false }
+    },
+    actorKey: 'p5a-priv-tamper',
+    doc: V119.doc,
+    rawMarkdown: V119.md,
+    sourceKind: 'cloud_kv',
+    loadChapter: makeMemoryChapterLoader(),
+    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' },
+    fetchImpl: async () => { fetchCalled = true; return makeJsonResponse({}); }
+  });
+  assert.equal(tamperedPriv.status, 403);
+  assert.equal(tamperedPriv.payload.code, 'CLIENT_POLICY_OVERRIDE_FORBIDDEN');
+
+  // Via server D1 store non-ZDR -> HTTP 422 PRIVACY_POLICY_VIOLATION, fallbackRefused: true, fetch TIDAK pernah dipanggil
+  const memStorePriv = createLocalMemoryControlStore();
+  await memStorePriv.upsertVerifiedPricing({
+    providerId: 'openrouter',
+    modelId: 'vendor/non-zdr',
+    inputUsdPerMillion: 0.2,
+    outputUsdPerMillion: 0.8,
+    zdrSupported: false,
+    strictZdrSupported: false,
+    zdrCatalogVerified: true,
+    upstreamProviders: ['unapproved-host'],
+    strictZdrProviders: []
+  });
+  const privSvc = createAiAgentService({ controlStore: memStorePriv });
+  const res = await privSvc.handleAgentRequest({
+    body: {
+      chapterId: 'N001',
+      workflow: 'audit_canon',
+      providerId: 'openrouter',
+      idempotencyKey: 'p5a-priv-server-1'
+    },
+    workspace: {
+      aiConfig: {
+        liveFeatureFlags: { openrouter: true },
+        modelsByAgent: { guardian: 'vendor/non-zdr' }
+      }
     },
     actorKey: 'p5a-priv',
     doc: V119.doc,
     rawMarkdown: V119.md,
     sourceKind: 'cloud_kv',
     loadChapter: makeMemoryChapterLoader(),
-    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true' },
+    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' },
     fetchImpl: async () => { fetchCalled = true; return makeJsonResponse({}); }
   });
   assert.equal(res.status, 422);
@@ -536,9 +659,9 @@ test('P5A-9 & 10. Budget Caps Backend (maxCallsPerWorkflow, maxCostPerRequestUsd
       chapterId: 'N001',
       workflow: 'new_chapter',
       providerId: 'demo',
-      configOverride: { budgetLimits: { maxCallsPerWorkflow: 2 } },
-      bypassDedup: true
+      idempotencyKey: 'p5a-wf-cap-1'
     },
+    workspace: { aiConfig: { budgetLimits: { maxCallsPerWorkflow: 2 } } },
     actorKey: 'p5a-wf-cap',
     doc: V119.doc,
     rawMarkdown: V119.md,
@@ -550,28 +673,38 @@ test('P5A-9 & 10. Budget Caps Backend (maxCallsPerWorkflow, maxCostPerRequestUsd
 
   // B. maxCostPerRequestUsd: tarif server-terverifikasi sehingga 1 request (~$0.09) > $0.05 (dan < $0.50 workflow cap) -> 402 REQUEST_COST_LIMIT_EXCEEDED
   const expensivePricing = JSON.stringify({
-    'openrouter:anthropic/claude-sonnet-4': { inputPerMillion: 3, outputPerMillion: 15 }
+    'openrouter:anthropic/claude-sonnet-4': { fetchedAt: new Date().toISOString(),
+      inputPerMillion: 3,
+      outputPerMillion: 15,
+      zdrSupported: true,
+      strictZdrSupported: true,
+      zdrCatalogVerified: true,
+      upstreamProviders: ['amazon-bedrock'],
+      strictZdrProviders: ['amazon-bedrock']
+    }
   });
   const reqCostBlocked = await svc.handleAgentRequest({
     body: {
       chapterId: 'N001',
       workflow: 'audit_canon',
       providerId: 'openrouter',
-      configOverride: {
+      idempotencyKey: 'p5a-req-cap-1'
+    },
+    workspace: {
+      aiConfig: {
         liveFeatureFlags: { openrouter: true },
         modelsByAgent: { guardian: 'anthropic/claude-sonnet-4' },
         maxOutputTokens: 1000,
         maxRetries: 0,
         budgetLimits: { maxCostPerRequestUsd: 0.05, maxCostPerWorkflowUsd: 0.50, dailyUsd: 1, experimentTotalUsd: 5, monthlyUsd: 5 }
-      },
-      bypassDedup: true
+      }
     },
     actorKey: 'p5a-req-cap',
     doc: V119.doc,
     rawMarkdown: V119.md,
     sourceKind: 'cloud_kv',
     loadChapter: makeMemoryChapterLoader(),
-    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: expensivePricing }
+    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: expensivePricing }
   });
   assert.equal(reqCostBlocked.status, 402);
   assert.equal(reqCostBlocked.payload.code, 'REQUEST_COST_LIMIT_EXCEEDED');
@@ -583,13 +716,21 @@ test('P5A-9 & 10. Budget Caps Backend (maxCallsPerWorkflow, maxCostPerRequestUsd
     await new Promise((r) => setTimeout(r, 40));
     return makeJsonResponse({
       model: 'anthropic/claude-sonnet-4',
-      choices: [{ message: { content: 'Audit OK paralel.' } }],
+      choices: [{ message: { content: JSON.stringify({ agentId: 'guardian', verdict: 'PASS', summary: 'Audit OK paralel.', findings: [] }) } }],
       usage: { prompt_tokens: 1500, completion_tokens: 200, cost: 0.04 }
     }, 200);
   };
 
   const parallelPricing = JSON.stringify({
-    'openrouter:anthropic/claude-sonnet-4': { inputPerMillion: 1, outputPerMillion: 5 }
+    'openrouter:anthropic/claude-sonnet-4': { fetchedAt: new Date().toISOString(),
+      inputPerMillion: 1,
+      outputPerMillion: 5,
+      zdrSupported: true,
+      strictZdrSupported: true,
+      zdrCatalogVerified: true,
+      upstreamProviders: ['amazon-bedrock'],
+      strictZdrProviders: ['amazon-bedrock']
+    }
   });
   const parallelCfg = {
     liveFeatureFlags: { openrouter: true },
@@ -606,15 +747,15 @@ test('P5A-9 & 10. Budget Caps Backend (maxCallsPerWorkflow, maxCostPerRequestUsd
         workflow: 'audit_canon',
         providerId: 'openrouter',
         prompt: 'Paralel ke-' + idx,
-        configOverride: parallelCfg,
-        bypassDedup: true
+        idempotencyKey: `p5a-parallel-${idx}`
       },
+      workspace: { aiConfig: parallelCfg },
       actorKey: 'p5a-parallel',
       doc: V119.doc,
       rawMarkdown: V119.md,
       sourceKind: 'cloud_kv',
       loadChapter: makeMemoryChapterLoader(),
-      env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: parallelPricing },
+      env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true', AI_VERIFIED_PRICING_JSON: parallelPricing },
       fetchImpl: slowOkFetch
     }))
   );
@@ -625,7 +766,7 @@ test('P5A-9 & 10. Budget Caps Backend (maxCallsPerWorkflow, maxCostPerRequestUsd
   assert.ok(spendBlocked.length >= 3, `Minimal 3 dari 5 permintaan paralel harus diblokir 402 SPEND_LIMIT_EXCEEDED (diblokir: ${spendBlocked.length})`);
 
   // Verifikasi pemisahan tegas aktual vs estimasi pada summary
-  const summary = await parallelSvc.getConfigSummary({ aiConfig: parallelCfg }, { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true' });
+  const summary = await parallelSvc.getConfigSummary({ aiConfig: parallelCfg }, { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' });
   assert.equal(summary.usage.actualInputTokens, succeeded.length * 1500);
   assert.equal(summary.usage.actualOutputTokens, succeeded.length * 200);
   assert.equal(summary.usage.estimatedInputTokens, 0);
@@ -743,7 +884,7 @@ test('P5A-12. Emergency Stop, Test Connection (persetujuan eksplisit + nol naska
   const connOk = await testProviderConnection({
     providerId: 'openrouter',
     explicitConsent: true,
-    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true' },
+    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' },
     config: { liveFeatureFlags: { openrouter: true } },
     fetchImpl: mockModelsFetch
   });
@@ -755,7 +896,7 @@ test('P5A-12. Emergency Stop, Test Connection (persetujuan eksplisit + nol naska
   // 3) Model Discovery mengembalikan katalog dinamis
   const discovered = await discoverProviderModels({
     providerId: 'openrouter',
-    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_OPENROUTER: 'true' },
+    env: { OPENROUTER_API_KEY: 'sk-or-mock', AI_LIVE_ENABLED: 'true', AI_LIVE_BENCHMARK_ENABLED: 'true', AI_LIVE_SMOKE_ENABLED: 'true', AI_LIVE_OPENROUTER: 'true' },
     config: { liveFeatureFlags: { openrouter: true } },
     fetchImpl: mockModelsFetch
   });
