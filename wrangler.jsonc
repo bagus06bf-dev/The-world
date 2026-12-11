@@ -59,17 +59,19 @@
       "database_name": "the-world-studio",
       "database_id": "e8268c28-0281-414a-bdaa-c046e49364f5",
       "migrations_dir": "migrations/auth"
-    }
+    },
     // SEC-01 & SEC-02 & SEC-09..11: Binding D1 terpisah untuk kontrol anggaran atomik, idempotency, & Global Emergency Stop.
-    // Provisioning production D1 DITUNDA hingga persetujuan eksplisit Tahap 5B.
-    // Untuk uji lokal/testing, gunakan `wrangler.testing.jsonc` (`the-world-ai-control-test` dengan migrations/ai-control 0001 + 0002).
-    // {
-    //   "binding": "AI_CONTROL_DB",
-    //   "database_name": "the-world-ai-control",
-    //   "database_id": "<PROVISION_ON_PHASE_5B_APPROVAL>",
-    //   "migrations_dir": "migrations/ai-control",
-    //   "migrations_table": "d1_migrations_ai_control"
-    // }
+    // Diprovisikan 10 Desember 2026 (APAC) dengan migrations/ai-control 0001–0005 (tercatat di d1_migrations_ai_control).
+    // Binding ini TIDAK mengaktifkan AI live: seluruh flag AI_LIVE_* di atas tetap "false" sampai diaktifkan secara eksplisit.
+    // Worker Previews tidak mewarisi binding ini (lihat blok "previews"), sehingga jalur AI di Preview tetap fail-closed.
+    // Untuk uji lokal/testing, gunakan `wrangler.testing.jsonc` (`the-world-ai-control-test`).
+    {
+      "binding": "AI_CONTROL_DB",
+      "database_name": "the-world-ai-control",
+      "database_id": "a832f0e3-150a-48a6-a435-763bda5897c8",
+      "migrations_dir": "migrations/ai-control",
+      "migrations_table": "d1_migrations_ai_control"
+    }
   ],
   "kv_namespaces": [
     {
